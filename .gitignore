@@ -1,0 +1,17 @@
+node_modules
+dist
+.next
+out
+coverage
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+.claude/
+.agents/
+graphify-out/
+next-env.d.ts
+.playwright-mcp/
+.superpowers/
+backups/

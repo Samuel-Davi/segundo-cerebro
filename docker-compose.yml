@@ -1,0 +1,25 @@
+# Local Postgres for Segundo Cérebro: `pnpm db:up`. Own port (5433) and volume, so it runs
+# next to Routinely (5432) without touching its data. Never run `docker compose down -v`.
+name: segundo-cerebro
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: segundo-cerebro-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: segundo
+      POSTGRES_PASSWORD: segundo
+      POSTGRES_DB: segundo_cerebro
+    ports:
+      - '5433:5432'
+    volumes:
+      - segundo-cerebro-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  segundo-cerebro-db:
