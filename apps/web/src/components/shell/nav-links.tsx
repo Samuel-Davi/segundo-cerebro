@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn';
 // Destinations are named for what they contain, not generic umbrellas.
 export const DESTINATIONS: readonly { href: string; label: string; icon: IconName }[] = [
   { href: '/aprendizados', label: 'Aprendizados', icon: 'book' },
+  { href: '/projetos', label: 'Projetos', icon: 'folder' },
   { href: '/jardim', label: 'Jardim', icon: 'sprout' },
   { href: '/portfolio', label: 'Portfólio', icon: 'briefcase' },
   { href: '/ajustes', label: 'Ajustes', icon: 'settings' },
@@ -29,8 +30,9 @@ export function SidebarLinks() {
               aria-current={current ? 'page' : undefined}
               className={cn(
                 'pressable flex h-11 items-center gap-3 rounded-control px-3 text-body font-medium',
+                // Where you are is ink, not stamp: terracotta is kept for the stamp and the action.
                 current
-                  ? 'bg-accent-soft text-accent-text'
+                  ? 'bg-fill-strong font-semibold text-on-shell'
                   : 'text-on-shell-secondary hover:bg-fill hover:text-on-shell',
               )}
             >
@@ -58,7 +60,7 @@ export function TabBarLinks() {
               aria-current={current ? 'page' : undefined}
               className={cn(
                 'pressable flex h-full flex-col items-center justify-center gap-0.5 text-caption font-medium tracking-[0.01em]',
-                current ? 'text-accent-text' : 'text-label-secondary',
+                current ? 'font-semibold text-label' : 'text-label-secondary',
               )}
             >
               <Icon name={icon} size={22} />

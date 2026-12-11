@@ -66,7 +66,7 @@ export function SettingsScreen() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="rounded-card bg-surface p-5 shadow-card">
-      <h2 className="mb-4 text-headline font-semibold">{title}</h2>
+      <h2 className="mb-4 font-serif text-title font-semibold">{title}</h2>
       {children}
     </section>
   );

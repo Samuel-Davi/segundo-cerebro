@@ -1,63 +1,56 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens, neutral for now (the final look comes with the first real screen): light and
- * airy, one indigo accent, soft shadows. Themes: light (default), dark, or the system's,
- * chosen in the app and applied as data-theme on <html> before first paint (public/theme.js).
- * Semantic names (canvas, surface, label…) keep components theme-agnostic.
+ * "Caderno creme": a cream notebook page. Warm paper is the ground, dark-brown ink the text,
+ * terracotta the stamp ink and the primary action; a theme's colour lives only in its thread
+ * and dot. Dark is the same notebook at night: ink-brown paper, cream text, a lighter stamp.
+ *
+ * Layer 1 (below) is the notebook's own vocabulary: paper, ink, rule, stamp. Layer 2 maps the
+ * semantic names components already use (canvas, surface, label, accent…) onto it, so every
+ * control follows the notebook without knowing about it.
+ *
+ * Measured WCAG contrast (scratch script, sRGB relative luminance):
+ *   light  ink/paper 13.5, ink-muted/paper 5.7, stamp/paper 5.1, stamp-ink-on/stamp 5.7
+ *   dark   ink/paper 14.2, ink-muted/paper 7.9, stamp/paper 6.9, stamp-ink-on/stamp 6.9
+ *   control edge (--rule-strong) vs paper / sheet: light 3.3 / 3.6, dark 4.0 / 3.6
+ * Theme colours are ≥ 4.5 on paper in both themes, so a theme name may be set in its own ink.
  */
 :root {
   color-scheme: light;
-  --canvas: #f6f7f9;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --fill: rgb(16 24 40 / 0.05);
-  --fill-strong: rgb(16 24 40 / 0.09);
-  --label: #15171c;
-  --label-secondary: #4a5060;
-  --label-tertiary: #5c6271;
-  --separator: rgb(16 24 40 / 0.12);
-  /* Hairline: dividers and card edges recede behind the content */
-  --hairline: rgb(16 24 40 / 0.07);
-  /* One indigo accent: the primary action, focus, and selection. */
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-text: #4338ca;
-  --accent-soft: rgb(79 70 229 / 0.1);
-  --on-accent: #ffffff;
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #c81e1e;
-  --scrim: rgb(16 24 40 / 0.36);
-  /* The sidebar and the phone tab bar */
-  --shell: #fbfbfc;
-  --on-shell: #15171c;
-  --on-shell-secondary: #4a5060;
-  --shell-edge: rgb(16 24 40 / 0.07);
-  /* Translucent chrome (sheets, phone bars) */
-  --material: rgb(255 255 255 / 0.82);
-  --material-edge: rgb(255 255 255 / 0.6);
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06), 0 0 0 1px rgb(16 24 40 / 0.06);
-  --shadow-raised: 0 2px 6px rgb(16 24 40 / 0.08), 0 0 0 1px rgb(16 24 40 / 0.06);
-  --shadow-float: 0 16px 40px rgb(16 24 40 / 0.14), 0 2px 8px rgb(16 24 40 / 0.06);
+  --paper: #f4ede1;
+  --paper-raised: #fbf7ef;
+  --paper-sunk: #ede4d5;
+  --ink: #2b2118;
+  --ink-muted: #6b5a4a;
+  --rule: rgb(43 33 24 / 0.14);
+  --rule-faint: rgb(43 33 24 / 0.08);
+  /* Edges that identify a control (inputs): ≥ 3:1 against paper and sheet. */
+  --rule-strong: #8c8175;
+  --stamp: #a8442a;
+  --stamp-deep: #8f3820;
+  --stamp-ink-on: #fffaf2;
+  --focus: #a8442a;
 
-  /* Tone colours (badges, banners). --tone-on is text on a solid fill. */
-  --tone-blue: #2563eb;
-  --tone-green: #16a34a;
-  --tone-orange: #d96706;
-  --tone-purple: #7c3aed;
-  --tone-pink: #db2777;
-  --tone-teal: #0d9488;
-  --tone-red: #dc2626;
-  --tone-gray: #6b7280;
-  --tone-on-blue: #ffffff;
-  --tone-on-green: #ffffff;
-  --tone-on-orange: #ffffff;
-  --tone-on-purple: #ffffff;
-  --tone-on-pink: #ffffff;
-  --tone-on-teal: #ffffff;
-  --tone-on-red: #ffffff;
-  --tone-on-gray: #ffffff;
+  /* Theme colours (THEME_COLORS in packages/shared): threads, dots, a theme's own name. */
+  --theme-indigo: #4b55a8;
+  --theme-blue: #2f6694;
+  --theme-teal: #2a6f67;
+  --theme-green: #466e2f;
+  --theme-amber: #85600f;
+  --theme-orange: #a24d1b;
+  --theme-rose: #a8475e;
+  --theme-violet: #7552a0;
+
+  --success: #466e2f;
+  --warning: #85600f;
+  --danger: #a3243a;
+
+  --shadow-paper: 0 1px 2px rgb(60 40 20 / 0.06);
+  --shadow-lift: 0 2px 6px rgb(60 40 20 / 0.08);
+  --shadow-float-paper: 0 16px 40px rgb(60 40 20 / 0.16), 0 2px 8px rgb(60 40 20 / 0.06);
+  --scrim-ink: rgb(43 33 24 / 0.38);
+  --material-paper: rgb(244 237 225 / 0.88);
+
   --nav-height: 3.5rem;
   --sidebar-width: 15rem;
   --tabbar-height: 4rem;
@@ -65,51 +58,85 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #0e1014;
-  --surface: #16181d;
-  --surface-raised: #1c1f26;
-  --fill: rgb(255 255 255 / 0.06);
-  --fill-strong: rgb(255 255 255 / 0.1);
-  --label: #ececf0;
-  --label-secondary: #aeb2bd;
-  --label-tertiary: #969aa6;
-  --separator: rgb(255 255 255 / 0.12);
-  --hairline: rgb(255 255 255 / 0.07);
-  --accent: #5b5ef0;
-  --accent-hover: #6a6df3;
-  --accent-text: #a5a8ff;
-  --accent-soft: rgb(129 140 248 / 0.16);
-  --on-accent: #ffffff;
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --scrim: rgb(0 0 0 / 0.6);
-  --shell: #121418;
-  --on-shell: #ececf0;
-  --on-shell-secondary: #aeb2bd;
-  --shell-edge: rgb(255 255 255 / 0.06);
-  --material: rgb(22 24 29 / 0.86);
-  --material-edge: rgb(255 255 255 / 0.08);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.06);
-  --shadow-raised: 0 2px 8px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.08);
-  --shadow-float: 0 16px 48px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --paper: #1d1712;
+  --paper-raised: #2a221b;
+  --paper-sunk: #17120e;
+  --ink: #efe5d4;
+  --ink-muted: #bcab95;
+  --rule: rgb(239 229 212 / 0.14);
+  --rule-faint: rgb(239 229 212 / 0.07);
+  --rule-strong: #80776b;
+  --stamp: #e58a66;
+  --stamp-deep: #f09d7b;
+  --stamp-ink-on: #1d1712;
+  --focus: #e58a66;
 
-  --tone-blue: #60a5fa;
-  --tone-green: #4ade80;
-  --tone-orange: #fb923c;
-  --tone-purple: #a78bfa;
-  --tone-pink: #f472b6;
-  --tone-teal: #2dd4bf;
-  --tone-red: #f87171;
-  --tone-gray: #9ca3af;
-  --tone-on-blue: #0e1014;
-  --tone-on-green: #0e1014;
-  --tone-on-orange: #0e1014;
-  --tone-on-purple: #0e1014;
-  --tone-on-pink: #0e1014;
-  --tone-on-teal: #0e1014;
-  --tone-on-red: #0e1014;
-  --tone-on-gray: #0e1014;
+  --theme-indigo: #9aa3e6;
+  --theme-blue: #7fb1dc;
+  --theme-teal: #73c2b6;
+  --theme-green: #9cc47e;
+  --theme-amber: #e0b45a;
+  --theme-orange: #ec9a62;
+  --theme-rose: #e695a8;
+  --theme-violet: #bb9ee6;
+
+  --success: #9cc47e;
+  --warning: #e0b45a;
+  --danger: #f2959a;
+
+  --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.4);
+  --shadow-float-paper: 0 16px 48px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(239 229 212 / 0.08);
+  --scrim-ink: rgb(0 0 0 / 0.6);
+  --material-paper: rgb(29 23 18 / 0.9);
+}
+
+/* Layer 2: the semantic names the components use, drawn from the notebook. */
+:root {
+  --canvas: var(--paper);
+  --surface: var(--paper-raised);
+  --surface-raised: var(--paper-raised);
+  --fill: color-mix(in srgb, var(--ink) 6%, transparent);
+  --fill-strong: color-mix(in srgb, var(--ink) 11%, transparent);
+  --label: var(--ink);
+  --label-secondary: var(--ink-muted);
+  --label-tertiary: var(--ink-muted);
+  --separator: var(--rule);
+  --hairline: var(--rule-faint);
+  --accent: var(--stamp);
+  --accent-hover: var(--stamp-deep);
+  --accent-text: var(--stamp);
+  --accent-soft: color-mix(in srgb, var(--stamp) 12%, transparent);
+  --on-accent: var(--stamp-ink-on);
+  --scrim: var(--scrim-ink);
+  --shell: var(--paper-sunk);
+  --on-shell: var(--ink);
+  --on-shell-secondary: var(--ink-muted);
+  --shell-edge: var(--rule);
+  --material: var(--material-paper);
+  --material-edge: var(--rule-faint);
+  /* Paper sheets: a hairline edge and barely any lift. */
+  --shadow-card: var(--shadow-paper), 0 0 0 1px var(--rule);
+  --shadow-raised: var(--shadow-lift), 0 0 0 1px var(--rule);
+  --shadow-float: var(--shadow-float-paper);
+
+  /* Badge and banner tones, from the same inks. --tone-on is text on a solid fill. */
+  --tone-blue: var(--theme-blue);
+  --tone-green: var(--theme-green);
+  --tone-orange: var(--theme-orange);
+  --tone-purple: var(--theme-violet);
+  --tone-pink: var(--theme-rose);
+  --tone-teal: var(--theme-teal);
+  --tone-red: var(--danger);
+  --tone-gray: var(--ink-muted);
+  --tone-on-blue: var(--paper-raised);
+  --tone-on-green: var(--paper-raised);
+  --tone-on-orange: var(--paper-raised);
+  --tone-on-purple: var(--paper-raised);
+  --tone-on-pink: var(--paper-raised);
+  --tone-on-teal: var(--paper-raised);
+  --tone-on-red: var(--paper-raised);
+  --tone-on-gray: var(--paper-raised);
 }
 
 @theme inline {
@@ -138,40 +165,62 @@
   --color-on-shell-secondary: var(--on-shell-secondary);
   --color-shell-edge: var(--shell-edge);
 
-  /* Inter (SIL OFL), self-hosted (see layout.tsx): the category's workhorse UI face. */
+  /* The notebook's own names, for the few places that speak in them (stamp, catalogue no.). */
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-stamp: var(--stamp);
+  --color-stamp-ink-on: var(--stamp-ink-on);
+  --color-theme-indigo: var(--theme-indigo);
+  --color-theme-blue: var(--theme-blue);
+  --color-theme-teal: var(--theme-teal);
+  --color-theme-green: var(--theme-green);
+  --color-theme-amber: var(--theme-amber);
+  --color-theme-orange: var(--theme-orange);
+  --color-theme-rose: var(--theme-rose);
+  --color-theme-violet: var(--theme-violet);
+
+  /* Inter (SIL OFL), self-hosted (see layout.tsx): the interface, every control and label. */
   --font-sans:
     var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
+  /* Piazzolla (SIL OFL), self-hosted: page and section titles, the learning's idea. A compact
+     reading serif drawn for dense text, so it holds at list sizes and not only at display. */
+  --font-serif: var(--font-piazzolla), Georgia, 'Times New Roman', serif;
 
-  /* One radius scale, used consistently: control → card → sheet */
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
-  --radius-sheet: 1rem;
+  /* One radius scale, tight like paper: control → card → sheet */
+  --radius-control: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-sheet: 0.75rem;
 
   --shadow-card: var(--shadow-card);
   --shadow-raised: var(--shadow-raised);
   --shadow-float: var(--shadow-float);
 
-  /* Type scale: size, leading and tracking move together */
+  /* Type scale on the 4 px grid (every line height is a multiple of 4), with clear steps:
+     12 · 13 · 15 · 17 · 22 · 32. Nothing in the UI is smaller than caption (12 px). */
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
   --text-caption--letter-spacing: 0.01em;
-  /* Nothing in the UI is smaller than caption (12px); body copy is 15px. */
   --text-footnote: 0.8125rem;
-  --text-footnote--line-height: 1.125rem;
+  --text-footnote--line-height: 1.25rem;
   --text-footnote--letter-spacing: 0.005em;
   --text-body: 0.9375rem;
-  --text-body--line-height: 1.375rem;
+  --text-body--line-height: 1.5rem;
   --text-body--letter-spacing: 0em;
   --text-headline: 1.0625rem;
-  --text-headline--line-height: 1.375rem;
-  --text-headline--letter-spacing: -0.01em;
+  --text-headline--line-height: 1.5rem;
+  --text-headline--letter-spacing: -0.005em;
   --text-title: 1.375rem;
   --text-title--line-height: 1.75rem;
-  --text-title--letter-spacing: -0.015em;
-  --text-display: 1.875rem;
-  --text-display--line-height: 2.125rem;
-  --text-display--letter-spacing: -0.022em;
+  --text-title--letter-spacing: -0.01em;
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
+  --text-display--letter-spacing: -0.015em;
 }
 
 @layer base {
@@ -180,6 +229,21 @@
     font-optical-sizing: auto;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Titles speak in the reading serif; the interface stays in Inter. */
+  h1,
+  h2,
+  .font-serif {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+
+  /* Counts, dates and catalogue numbers line up in columns. */
+  time,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   body {
@@ -193,19 +257,21 @@
 
   /* One visible, consistent focus ring for keyboard users. */
   :focus-visible {
-    outline: 2px solid var(--accent-text);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
     border-radius: 0.375rem;
   }
 
   /* Browser surfaces carry the theme too: scrollbars and native controls. */
   html {
-    scrollbar-color: var(--fill-strong) transparent;
-    accent-color: var(--accent);
+    scrollbar-color: var(--rule) transparent;
+    accent-color: var(--stamp);
+    caret-color: var(--stamp);
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--accent) 28%, transparent);
+    background: color-mix(in srgb, var(--stamp) 24%, transparent);
+    color: var(--ink);
   }
 
   button,
@@ -271,6 +337,61 @@
   }
   .scrollbar-none::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@layer components {
+  /* The stamp: terracotta ink, a few degrees off square, in Inter caps. */
+  .stamp {
+    color: var(--stamp);
+    rotate: -3deg;
+    overflow: visible;
+  }
+  .stamp-label {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+  }
+  .stamp-date {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* "Apliquei": the stamp comes down, presses slightly past flat, and settles. */
+  .stamp-settle {
+    animation: stamp-settle 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform-origin: 50% 60%;
+  }
+
+  .catalog-number {
+    font-family: var(--font-sans);
+    font-size: var(--text-footnote);
+    line-height: var(--text-footnote--line-height);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+}
+
+@keyframes stamp-settle {
+  0% {
+    opacity: 0;
+    scale: 1.35;
+    rotate: -9deg;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.96;
+    rotate: -2deg;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: -3deg;
   }
 }
 

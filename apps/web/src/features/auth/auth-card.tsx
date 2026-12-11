@@ -15,8 +15,8 @@ export function AuthCard({
   return (
     <div className="flex w-full max-w-sm flex-col gap-6">
       <div className="text-center">
-        <p className="text-headline font-semibold tracking-tight">Segundo Cérebro</p>
-        <h1 className="mt-4 text-display font-bold">{title}</h1>
+        <p className="font-serif text-headline font-semibold">Segundo Cérebro</p>
+        <h1 className="mt-4 font-serif text-display font-semibold">{title}</h1>
         {description ? <p className="mt-1 text-body text-label-secondary">{description}</p> : null}
       </div>
       <div className="rounded-card bg-surface p-5 shadow-card sm:p-6">{children}</div>
