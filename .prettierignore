@@ -8,3 +8,11 @@ apps/api/prisma/migrations
 .playwright-mcp
 backups
 docs/superpowers
+
+# Impeccable and brainstorm working files (runtime, not source)
+.impeccable/hook.cache.json
+.impeccable/questions
+.impeccable/mocks
+.impeccable/review
+.impeccable/build
+.superpowers
