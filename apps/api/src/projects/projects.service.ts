@@ -1,0 +1,52 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import type {
+  CreateProjectInput,
+  Project,
+  ProjectDetail,
+  UpdateProjectInput,
+} from '@segundo-cerebro/shared';
+import { AppError } from '../common/app-error';
+import { toProject, toProjectDetail } from './projects.mapper';
+import { ProjectsRepository } from './projects.repository';
+
+@Injectable()
+export class ProjectsService {
+  constructor(private readonly repository: ProjectsRepository) {}
+
+  /** Sorted here: the alpine Postgres has no pt-BR collation. */
+  async list(userId: string): Promise<Project[]> {
+    const rows = await this.repository.findAll(userId);
+    return rows.map(toProject).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  }
+
+  async get(userId: string, id: string): Promise<ProjectDetail> {
+    const row = await this.repository.findOne(userId, id);
+    if (!row) throw AppError.notFound('Projeto');
+    return toProjectDetail(row);
+  }
+
+  async create(userId: string, input: CreateProjectInput): Promise<Project> {
+    return toProject(await this.repository.create(userId, input).catch(translate));
+  }
+
+  async update(userId: string, id: string, input: UpdateProjectInput): Promise<Project> {
+    return toProject(await this.repository.update(userId, id, input).catch(translate));
+  }
+
+  async remove(userId: string, id: string): Promise<void> {
+    const { count } = await this.repository.delete(userId, id);
+    if (count === 0) throw AppError.notFound('Projeto');
+  }
+}
+
+/** Prisma constraint errors → domain errors. */
+function translate(error: unknown): never {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === 'P2002') {
+      throw AppError.conflict('PROJECT_NAME_TAKEN', 'Você já tem um projeto com esse nome.');
+    }
+    if (error.code === 'P2025') throw AppError.notFound('Projeto');
+  }
+  throw error;
+}
