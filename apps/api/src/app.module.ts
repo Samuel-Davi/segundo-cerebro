@@ -5,7 +5,9 @@ import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
 import { APP_CONFIG, ConfigModule, type AppConfig } from './config/config.module';
 import { HealthModule } from './health/health.module';
+import { LearningsModule } from './learnings/learnings.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProjectsModule } from './projects/projects.module';
 import { ThemesModule } from './themes/themes.module';
 import { UsersModule } from './users/users.module';
 
@@ -45,6 +47,8 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     UsersModule,
     ThemesModule,
+    ProjectsModule,
+    LearningsModule,
     AiModule,
     HealthModule,
   ],
