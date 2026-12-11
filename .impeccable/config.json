@@ -1,0 +1,22 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [".superpowers/brainstorm/136413-1796975913/content/visual-style.html"],
+        "createdAt": "2026-12-11T07:59:57.407Z",
+        "reason": "Claude: throwaway brainstorm thumbnail scaled down to fit 3 side by side; real screens will use 14px+ and AA contrast"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [".superpowers/brainstorm/136413-1796975913/content/visual-style.html"],
+        "createdAt": "2026-12-11T07:59:57.436Z",
+        "reason": "Claude: throwaway brainstorm thumbnail scaled down to fit 3 side by side; real screens will use 14px+ and AA contrast"
+      }
+    ]
+  }
+}

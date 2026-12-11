@@ -1,0 +1,54 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+- **Primeiro, o Samuel**: estudante universitário e desenvolvedor que mantém projetos pessoais (Routinely, o próprio Segundo Cérebro, atividades da faculdade). Registra o que aprende em aulas, cursos, livros, palestras e artigos para aplicar nos projetos.
+- **Depois, outras pessoas**: o app vai para o portfólio dele com a ideia de que outras pessoas possam usá-lo. Cada pessoa tem a própria conta; o app precisa fazer sentido para quem não conhece o jeito do Samuel de organizar.
+
+## Product Purpose
+
+Um "segundo cérebro" pessoal que junta três acervos num lugar só: **aprendizados** (o que aprendi, de onde veio, como aplicar), **jardim digital** (links e prints guardados por tema) e **portfólio de carreira** (entregas, resultados, palestras, feedbacks). Sucesso é o que foi aprendido virar algo real: um aprendizado aplicado num projeto.
+
+## Positioning
+
+O aprendizado não para numa anotação: ele aponta para os **projetos** onde vai ser usado, e cada projeto tem uma página com o que quer aplicar e o que já aplicou. A ligação aula → aprendizado → projeto é o que um app de notas comum não tem.
+
+## Operating Context
+
+- Registro **nos dois aparelhos**: anota rápido no celular (saindo da aula) e completa depois no computador.
+- A fonte mais comum hoje é uma **aula da faculdade** (ex.: "Banco de Dados, aula 7").
+- Roda por enquanto **só no computador do Samuel** (local-first; web 3100, API 3101). Ir para online é decisão futura, antes do jardim digital, que depende do celular fora de casa.
+
+## Capabilities and Constraints
+
+- Fase 0 pronta: login com conta, barra lateral (Aprendizados, Jardim, Portfólio, Ajustes), temas compartilhados (API), Ajustes (nome, fuso, tema claro/escuro).
+- Fase 1 (em design): aprendizados com fonte, ideia, como aplicar, temas e projetos ligados; projetos com página própria; status por ligação "quero aplicar" / "apliquei em [data]"; contadores (total, temas, aplicados, % aplicado, desta semana).
+- Adiado: revisão semanal com IA (resumo + 3 itens para aplicar), jardim digital, portfólio. O portfólio deve reaproveitar a mesma lista de projetos.
+- IA: Gemini com cota diária dividida com o Routinely; sempre com alternativa sem IA.
+- UI em pt-BR.
+
+## Brand Commitments
+
+- Nome: **Segundo Cérebro**.
+- Direção visual escolhida pelo Samuel (2026-12-11): **"Caderno creme"**: fundo creme, títulos com serifa, destaque terracota. Detalhes em DESIGN.md.
+
+## Evidence on Hand
+
+- Nenhum conteúdo real ainda; os exemplos dos mockups ("Índices compostos…", "Dependências apontam para dentro") são ilustrativos. Não inventar números de uso nem depoimentos.
+
+## Product Principles
+
+1. **Aprender para aplicar**: toda tela empurra um aprendizado na direção de um projeto.
+2. **Rápido no celular, completo no computador**: registrar cabe numa mão; organizar tem espaço.
+3. **Pessoal primeiro, compartilhável depois**: nada que só faça sentido para o Samuel fica escondido em atalhos que outra pessoa não entenderia.
+4. **Nunca depende da IA**: a IA sugere; tudo funciona sem ela.
+
+## Accessibility & Inclusion
+
+- Contraste WCAG AA nos dois temas (claro e escuro), alvos de toque de pelo menos 44 px no celular, foco visível no teclado e respeito a `prefers-reduced-motion`.
