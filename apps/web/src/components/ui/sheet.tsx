@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { cn } from '@/lib/cn';
 import { IconButton } from './button';
 
 interface SheetProps {
@@ -13,6 +14,8 @@ interface SheetProps {
   children: ReactNode;
   /** Sticky action row at the bottom. */
   footer?: ReactNode;
+  /** `side`: on desktop the sheet docks to the right edge as a full-height panel. */
+  placement?: 'center' | 'side';
 }
 
 const FOCUSABLE =
@@ -32,7 +35,15 @@ const useIsClient = () =>
  * screens. It dims the content behind it, traps focus, closes on Escape and
  * returns focus to whatever opened it. It enters and leaves along the same path.
  */
-export function Sheet({ open, onClose, title, description, children, footer }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  placement = 'center',
+}: SheetProps) {
   const isClient = useIsClient();
   const reducedMotion = useReducedMotion();
   const titleId = useId();
@@ -88,12 +99,18 @@ export function Sheet({ open, onClose, title, description, children, footer }: S
   const transition = reducedMotion
     ? { duration: 0.15 }
     : ({ type: 'spring', bounce: 0, duration: 0.38 } as const);
+  const side = placement === 'side';
   const hidden = reducedMotion ? { opacity: 0 } : { opacity: 0, y: 32, scale: 0.98 };
 
   return createPortal(
     <AnimatePresence>
       {open ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+        <div
+          className={cn(
+            'fixed inset-0 z-50 flex items-end justify-center',
+            side ? 'md:items-stretch md:justify-end' : 'sm:items-center sm:p-6',
+          )}
+        >
           <motion.div
             aria-hidden="true"
             className="absolute inset-0 bg-scrim"
@@ -114,7 +131,10 @@ export function Sheet({ open, onClose, title, description, children, footer }: S
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={hidden}
             transition={transition}
-            className="relative flex max-h-[92dvh] w-full flex-col rounded-t-sheet bg-surface-raised shadow-float outline-none sm:max-w-lg sm:rounded-sheet"
+            className={cn(
+              'relative flex max-h-[92dvh] w-full flex-col rounded-t-sheet bg-surface-raised shadow-float outline-none',
+              side ? 'md:max-h-none md:max-w-md md:rounded-none' : 'sm:max-w-lg sm:rounded-sheet',
+            )}
           >
             <header className="flex items-start gap-3 px-5 pt-5 pb-3">
               <div className="min-w-0 flex-1">
