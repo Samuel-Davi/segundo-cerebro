@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, isoDateTimeSchema } from './common';
+import { idSchema, isoDateTimeSchema, normalizeName } from './common';
 
 /** Palette names, not hex: the visual identity decides the actual tones later. */
 export const THEME_COLORS = [
@@ -38,7 +38,4 @@ export const themeSchema = z.object({
 });
 export type Theme = z.infer<typeof themeSchema>;
 
-/** Key for per-user uniqueness: case-insensitive, ignoring surrounding spaces. */
-export function normalizeThemeName(name: string): string {
-  return name.trim().toLocaleLowerCase('pt-BR');
-}
+export const normalizeThemeName = normalizeName;
