@@ -17,10 +17,14 @@ model User {
   passwordHash String
   // IANA time zone; the only preference the base needs.
   timezone     String   @default("America/Manaus")
+  // Last catalog number handed to a learning; only grows, so numbers are never reused.
+  learningSeq  Int      @default(0)
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
 
   refreshTokens RefreshToken[]
   themes        Theme[]
+  learnings     Learning[]
+  projects      Project[]
 }
 
 model RefreshToken {
@@ -48,7 +52,84 @@ model Theme {
   color     String
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learnings LearningTheme[]
 
   @@unique([userId, nameKey])
+}
+
+// Mirrors SOURCE_KINDS in packages/shared.
+enum SourceKind {
+  CLASS
+  COURSE
+  BOOK
+  TALK
+  ARTICLE
+  OTHER
+}
+
+// Mirrors LINK_STATUSES in packages/shared.
+enum LinkStatus {
+  PLANNED
+  APPLIED
+}
+
+model Learning {
+  id          String     @id @default(uuid()) @db.Uuid
+  userId      String     @db.Uuid
+  number      Int
+  sourceKind  SourceKind
+  sourceTitle String?
+  idea        String
+  howToApply  String?
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  themes   LearningTheme[]
+  projects LearningProject[]
+
+  @@unique([userId, number])
+}
+
+model LearningTheme {
+  learningId String @db.Uuid
+  themeId    String @db.Uuid
+
+  learning Learning @relation(fields: [learningId], references: [id], onDelete: Cascade)
+  theme    Theme    @relation(fields: [themeId], references: [id], onDelete: Cascade)
+
+  @@id([learningId, themeId])
+  @@index([themeId])
+}
+
+model Project {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  name        String
+  // normalizeName(name): makes the name unique per user ignoring case.
+  nameKey     String
+  description String?
+  url         String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learnings LearningProject[]
+
+  @@unique([userId, nameKey])
+}
+
+model LearningProject {
+  learningId String     @db.Uuid
+  projectId  String     @db.Uuid
+  status     LinkStatus @default(PLANNED)
+  // Local calendar date of the stamp in the user's time zone; null while PLANNED.
+  appliedAt  DateTime?  @db.Date
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+
+  learning Learning @relation(fields: [learningId], references: [id], onDelete: Cascade)
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([learningId, projectId])
+  @@index([projectId])
 }
