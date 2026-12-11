@@ -21,4 +21,16 @@ export function createQueryClient(): QueryClient {
 export const queryKeys = {
   me: ['auth', 'me'] as const,
   authConfig: ['auth', 'config'] as const,
+  themes: ['themes'] as const,
+  learnings: {
+    all: ['learnings'] as const,
+    list: (filters: object) => ['learnings', 'list', filters] as const,
+    detail: (id: string) => ['learnings', 'detail', id] as const,
+    stats: ['learnings', 'stats'] as const,
+  },
+  projects: {
+    all: ['projects'] as const,
+    list: ['projects', 'list'] as const,
+    detail: (id: string) => ['projects', 'detail', id] as const,
+  },
 };

@@ -1,0 +1,353 @@
+'use client';
+
+import type { Learning, LearningLink } from '@segundo-cerebro/shared';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState, type ReactNode } from 'react';
+import { PageHeader } from '@/components/shell/app-shell';
+import {
+  Button,
+  ConfirmSheet,
+  ErrorState,
+  Input,
+  LoadingRegion,
+  Select,
+  Skeleton,
+  useToast,
+} from '@/components/ui';
+import { CatalogNumber } from '@/components/ui/catalog-number';
+import { Stamp } from '@/components/ui/stamp';
+import { useMe } from '@/features/auth/api';
+import { useProjects } from '@/features/projects/api';
+import { ThemeDot } from '@/features/themes/theme-dot';
+import { errorMessage, isApiError } from '@/lib/api-client';
+import { todayIn } from '@/lib/dates';
+import { LINK_STATUS_LABEL, SOURCE_KIND_LABEL } from '@/lib/labels';
+import { useAppDispatch } from '@/lib/store/hooks';
+import { LEARNING_FORM_PANEL, panelOpened } from '@/lib/store/ui-slice';
+import { useDeleteLearning, useLearning, useRemoveLink, useSetLink } from './api';
+import { LearningFormPanel } from './learning-form';
+
+export function LearningDetail({ id }: { id: string }) {
+  const learning = useLearning(id);
+  if (learning.data) return <DetailBody learning={learning.data} />;
+  if (learning.isError) {
+    const missing = isApiError(learning.error) && learning.error.status === 404;
+    return (
+      <>
+        <PageHeader title="Aprendizado" />
+        <ErrorState
+          title={missing ? 'Aprendizado não encontrado' : undefined}
+          message={missing ? 'Ele pode ter sido apagado.' : errorMessage(learning.error)}
+          onRetry={missing ? undefined : () => void learning.refetch()}
+        />
+      </>
+    );
+  }
+  return (
+    <LoadingRegion label="Carregando aprendizado">
+      <Skeleton className="mb-4 h-10 w-64" />
+      <Skeleton className="h-40 max-w-2xl" />
+    </LoadingRegion>
+  );
+}
+
+function DetailBody({ learning }: { learning: Learning }) {
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const toast = useToast();
+  const remove = useDeleteLearning();
+  const [confirming, setConfirming] = useState(false);
+  /** The project stamped a moment ago: only its stamp plays the settle animation. */
+  const [justApplied, setJustApplied] = useState<string | null>(null);
+
+  const confirmDelete = async () => {
+    try {
+      await remove.mutateAsync(learning.id);
+      router.replace('/aprendizados');
+    } catch (error) {
+      toast.error(errorMessage(error, 'Não foi possível apagar.'));
+      setConfirming(false);
+    }
+  };
+
+  return (
+    <>
+      <Link
+        href="/aprendizados"
+        className="mb-4 inline-flex h-11 items-center text-footnote text-label-secondary hover:text-label"
+      >
+        ← Aprendizados
+      </Link>
+      <PageHeader
+        title={
+          SOURCE_KIND_LABEL[learning.sourceKind] +
+          (learning.sourceTitle ? ` · ${learning.sourceTitle}` : '')
+        }
+        actions={
+          <>
+            <Button
+              icon="edit"
+              onClick={() => dispatch(panelOpened({ type: LEARNING_FORM_PANEL, id: learning.id }))}
+            >
+              Editar
+            </Button>
+            <Button variant="danger" icon="trash" onClick={() => setConfirming(true)}>
+              Apagar
+            </Button>
+          </>
+        }
+      />
+      <div className="flex max-w-2xl flex-col gap-8">
+        <CatalogNumber
+          value={learning.number}
+          className="-mt-6 text-footnote text-label-secondary"
+        />
+        <Block title="Ideia">
+          <p className="text-body whitespace-pre-wrap [overflow-wrap:anywhere]">{learning.idea}</p>
+        </Block>
+        <Block title="Como aplicar">
+          {learning.howToApply ? (
+            <p className="text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+              {learning.howToApply}
+            </p>
+          ) : (
+            <p className="text-body text-label-secondary">
+              Ainda não escrito. Use Editar para completar.
+            </p>
+          )}
+        </Block>
+        {learning.themes.length > 0 ? (
+          <Block title="Temas">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {learning.themes.map((theme) => (
+                <li key={theme.id} className="inline-flex items-center gap-2 text-body">
+                  <ThemeDot color={theme.color} />
+                  {theme.name}
+                </li>
+              ))}
+            </ul>
+          </Block>
+        ) : null}
+        <Block title="Projetos">
+          <ProjectLinks learning={learning} justApplied={justApplied} onApplied={setJustApplied} />
+        </Block>
+      </div>
+      <ConfirmSheet
+        open={confirming}
+        title="Apagar este aprendizado?"
+        description="Ele e os carimbos dele somem. Não dá para desfazer."
+        confirmLabel="Apagar"
+        loading={remove.isPending}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setConfirming(false)}
+      />
+      <LearningFormPanel />
+    </>
+  );
+}
+
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2 font-serif text-title font-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function ProjectLinks({
+  learning,
+  justApplied,
+  onApplied,
+}: {
+  learning: Learning;
+  justApplied: string | null;
+  onApplied: (projectId: string | null) => void;
+}) {
+  const toast = useToast();
+  const projects = useProjects();
+  const setLink = useSetLink();
+  const removeLink = useRemoveLink();
+  const linked = new Set(learning.projects.map((link) => link.projectId));
+  const available = projects.data?.filter((project) => !linked.has(project.id)) ?? [];
+
+  const run = async (action: Promise<unknown>, failure: string) => {
+    try {
+      await action;
+    } catch (error) {
+      toast.error(errorMessage(error, failure));
+    }
+  };
+
+  const apply = (link: LearningLink, appliedAt?: string) => {
+    onApplied(link.projectId);
+    return run(
+      setLink.mutateAsync({
+        learningId: learning.id,
+        projectId: link.projectId,
+        input: appliedAt ? { status: 'APPLIED', appliedAt } : { status: 'APPLIED' },
+      }),
+      'Não foi possível carimbar.',
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      {learning.projects.length === 0 ? (
+        <p className="text-body text-label-secondary">Ainda não ligado a nenhum projeto.</p>
+      ) : (
+        <ul className="border-t border-rule">
+          {learning.projects.map((link) => (
+            <li
+              key={link.projectId}
+              className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-rule py-3"
+            >
+              <div className="min-w-0 flex-1 basis-48">
+                <Link
+                  href={`/projetos/${link.projectId}`}
+                  className="text-body font-medium [overflow-wrap:anywhere] hover:underline"
+                >
+                  {link.projectName}
+                </Link>
+                <p className="text-footnote text-label-secondary">
+                  {link.status === 'PLANNED'
+                    ? LINK_STATUS_LABEL.PLANNED
+                    : LINK_STATUS_LABEL.APPLIED}
+                </p>
+              </div>
+              {link.status === 'APPLIED' && link.appliedAt ? (
+                <AppliedControls
+                  link={link}
+                  appliedAt={link.appliedAt}
+                  animate={justApplied === link.projectId}
+                  onUndo={() => {
+                    onApplied(null);
+                    void run(
+                      setLink.mutateAsync({
+                        learningId: learning.id,
+                        projectId: link.projectId,
+                        input: { status: 'PLANNED' },
+                      }),
+                      'Não foi possível desfazer.',
+                    );
+                  }}
+                  onChangeDate={(date) => apply(link, date)}
+                />
+              ) : (
+                <Button
+                  variant="primary"
+                  aria-label={`Apliquei em ${link.projectName}`}
+                  loading={setLink.isPending && setLink.variables?.projectId === link.projectId}
+                  onClick={() => void apply(link)}
+                >
+                  Apliquei
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                aria-label={`Desligar de ${link.projectName}`}
+                onClick={() =>
+                  void run(
+                    removeLink.mutateAsync({ learningId: learning.id, projectId: link.projectId }),
+                    'Não foi possível desligar.',
+                  )
+                }
+              >
+                Desligar
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {available.length > 0 ? (
+        <Select
+          label="Ligar a um projeto"
+          value=""
+          onChange={(event) => {
+            const projectId = event.target.value;
+            if (projectId)
+              void run(
+                setLink.mutateAsync({
+                  learningId: learning.id,
+                  projectId,
+                  input: { status: 'PLANNED' },
+                }),
+                'Não foi possível ligar.',
+              );
+          }}
+        >
+          <option value="">Escolher…</option>
+          {available.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+            </option>
+          ))}
+        </Select>
+      ) : null}
+    </div>
+  );
+}
+
+function AppliedControls({
+  link,
+  appliedAt,
+  animate,
+  onUndo,
+  onChangeDate,
+}: {
+  link: LearningLink;
+  appliedAt: string;
+  animate: boolean;
+  onUndo: () => void;
+  onChangeDate: (date: string) => Promise<void>;
+}) {
+  const me = useMe();
+  const [editing, setEditing] = useState(false);
+  const [date, setDate] = useState(appliedAt);
+  const today = todayIn(me.data?.timezone);
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Stamp date={appliedAt} project={link.projectName} animate={animate} />
+      {editing ? (
+        <>
+          <Input
+            type="date"
+            label="Data do carimbo"
+            max={today}
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
+          <Button
+            variant="primary"
+            disabled={!date || date > today}
+            onClick={() => void onChangeDate(date).then(() => setEditing(false))}
+          >
+            Salvar data
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button
+            variant="ghost"
+            aria-label={`Trocar data do carimbo de ${link.projectName}`}
+            onClick={() => {
+              setDate(appliedAt);
+              setEditing(true);
+            }}
+          >
+            Trocar data
+          </Button>
+          <Button
+            variant="ghost"
+            aria-label={`Desfazer carimbo de ${link.projectName}`}
+            onClick={onUndo}
+          >
+            Desfazer
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
