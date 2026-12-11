@@ -6,6 +6,7 @@ import { CommonModule } from './common/common.module';
 import { APP_CONFIG, ConfigModule, type AppConfig } from './config/config.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ThemesModule } from './themes/themes.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -43,6 +44,7 @@ import { UsersModule } from './users/users.module';
     CommonModule,
     AuthModule,
     UsersModule,
+    ThemesModule,
     AiModule,
     HealthModule,
   ],

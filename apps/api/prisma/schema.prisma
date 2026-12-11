@@ -20,6 +20,7 @@ model User {
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
 
   refreshTokens RefreshToken[]
+  themes        Theme[]
 }
 
 model RefreshToken {
@@ -35,4 +36,19 @@ model RefreshToken {
 
   @@index([userId])
   @@index([familyId])
+}
+
+// Shared by all sections. Future `*Theme` join tables reference `Theme.id` with onDelete: Cascade.
+model Theme {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  name      String
+  // normalizeThemeName(name): makes the name unique per user ignoring case.
+  nameKey   String
+  color     String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, nameKey])
 }
