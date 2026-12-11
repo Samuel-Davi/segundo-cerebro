@@ -7,7 +7,7 @@ export function ComingSoon({ title, description }: { title: string; description:
     <>
       <PageHeader title={title} />
       <div className="flex max-w-2xl flex-col items-center gap-4 rounded-card bg-surface px-6 py-14 text-center shadow-card">
-        <Badge tone="purple">Em breve</Badge>
+        <Badge tone="gray">Em breve</Badge>
         <p className="max-w-sm text-body text-label-secondary">{description}</p>
       </div>
     </>

@@ -9,10 +9,11 @@ import {
 import { cn } from '@/lib/cn';
 import { Icon } from './icon';
 
+// A box on the page: paper set slightly below the sheet, a ruled edge, the stamp's ink on focus.
 const CONTROL =
-  'w-full rounded-control bg-fill px-3 text-body text-label placeholder:text-label-tertiary ' +
-  'border border-transparent transition-colors duration-150 ' +
-  'hover:bg-fill-strong focus:bg-surface focus:border-accent-text focus:outline-none ' +
+  'w-full rounded-control bg-canvas px-3 text-body text-label placeholder:text-label-tertiary ' +
+  'border border-rule-strong transition-colors duration-150 ' +
+  'hover:border-label-secondary focus:border-accent-text focus:shadow-[0_0_0_1px_var(--focus)] focus:outline-none ' +
   'aria-[invalid=true]:border-danger disabled:opacity-50';
 
 interface FieldShellProps {
