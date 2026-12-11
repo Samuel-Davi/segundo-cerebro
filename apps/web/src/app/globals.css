@@ -1,0 +1,335 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens, neutral for now (the final look comes with the first real screen): light and
+ * airy, one indigo accent, soft shadows. Themes: light (default), dark, or the system's,
+ * chosen in the app and applied as data-theme on <html> before first paint (public/theme.js).
+ * Semantic names (canvas, surface, label…) keep components theme-agnostic.
+ */
+:root {
+  color-scheme: light;
+  --canvas: #f6f7f9;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --fill: rgb(16 24 40 / 0.05);
+  --fill-strong: rgb(16 24 40 / 0.09);
+  --label: #15171c;
+  --label-secondary: #4a5060;
+  --label-tertiary: #5c6271;
+  --separator: rgb(16 24 40 / 0.12);
+  /* Hairline: dividers and card edges recede behind the content */
+  --hairline: rgb(16 24 40 / 0.07);
+  /* One indigo accent: the primary action, focus, and selection. */
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-text: #4338ca;
+  --accent-soft: rgb(79 70 229 / 0.1);
+  --on-accent: #ffffff;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #c81e1e;
+  --scrim: rgb(16 24 40 / 0.36);
+  /* The sidebar and the phone tab bar */
+  --shell: #fbfbfc;
+  --on-shell: #15171c;
+  --on-shell-secondary: #4a5060;
+  --shell-edge: rgb(16 24 40 / 0.07);
+  /* Translucent chrome (sheets, phone bars) */
+  --material: rgb(255 255 255 / 0.82);
+  --material-edge: rgb(255 255 255 / 0.6);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06), 0 0 0 1px rgb(16 24 40 / 0.06);
+  --shadow-raised: 0 2px 6px rgb(16 24 40 / 0.08), 0 0 0 1px rgb(16 24 40 / 0.06);
+  --shadow-float: 0 16px 40px rgb(16 24 40 / 0.14), 0 2px 8px rgb(16 24 40 / 0.06);
+
+  /* Tone colours (badges, banners). --tone-on is text on a solid fill. */
+  --tone-blue: #2563eb;
+  --tone-green: #16a34a;
+  --tone-orange: #d96706;
+  --tone-purple: #7c3aed;
+  --tone-pink: #db2777;
+  --tone-teal: #0d9488;
+  --tone-red: #dc2626;
+  --tone-gray: #6b7280;
+  --tone-on-blue: #ffffff;
+  --tone-on-green: #ffffff;
+  --tone-on-orange: #ffffff;
+  --tone-on-purple: #ffffff;
+  --tone-on-pink: #ffffff;
+  --tone-on-teal: #ffffff;
+  --tone-on-red: #ffffff;
+  --tone-on-gray: #ffffff;
+  --nav-height: 3.5rem;
+  --sidebar-width: 15rem;
+  --tabbar-height: 4rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0e1014;
+  --surface: #16181d;
+  --surface-raised: #1c1f26;
+  --fill: rgb(255 255 255 / 0.06);
+  --fill-strong: rgb(255 255 255 / 0.1);
+  --label: #ececf0;
+  --label-secondary: #aeb2bd;
+  --label-tertiary: #969aa6;
+  --separator: rgb(255 255 255 / 0.12);
+  --hairline: rgb(255 255 255 / 0.07);
+  --accent: #5b5ef0;
+  --accent-hover: #6a6df3;
+  --accent-text: #a5a8ff;
+  --accent-soft: rgb(129 140 248 / 0.16);
+  --on-accent: #ffffff;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --scrim: rgb(0 0 0 / 0.6);
+  --shell: #121418;
+  --on-shell: #ececf0;
+  --on-shell-secondary: #aeb2bd;
+  --shell-edge: rgb(255 255 255 / 0.06);
+  --material: rgb(22 24 29 / 0.86);
+  --material-edge: rgb(255 255 255 / 0.08);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-raised: 0 2px 8px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-float: 0 16px 48px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+
+  --tone-blue: #60a5fa;
+  --tone-green: #4ade80;
+  --tone-orange: #fb923c;
+  --tone-purple: #a78bfa;
+  --tone-pink: #f472b6;
+  --tone-teal: #2dd4bf;
+  --tone-red: #f87171;
+  --tone-gray: #9ca3af;
+  --tone-on-blue: #0e1014;
+  --tone-on-green: #0e1014;
+  --tone-on-orange: #0e1014;
+  --tone-on-purple: #0e1014;
+  --tone-on-pink: #0e1014;
+  --tone-on-teal: #0e1014;
+  --tone-on-red: #0e1014;
+  --tone-on-gray: #0e1014;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-label: var(--label);
+  --color-label-secondary: var(--label-secondary);
+  --color-label-tertiary: var(--label-tertiary);
+  --color-separator: var(--separator);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
+  --color-tone: var(--tone);
+  --color-shell: var(--shell);
+  --color-on-shell: var(--on-shell);
+  --color-on-shell-secondary: var(--on-shell-secondary);
+  --color-shell-edge: var(--shell-edge);
+
+  /* Inter (SIL OFL), self-hosted (see layout.tsx): the category's workhorse UI face. */
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+
+  /* One radius scale, used consistently: control → card → sheet */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-sheet: 1rem;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-float: var(--shadow-float);
+
+  /* Type scale: size, leading and tracking move together */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.01em;
+  /* Nothing in the UI is smaller than caption (12px); body copy is 15px. */
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.125rem;
+  --text-footnote--letter-spacing: 0.005em;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.375rem;
+  --text-body--letter-spacing: 0em;
+  --text-headline: 1.0625rem;
+  --text-headline--line-height: 1.375rem;
+  --text-headline--letter-spacing: -0.01em;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.75rem;
+  --text-title--letter-spacing: -0.015em;
+  --text-display: 1.875rem;
+  --text-display--line-height: 2.125rem;
+  --text-display--letter-spacing: -0.022em;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--label);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+
+  /* One visible, consistent focus ring for keyboard users. */
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  /* Browser surfaces carry the theme too: scrollbars and native controls. */
+  html {
+    scrollbar-color: var(--fill-strong) transparent;
+    accent-color: var(--accent);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  button,
+  [role='button'],
+  a {
+    touch-action: manipulation;
+  }
+
+  /* Tailwind 4 dropped the pointer cursor on buttons; every clickable control shows it again. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='radio'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='menuitemradio'],
+  summary,
+  label:has(input[type='checkbox']) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Translucent floating chrome: content scrolls underneath. */
+  .material {
+    background: var(--material);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  /* Tinted surface for a semantic tone (set --tone on the element). */
+  .tone-surface {
+    background: color-mix(in srgb, var(--tone) 14%, var(--surface));
+    color: color-mix(in srgb, var(--tone) 58%, var(--label));
+  }
+
+  .tone-solid {
+    background: var(--tone);
+  }
+
+  .tone-text {
+    color: var(--tone);
+  }
+
+  /* Feedback lives on the press, and it is instant. */
+  .pressable {
+    transition:
+      transform 100ms ease-out,
+      background-color 120ms ease-out,
+      opacity 120ms ease-out;
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--fill) 25%, var(--fill-strong) 37%, var(--fill) 63%);
+    background-size: 400% 100%;
+    animation: skeleton-shimmer 1.4s ease infinite;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion: keep feedback, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    /* Transitions too: nothing may keep moving (colour/opacity feedback is instant instead). */
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+    opacity: 0.7;
+  }
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Reduced transparency: solid chrome, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* More contrast: solid chrome and defined edges. */
+@media (prefers-contrast: more) {
+  :root {
+    --separator: color-mix(in srgb, var(--label) 55%, transparent);
+    --label-secondary: var(--label);
+    --label-tertiary: var(--label);
+  }
+  .material {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--label);
+  }
+}
