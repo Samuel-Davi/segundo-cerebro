@@ -16,6 +16,7 @@
     "test:e2e": "pnpm --filter @segundo-cerebro/api test:e2e",
     "prepare": "husky",
     "db:up": "docker compose up -d db",
+    "db:backup": "node scripts/db-backup.mjs",
     "check:secrets": "node scripts/check-secrets.mjs"
   },
   "lint-staged": {
