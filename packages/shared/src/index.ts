@@ -5,4 +5,5 @@ export * from './schemas/user';
 export * from './schemas/theme';
 export * from './schemas/learning';
 export * from './schemas/project';
+export * from './schemas/reference';
 export * from './week';

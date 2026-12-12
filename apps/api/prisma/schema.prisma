@@ -25,6 +25,7 @@ model User {
   themes        Theme[]
   learnings     Learning[]
   projects      Project[]
+  references    Reference[]
 }
 
 model RefreshToken {
@@ -52,8 +53,9 @@ model Theme {
   color     String
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  learnings LearningTheme[]
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learnings  LearningTheme[]
+  references ReferenceTheme[]
 
   @@unique([userId, nameKey])
 }
@@ -132,4 +134,40 @@ model LearningProject {
 
   @@id([learningId, projectId])
   @@index([projectId])
+}
+
+// Mirrors REFERENCE_KINDS in packages/shared.
+enum ReferenceKind {
+  ARTICLE
+  VIDEO
+  POST
+  OTHER
+}
+
+// The garden: a link kept for later and why it was kept.
+model Reference {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @db.Uuid
+  url       String
+  kind      ReferenceKind
+  title     String?
+  whyKeep   String?
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  themes ReferenceTheme[]
+
+  @@index([userId, createdAt])
+}
+
+model ReferenceTheme {
+  referenceId String @db.Uuid
+  themeId     String @db.Uuid
+
+  reference Reference @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+  theme     Theme     @relation(fields: [themeId], references: [id], onDelete: Cascade)
+
+  @@id([referenceId, themeId])
+  @@index([themeId])
 }

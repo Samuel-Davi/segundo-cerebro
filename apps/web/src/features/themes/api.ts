@@ -22,13 +22,14 @@ export function useCreateTheme() {
   });
 }
 
-/** Learnings carry their themes' name and colour, so a change to a theme makes them stale. */
+/** Learnings and references carry their themes' name and colour, so a change to a theme makes them stale. */
 function useRefreshThemes() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.themes }),
       queryClient.invalidateQueries({ queryKey: queryKeys.learnings.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.references }),
     ]);
 }
 

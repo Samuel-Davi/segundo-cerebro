@@ -4,16 +4,15 @@ import {
   createLearningSchema,
   type CreateLearningInput,
   SOURCE_KINDS,
-  THEME_COLORS,
   updateLearningSchema,
   type Learning,
   type SourceKind,
 } from '@segundo-cerebro/shared';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
-  Button,
+  ChoiceChip,
   FormSheet,
-  Icon,
+  InlineCreate,
   Input,
   Select,
   Spinner,
@@ -23,8 +22,8 @@ import {
   type FormSheetControls,
 } from '@/components/ui';
 import { useCreateProject, useProjects } from '@/features/projects/api';
-import { useCreateTheme, useThemes } from '@/features/themes/api';
-import { ThemeDot } from '@/features/themes/theme-dot';
+import { useThemes } from '@/features/themes/api';
+import { stillThere, ThemePicker, toggle, type ThemeChoice } from '@/features/themes/theme-picker';
 import { errorMessage } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { SOURCE_KIND_LABEL } from '@/lib/labels';
@@ -82,20 +81,14 @@ export function LearningFormPanel() {
 
 type FieldErrors = Partial<Record<'idea' | 'sourceTitle' | 'howToApply', string>>;
 
-interface LearningDraft {
+interface LearningDraft extends ThemeChoice {
   sourceKind: SourceKind;
   idea: string;
   sourceTitle: string;
   howToApply: string;
-  themeIds: string[];
   projectIds: string[];
-  newTheme: string;
   newProject: string;
 }
-
-/** A draft can outlive a theme or project: only what the form still shows is sent. */
-const stillThere = (ids: string[], list?: { id: string }[]) =>
-  list ? ids.filter((id) => list.some((item) => item.id === id)) : ids;
 
 function LearningFormBody({
   learning,
@@ -111,7 +104,6 @@ function LearningFormBody({
   const toast = useToast();
   const themes = useThemes();
   const projects = useProjects();
-  const createTheme = useCreateTheme();
   const createProject = useCreateProject();
   const create = useCreateLearning();
   const update = useUpdateLearning();
@@ -126,29 +118,11 @@ function LearningFormBody({
     newTheme: '',
     newProject: '',
   });
-  const { sourceKind, idea, sourceTitle, howToApply, newTheme, newProject } = values;
+  const { sourceKind, idea, sourceTitle, howToApply, newProject } = values;
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useFocusFirstInvalid(errors);
   // Phone: only kind + idea show until asked. Desktop shows everything (CSS: `md:flex`).
   const [moreOpen, setMoreOpen] = useState(Boolean(learning) || recovered);
-
-  const toggle = (list: string[], id: string) =>
-    list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
-
-  const addTheme = async () => {
-    const name = newTheme.trim();
-    if (!name) return;
-    try {
-      const color = THEME_COLORS[(themes.data?.length ?? 0) % THEME_COLORS.length] ?? 'teal';
-      const theme = await createTheme.mutateAsync({ name, color });
-      change(({ themeIds }) => ({
-        themeIds: [...new Set([...themeIds, theme.id])],
-        newTheme: '',
-      }));
-    } catch (error) {
-      toast.error(errorMessage(error, 'Não foi possível criar o tema.'));
-    }
-  };
 
   const addProject = async () => {
     const name = newProject.trim();
@@ -271,29 +245,7 @@ function LearningFormBody({
           error={errors.howToApply}
           className="[overflow-wrap:anywhere]"
         />
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-footnote font-medium text-label-secondary">Temas</legend>
-          <div className="flex flex-wrap gap-2">
-            {themes.data?.map((theme) => (
-              <ChoiceChip
-                key={theme.id}
-                label={theme.name}
-                checked={values.themeIds.includes(theme.id)}
-                onChange={() => change({ themeIds: toggle(values.themeIds, theme.id) })}
-                dot={<ThemeDot color={theme.color} />}
-              />
-            ))}
-          </div>
-          <InlineCreate
-            label="Novo tema"
-            action="Criar tema"
-            value={newTheme}
-            onChange={(value) => change({ newTheme: value })}
-            onCreate={addTheme}
-            busy={createTheme.isPending}
-            maxLength={40}
-          />
-        </fieldset>
+        <ThemePicker value={values} onChange={change} />
         {learning ? null : (
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-footnote font-medium text-label-secondary">
@@ -322,65 +274,5 @@ function LearningFormBody({
         )}
       </div>
     </form>
-  );
-}
-
-function ChoiceChip({
-  label,
-  checked,
-  onChange,
-  dot,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: () => void;
-  dot?: ReactNode;
-}) {
-  return (
-    <label className="relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-control border border-rule-strong px-3 text-footnote has-[:checked]:border-ink has-[:checked]:bg-fill has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)]">
-      <input type="checkbox" className="sr-only" checked={checked} onChange={onChange} />
-      {dot}
-      <span className="[overflow-wrap:anywhere]">{label}</span>
-      {checked ? <Icon name="check" size={14} aria-hidden="true" /> : null}
-    </label>
-  );
-}
-
-function InlineCreate({
-  label,
-  action,
-  value,
-  onChange,
-  onCreate,
-  busy,
-  maxLength,
-}: {
-  label: string;
-  action: string;
-  value: string;
-  onChange: (value: string) => void;
-  onCreate: () => void;
-  busy: boolean;
-  maxLength: number;
-}) {
-  return (
-    <div className="flex items-end gap-2">
-      <Input
-        label={label}
-        containerClassName="min-w-0 flex-1"
-        maxLength={maxLength}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            onCreate();
-          }
-        }}
-      />
-      <Button onClick={onCreate} loading={busy} disabled={!value.trim()}>
-        {action}
-      </Button>
-    </div>
   );
 }

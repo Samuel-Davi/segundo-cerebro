@@ -2,7 +2,7 @@
 
 App pessoal local-first com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-Fase atual: **fase 1 (aprendizados e projetos)**; jardim e portfólio ainda são telas vazias. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+Fase atual: **fase 2 (jardim digital)**, na primeira de três entregas (guardar e encontrar links; ADR-007). O portfólio ainda é uma tela vazia. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -16,21 +16,22 @@ Fase atual: **fase 1 (aprendizados e projetos)**; jardim e portfólio ainda são
 ## Mapa
 
 ```
-packages/shared   schemas zod (auth, usuário, erros, temas, aprendizados, projetos), cores de tema, week.ts (hoje e semana no fuso)
+packages/shared   schemas zod (auth, usuário, erros, temas, aprendizados, projetos, referências), cores de tema, week.ts (hoje e semana no fuso)
 apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/auth        cookies first-party, refresh token com rotação, rate limit, guarda de cadastro
   src/users       PATCH /users/me (nome, fuso, senha)
   src/themes      GET/POST /themes, PATCH/DELETE /themes/:id
   src/learnings   /learnings (filtros, /stats) e PUT/DELETE /learnings/:id/projects/:projectId (carimbo)
   src/projects    /projects e /projects/:id (com os aprendizados ligados)
+  src/references  /references: links do jardim (a busca é no navegador)
   src/ai          LlmProvider, GeminiProvider, LlmClient (backoff/retry), prompts/*.md (sem uso ainda)
   src/health      GET /health
 apps/web/src      Next.js 16 App Router
   app/(auth)      login e cadastro
-  app/(app)       aprendizados e projetos (lista e [id]), ajustes; jardim e portfolio (estado vazio)
+  app/(app)       aprendizados e projetos (lista e [id]), jardim, ajustes; portfolio (estado vazio)
   app/api         proxy /api/* para a API (cookies first-party)
   components      shell (barra lateral, abas, troca de tema) e ui (stamp.tsx é o carimbo)
-  features        auth, learnings, projects, themes, settings (com temas), sections (estado vazio)
+  features        auth, garden, learnings, projects, themes (com ThemePicker), settings (com temas), sections (estado vazio)
   lib             api-client, query-client, store (Redux), focus-landing (foco depois de uma ação)
 docs/             DECISIONS.md (ADRs), superpowers/ (spec e plano), screenshots/ (fora do git)
 scripts/          db-backup.mjs, check-secrets.mjs
@@ -69,6 +70,7 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 
 ## Cuidados
 
+- **Um `pnpm dev` ou `pnpm build` por pasta**: o Nest apaga `apps/api/dist` ao começar e derruba a API que já estiver rodando. Para trabalhar em paralelo, use um `git worktree` com outro `.env` (portas e bancos próprios).
 - **Nunca rode `docker compose down -v`**: o volume local guarda dados reais. Faça `pnpm db:backup` antes de migrations arriscadas.
 - **Nunca toque no Routinely**: não edite `routinely/`, não leia o `.env` dele, não use porta 5432 nem o container `routinely-db-1`.
 - A chave do Gemini fica só no `.env` local (vazia por padrão) e nunca é logada nem impressa.
