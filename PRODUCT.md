@@ -23,7 +23,7 @@ O aprendizado não para numa anotação: ele aponta para os **projetos** onde va
 
 - Registro **nos dois aparelhos**: anota rápido no celular (saindo da aula) e completa depois no computador.
 - A fonte mais comum hoje é uma **aula da faculdade** (ex.: "Banco de Dados, aula 7").
-- Roda por enquanto **só no computador do Samuel** (local-first; web 3100, API 3101). Ir para online é decisão futura. O jardim começou antes disso (2026-12-12), então guardar pelo celular só funciona na rede de casa.
+- Roda por enquanto **só no computador do Samuel** (local-first; web 3100, API 3101). O Samuel quer, no futuro, o app **online e instalável no celular** (2026-12-12); ainda sem data. O jardim começou antes disso (2026-12-12), então guardar pelo celular só funciona na rede de casa.
 
 ## Capabilities and Constraints
 
