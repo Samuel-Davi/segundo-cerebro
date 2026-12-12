@@ -2,7 +2,7 @@
 
 App pessoal local-first com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-Fase atual: **fase 2 (jardim digital)**, com duas de três entregas prontas (links, depois título automático, prints e sugestão da IA; ADR-007 e ADR-008). Falta o mapa por tema. O portfólio ainda é uma tela vazia. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+Fase atual: **fase 2 (jardim digital)**, com as três entregas prontas (links; título automático, prints e sugestão da IA; mapa por tema; ADR-007 a ADR-009). O portfólio ainda é uma tela vazia. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -29,7 +29,7 @@ apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/health      GET /health
 apps/web/src      Next.js 16 App Router
   app/(auth)      login e cadastro
-  app/(app)       aprendizados e projetos (lista e [id]), jardim, ajustes; portfolio (estado vazio)
+  app/(app)       aprendizados e projetos (lista e [id]), jardim (lista, mapa e mapa/[id]), ajustes; portfolio (estado vazio)
   app/api         proxy /api/* para a API (cookies first-party)
   components      shell (barra lateral, abas, troca de tema) e ui (stamp.tsx é o carimbo)
   features        auth, garden, learnings, projects, themes (com ThemePicker), settings (com temas), sections (estado vazio)
