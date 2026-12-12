@@ -22,6 +22,7 @@ import {
 } from '@/lib/store/ui-slice';
 import { useDeleteReference, useReferences } from './api';
 import { GardenFiltersBar } from './filters';
+import { GardenViews } from './garden-views';
 import { ReferenceFormPanel } from './reference-form';
 import { ReferenceItem, referenceRowId } from './reference-item';
 import { searchReferences, titleOf } from './search';
@@ -81,6 +82,7 @@ export function GardenScreen() {
           )
         }
       />
+      <GardenViews current="/jardim" />
       {references.data ? (
         all.length === 0 ? (
           <EmptyState

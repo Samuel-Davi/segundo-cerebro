@@ -149,3 +149,21 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 - A lista mostra a imagem inteira reduzida pelo navegador. Online, valem miniaturas e um armazenamento de arquivos próprio.
 - O rascunho guarda o texto de um print, não a imagem: ao recuperar, o formulário pede a imagem de novo.
 - O `db:backup` grava direto no disco, porque com prints o arquivo não cabe mais na memória.
+
+## ADR-009: mapa por tema
+
+**Status:** aceita em 2026-12-12.
+
+**Contexto.** A terceira entrega da ADR-007. Os temas são os mesmos em aprendizados e jardim, mas cada lista só mostrava a sua parte.
+
+**Decisão.**
+
+- O mapa mostra **tudo o que tem tema**, não só o jardim: aprendizados, links, prints e os projetos a que os aprendizados estão ligados. É a ligação entre eles que nenhuma lista mostra.
+- Dois níveis, cada um com endereço próprio: `/jardim/mapa` (todos os temas) e `/jardim/mapa/:id` (um tema no centro). Um tema "cruza" com outro quando algum item tem os dois.
+- É **calculado no navegador** (`buildThemeMap`) a partir das listas que o app já busca. Sem endpoint nem tabela novos.
+- Ramos em HTML com linhas em CSS, e não um grafo de nós soltos nem uma biblioteca: o texto quebra, o teclado e o leitor de tela funcionam, e cabe no celular.
+
+**Consequências.**
+
+- Não dá para arrastar nós nem dar zoom.
+- Quando as listas passarem a ter paginação, o mapa vai precisar de um endpoint próprio.

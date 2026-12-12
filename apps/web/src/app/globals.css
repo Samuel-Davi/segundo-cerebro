@@ -326,6 +326,127 @@
     transform: scale(0.97);
   }
 
+  /*
+   * The garden's mind map. Each branch draws its own piece of the trunk and the elbow that leaves
+   * it, so the lines fit any height. `--reach`: how far a branch is from the trunk; `--bend`:
+   * where the elbow lands, the middle of the branch's first line.
+   */
+  .map {
+    --reach: 1.75rem;
+    --bend: 1.375rem;
+  }
+  .map-center {
+    display: flex;
+  }
+  .map-side {
+    margin-left: 1.25rem;
+  }
+  .map-branch {
+    position: relative;
+    padding: 0.5rem 0 0 var(--reach);
+  }
+  .map-branch::before,
+  .map-branch::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    border-left: 1px solid var(--rule-strong);
+  }
+  .map-branch::before {
+    top: 0;
+    width: calc(var(--reach) - 0.25rem);
+    height: calc(var(--bend) + 0.5rem);
+    border-bottom: 1px solid var(--rule-strong);
+    border-bottom-left-radius: 0.5rem;
+  }
+  /* The trunk goes on to the next branch, also from one side to the other when they are stacked. */
+  .map-branch::after {
+    top: 0;
+    bottom: 0;
+  }
+  .map-side:last-child > .map-branch:last-child::after {
+    display: none;
+  }
+  .map-leaves {
+    margin-left: 0.75rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  @media (width >= 80rem) {
+    .map {
+      --reach: 2.5rem;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+    .map-both {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+    .map-texts {
+      grid-template-columns: minmax(0, 18rem) auto minmax(0, 1fr);
+    }
+    /* A line leaves the centre towards each side that has branches. */
+    .map-center {
+      grid-row: 1;
+      align-items: flex-start;
+    }
+    .map-center::after,
+    .map-both > .map-center::before {
+      content: '';
+      width: 1.5rem;
+      margin-top: calc(var(--bend) + 0.5rem);
+      border-top: 1px solid var(--rule-strong);
+    }
+    .map-both > .map-center {
+      grid-column: 2;
+    }
+    .map-both > .map-main {
+      grid-column: 3;
+    }
+    .map-both > .map-other {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .map-side {
+      margin-left: 0;
+    }
+    .map-side > .map-branch:last-child::after {
+      display: none;
+    }
+    /* The left side is the same drawing in a mirror. */
+    .map-other {
+      text-align: right;
+    }
+    .map-other > .map-branch {
+      padding: 0.5rem var(--reach) 0 0;
+    }
+    .map-other > .map-branch::before,
+    .map-other > .map-branch::after {
+      right: 0;
+      left: auto;
+      border-right: 1px solid var(--rule-strong);
+      border-left: 0;
+    }
+    .map-other > .map-branch::before {
+      border-bottom-right-radius: 0.5rem;
+      border-bottom-left-radius: 0;
+    }
+    .map-other .map-leaves {
+      margin: 0 0.75rem 0 0;
+      border-right: 1px solid var(--rule);
+      border-left: 0;
+    }
+    /* The first branch is level with the centre: its line comes straight in, not from above. */
+    .map-side > .map-branch:first-child::before {
+      top: calc(var(--bend) + 0.5rem);
+      height: 0;
+      border-radius: 0;
+    }
+    .map-side > .map-branch:first-child::after {
+      top: calc(var(--bend) + 0.5rem);
+    }
+  }
+
   .skeleton {
     background: linear-gradient(90deg, var(--fill) 25%, var(--fill-strong) 37%, var(--fill) 63%);
     background-size: 400% 100%;

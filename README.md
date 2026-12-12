@@ -9,6 +9,7 @@ App pessoal e local para reunir três painéis: **Aprendizados** (banco de estud
 - **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
 - **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
 - **Guardar links e prints no Jardim** com o porquê de cada um, nos mesmos temas dos aprendizados, e achar depois por texto, tema ou tipo. O título do link vem sozinho.
+- **Ver o mapa por tema**: cada tema com seus aprendizados, links, prints e projetos, e os temas que cruzam com ele.
 - **Pedir à IA uma sugestão** de tipo e temas (opcional: aparece quando há `GEMINI_API_KEY` no `.env`; a imagem de um print nunca é enviada).
 - **Ajustar** nome, fuso, aparência clara ou escura e os temas (criar, renomear, mudar a cor, apagar).
 

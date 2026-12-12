@@ -123,7 +123,7 @@ describe('GardenScreen', () => {
     expect(screen.queryByRole('link', { name: /example.com\/a/ })).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Buscar'), ' nada disso');
     await userEvent.click(screen.getByRole('button', { name: 'Limpar busca' }));
-    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: /abre em outra aba/ })).toHaveLength(2);
   });
 
   it('keeps a link with nothing else, completing the https', async () => {
