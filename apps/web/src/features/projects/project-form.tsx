@@ -16,8 +16,14 @@ import {
   type FormSheetControls,
 } from '@/components/ui';
 import { errorMessage, isApiError } from '@/lib/api-client';
-import { useAppDispatch, useAppSelector, useClosePanelOnLeave } from '@/lib/store/hooks';
-import { PROJECT_FORM_PANEL, panelClosed, selectPanel } from '@/lib/store/ui-slice';
+import {
+  useAppDispatch,
+  useAppSelector,
+  useClosePanelOnLeave,
+  useDraft,
+  useDraftStatus,
+} from '@/lib/store/hooks';
+import { draftKey, PROJECT_FORM_PANEL, panelClosed, selectPanel } from '@/lib/store/ui-slice';
 import { useCreateProject, useUpdateProject } from './api';
 
 const FORM_ID = 'project-form';
@@ -27,6 +33,8 @@ export function ProjectFormPanel({ project }: { project?: Project }) {
   const dispatch = useAppDispatch();
   const panel = useAppSelector(selectPanel);
   const open = panel?.type === PROJECT_FORM_PANEL;
+  const key = draftKey(PROJECT_FORM_PANEL, project?.id);
+  const draft = useDraftStatus(key);
   useClosePanelOnLeave();
 
   return (
@@ -35,21 +43,33 @@ export function ProjectFormPanel({ project }: { project?: Project }) {
       onClose={() => dispatch(panelClosed())}
       title={project ? 'Editar projeto' : 'Novo projeto'}
       formId={FORM_ID}
+      dirty={draft.dirty}
+      onDrop={draft.drop}
     >
-      {(form) => <ProjectFormBody project={project} form={form} />}
+      {(form) => <ProjectFormBody project={project} form={form} draftKey={key} />}
     </FormSheet>
   );
 }
 
 type FieldErrors = Partial<Record<'name' | 'description' | 'url', string>>;
 
-function ProjectFormBody({ project, form }: { project?: Project; form: FormSheetControls }) {
+function ProjectFormBody({
+  project,
+  form,
+  draftKey: key,
+}: {
+  project?: Project;
+  form: FormSheetControls;
+  draftKey: string;
+}) {
   const toast = useToast();
   const create = useCreateProject();
   const update = useUpdateProject();
-  const [name, setName] = useState(project?.name ?? '');
-  const [description, setDescription] = useState(project?.description ?? '');
-  const [url, setUrl] = useState(project?.url ?? '');
+  const [{ name, description, url }, change] = useDraft(key, {
+    name: project?.name ?? '',
+    description: project?.description ?? '',
+    url: project?.url ?? '',
+  });
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useFocusFirstInvalid(errors);
 
@@ -101,7 +121,7 @@ function ProjectFormBody({ project, form }: { project?: Project; form: FormSheet
         data-autofocus
         maxLength={60}
         value={name}
-        onChange={(event) => setName(event.target.value)}
+        onChange={(event) => change({ name: event.target.value })}
         error={errors.name}
       />
       <Textarea
@@ -110,7 +130,7 @@ function ProjectFormBody({ project, form }: { project?: Project; form: FormSheet
         rows={3}
         maxLength={280}
         value={description}
-        onChange={(event) => setDescription(event.target.value)}
+        onChange={(event) => change({ description: event.target.value })}
         error={errors.description}
         className="[overflow-wrap:anywhere]"
       />
@@ -122,7 +142,7 @@ function ProjectFormBody({ project, form }: { project?: Project; form: FormSheet
         spellCheck={false}
         maxLength={300}
         value={url}
-        onChange={(event) => setUrl(event.target.value)}
+        onChange={(event) => change({ url: event.target.value })}
         error={errors.url}
       />
     </form>

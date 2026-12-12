@@ -96,3 +96,17 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 - Mudar um tom é mexer em um token; os componentes não citam cores.
 - As telas novas (jardim, portfólio) herdam o caderno. O carimbo continua reservado para "aplicado"; usá-lo como enfeite tira o sentido dele.
 - O detector do Impeccable aponta o fundo creme e a Inter como escolhas comuns demais. São decisões do Samuel e ficam.
+
+## ADR-006: rascunho dos formulários no Redux
+
+**Status:** aceita em 2026-12-12.
+
+**Contexto.** O painel fecha ao sair da tela, e o "voltar" do navegador levava junto o que já tinha sido escrito, sem perguntar.
+
+**Decisão.** Desde a primeira mudança, os valores do formulário ficam em `ui.drafts`, um por formulário e por item editado (`draftKey`, `useDraft`). O rascunho volta ao reabrir o formulário, com o aviso "Rascunho recuperado.", e some ao salvar, descartar ou trocar de conta (entrar e sair). Guardar foi preferido a um aviso de saída, que interrompe e não funciona bem com o "voltar".
+
+**Consequências.**
+
+- Continua valendo "Redux é estado de UI": rascunho ainda não é dado da API.
+- Fica só na memória: recarregar ou fechar a aba perde o rascunho, e nada do que foi escrito fica gravado no navegador.
+- Um rascunho pode citar um tema ou projeto já apagado; o envio leva só o que o formulário ainda mostra.

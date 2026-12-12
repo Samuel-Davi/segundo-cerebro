@@ -250,6 +250,25 @@ describe('ProjectPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('keeps the draft of an edit for that project only', async () => {
+    const { store, unmount } = renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    let dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Nome'), ' 2');
+    unmount(); // the browser's back button
+
+    const list = renderWithProviders(<ProjectsScreen />, { store });
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo projeto' }));
+    dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Nome')).toHaveValue('');
+    list.unmount();
+
+    renderWithProviders(<ProjectPage id={routinely.id} />, { store });
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Nome')).toHaveValue('Routinely 2');
+  });
+
   it('edits the project, sending null to clear an optional field', async () => {
     renderWithProviders(<ProjectPage id={routinely.id} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
@@ -265,7 +284,11 @@ describe('ProjectPage', () => {
     detail = { ...detail, appliedCount: 5 };
     const { store } = renderWithProviders(<ProjectPage id={routinely.id} />, {
       preloadedState: {
-        ui: { panel: null, learningFilters: { project: routinely.id, status: 'APPLIED' } },
+        ui: {
+          panel: null,
+          drafts: {},
+          learningFilters: { project: routinely.id, status: 'APPLIED' },
+        },
       },
     });
     await userEvent.click(await screen.findByRole('button', { name: 'Apagar' }));

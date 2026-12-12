@@ -429,7 +429,7 @@ Na página do projeto, a linha carimbada fica onde foi tocada durante aquela vis
 - **Centro:** no celular, sobe de baixo e ocupa até 92% da altura; a partir de 640 px, fica no centro com até 32rem. É usada para confirmar o que apaga, e o foco começa em "Cancelar".
 - **Lateral (FormSheet):** a partir de 768 px, encosta na direita, ocupa a altura toda e tem até 28rem. É usada para registrar e editar. O rodapé fica fixo com "Cancelar" e "Salvar".
 - **Estrutura:** título na serifa, botão de fechar à direita, 20 px de respiro e um véu sobre a página. Escape e toque no véu fecham; o foco fica preso dentro e volta para quem abriu.
-- **Proteção do texto:** se algo foi escrito, fechar troca o rodapé por "Descartar o que você escreveu?", com "Descartar" e "Continuar escrevendo". Durante o salvamento, a folha não fecha.
+- **Proteção do texto:** se algo foi escrito, fechar troca o rodapé por "Descartar o que você escreveu?", com "Descartar" e "Continuar escrevendo". Durante o salvamento, a folha não fecha. Sair da tela guarda o rascunho; ao reabrir, "Rascunho recuperado." aparece sob o título.
 - **No celular:** o formulário de novo aprendizado começa só com tipo de fonte e ideia; "Mais detalhes" mostra o resto.
 - **Movimento:** entra subindo 32 px, de 98% para 100%, com mola sem rebote de 380 ms, e sai pelo mesmo caminho. Com movimento reduzido, só aparece e some em 150 ms.
 

@@ -185,6 +185,60 @@ describe('LearningsScreen', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
+  it('keeps the draft when the screen is left, and drops it once discarded', async () => {
+    const open = async () => {
+      await userEvent.click(await screen.findByRole('button', { name: 'Registrar' }));
+      return screen.findByRole('dialog');
+    };
+    const { store, unmount } = renderWithProviders(<LearningsScreen />);
+    let dialog = await open();
+    expect(within(dialog).queryByText('Rascunho recuperado.')).not.toBeInTheDocument();
+    await userEvent.type(within(dialog).getByLabelText('Ideia'), 'Cache');
+    await userEvent.type(within(dialog).getByLabelText('Nome da fonte'), 'Redes, aula 2');
+    unmount(); // the browser's back button
+
+    renderWithProviders(<LearningsScreen />, { store });
+    dialog = await open();
+    expect(within(dialog).getByText('Rascunho recuperado.')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Ideia')).toHaveValue('Cache');
+    expect(within(dialog).getByLabelText('Nome da fonte')).toHaveValue('Redes, aula 2');
+
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Descartar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    dialog = await open();
+    expect(within(dialog).getByLabelText('Ideia')).toHaveValue('');
+  });
+
+  it('drops the draft once it is saved', async () => {
+    const { store } = renderWithProviders(<LearningsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Ideia'), 'Cache');
+    expect(Object.keys(store.getState().ui.drafts)).toHaveLength(1);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(store.getState().ui.drafts).toEqual({});
+  });
+
+  it('does not send a theme deleted after the draft was written', async () => {
+    const { store, unmount } = renderWithProviders(<LearningsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar' }));
+    let dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Ideia'), 'Cache');
+    const [theme] = await within(dialog).findAllByRole('checkbox');
+    await userEvent.click(theme!);
+    unmount();
+
+    server.use(http.get(`${API}/themes`, () => HttpResponse.json([])));
+    renderWithProviders(<LearningsScreen />, { store });
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar' }));
+    dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(posts.learning).toHaveLength(1));
+    expect(posts.learning[0]).not.toHaveProperty('themeIds');
+  });
+
   it('creates a theme on the spot and ticks it in the form', async () => {
     renderWithProviders(<LearningsScreen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Registrar' }));
