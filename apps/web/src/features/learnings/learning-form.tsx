@@ -163,7 +163,14 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
   };
 
   return (
-    <form ref={formRef} id={FORM_ID} onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      id={FORM_ID}
+      onSubmit={submit}
+      onChange={() => setErrors({})} // typing answers the error; the next save checks again
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <Select
         label="Tipo de fonte"
         value={sourceKind}

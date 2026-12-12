@@ -150,6 +150,8 @@ describe('LearningsScreen', () => {
     expect(await within(dialog).findByText('Escreva a ideia')).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Ideia')).toHaveFocus();
     expect(posts.learning).toEqual([]);
+    await userEvent.keyboard('C');
+    expect(within(dialog).queryByText('Escreva a ideia')).not.toBeInTheDocument();
   });
 
   it('registers once even when "Salvar" is pressed twice', async () => {

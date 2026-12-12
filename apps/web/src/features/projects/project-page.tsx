@@ -55,7 +55,8 @@ export function ProjectPage({ id }: { id: string }) {
 
 function deletionWarning(stamps: number): string {
   if (stamps === 0) return 'Os aprendizados continuam; só as ligações somem.';
-  return stamps === 1 ? '1 carimbo some junto.' : `${stamps} carimbos somem junto.`;
+  const lost = stamps === 1 ? '1 carimbo some junto.' : `${stamps} carimbos somem junto.`;
+  return `${lost} Os aprendizados continuam.`;
 }
 
 function ProjectBody({ project }: { project: ProjectDetail }) {

@@ -52,7 +52,7 @@ export function FormSheet({ open, onClose, title, formId, disabled, children }: 
       footer={
         asking ? (
           <>
-            <p role="status" className="mr-auto text-body">
+            <p role="status" className="w-full text-body">
               Descartar o que você escreveu?
             </p>
             <Button variant="danger" onClick={close}>

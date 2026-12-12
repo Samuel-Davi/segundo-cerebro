@@ -260,7 +260,7 @@ describe('ProjectPage', () => {
     });
     await userEvent.click(await screen.findByRole('button', { name: 'Apagar' }));
     const dialog = await screen.findByRole('dialog', { name: 'Apagar Routinely?' });
-    expect(dialog).toHaveTextContent('5 carimbos somem junto.');
+    expect(dialog).toHaveTextContent('5 carimbos somem junto. Os aprendizados continuam.');
     expect(deletes).toBe(0);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Apagar' }));
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/projetos'));

@@ -88,7 +88,14 @@ function ProjectFormBody({ project, form }: { project?: Project; form: FormSheet
   };
 
   return (
-    <form ref={formRef} id={FORM_ID} onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      id={FORM_ID}
+      onSubmit={submit}
+      onChange={() => setErrors({})} // typing answers the error; the next save checks again
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <Input
         label="Nome"
         data-autofocus
