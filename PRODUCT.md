@@ -23,13 +23,14 @@ O aprendizado não para numa anotação: ele aponta para os **projetos** onde va
 
 - Registro **nos dois aparelhos**: anota rápido no celular (saindo da aula) e completa depois no computador.
 - A fonte mais comum hoje é uma **aula da faculdade** (ex.: "Banco de Dados, aula 7").
-- Roda por enquanto **só no computador do Samuel** (local-first; web 3100, API 3101). Ir para online é decisão futura, antes do jardim digital, que depende do celular fora de casa.
+- Roda por enquanto **só no computador do Samuel** (local-first; web 3100, API 3101). Ir para online é decisão futura. O jardim começou antes disso (2026-12-12), então guardar pelo celular só funciona na rede de casa.
 
 ## Capabilities and Constraints
 
 - Fase 0 pronta: login com conta, barra lateral (Aprendizados, Jardim, Portfólio, Ajustes), temas compartilhados (API), Ajustes (nome, fuso, tema claro/escuro).
-- Fase 1 (em design): aprendizados com fonte, ideia, como aplicar, temas e projetos ligados; projetos com página própria; status por ligação "quero aplicar" / "apliquei em [data]"; contadores (total, temas, aplicados, % aplicado, desta semana).
-- Adiado: revisão semanal com IA (resumo + 3 itens para aplicar), jardim digital, portfólio. O portfólio deve reaproveitar a mesma lista de projetos.
+- Fase 1 pronta: aprendizados com fonte, ideia, como aplicar, temas e projetos ligados; projetos com página própria; status por ligação "quero aplicar" / "apliquei em [data]"; contadores (total, temas, aplicados, % aplicado, desta semana).
+- Fase 2 (em andamento): jardim digital. Pronto: guardar links com o porquê, temas e busca. Falta: título automático, prints, sugestão da IA e mapa por tema.
+- Adiado: revisão semanal com IA (resumo + 3 itens para aplicar), portfólio. O portfólio deve reaproveitar a mesma lista de projetos.
 - IA: Gemini com cota diária dividida com o Routinely; sempre com alternativa sem IA.
 - UI em pt-BR.
 

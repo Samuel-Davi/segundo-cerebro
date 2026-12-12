@@ -105,7 +105,14 @@ describe('ThemesSection', () => {
 
   it('deletes only after confirming, and drops the filter that pointed at it', async () => {
     const { store } = renderWithProviders(<ThemesSection />, {
-      preloadedState: { ui: { panel: null, drafts: {}, learningFilters: { theme: dados.id } } },
+      preloadedState: {
+        ui: {
+          panel: null,
+          gardenFilters: { theme: dados.id },
+          drafts: {},
+          learningFilters: { theme: dados.id },
+        },
+      },
     });
     await userEvent.click(await screen.findByRole('button', { name: 'Apagar tema Dados' }));
     const dialog = await screen.findByRole('dialog', { name: 'Apagar o tema Dados?' });
@@ -114,5 +121,6 @@ describe('ThemesSection', () => {
     await waitFor(() => expect(deletes).toEqual([dados.id]));
     await waitFor(() => expect(screen.queryByText('Dados')).not.toBeInTheDocument());
     expect(store.getState().ui.learningFilters).toEqual({});
+    expect(store.getState().ui.gardenFilters).toEqual({});
   });
 });

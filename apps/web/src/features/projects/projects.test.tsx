@@ -286,6 +286,7 @@ describe('ProjectPage', () => {
       preloadedState: {
         ui: {
           panel: null,
+          gardenFilters: {},
           drafts: {},
           learningFilters: { project: routinely.id, status: 'APPLIED' },
         },

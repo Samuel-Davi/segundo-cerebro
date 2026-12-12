@@ -1,6 +1,6 @@
 # Segundo Cérebro
 
-App pessoal e local para reunir três painéis: **Aprendizados** (banco de estudos), **Jardim** (registro visual) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
+App pessoal e local para reunir três painéis: **Aprendizados** (banco de estudos), **Jardim** (links guardados) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
 
 ## O que já dá para fazer
 
@@ -8,9 +8,10 @@ App pessoal e local para reunir três painéis: **Aprendizados** (banco de estud
 - **Ligar o aprendizado a projetos** e marcar **"Apliquei"**: o projeto recebe um carimbo com a data, que pode ser trocada ou desfeita.
 - **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
 - **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
+- **Guardar links no Jardim** com o porquê de cada um, nos mesmos temas dos aprendizados, e achar depois por texto, tema ou tipo.
 - **Ajustar** nome, fuso, aparência clara ou escura e os temas (criar, renomear, mudar a cor, apagar).
 
-Jardim e Portfólio ainda são telas vazias.
+O Portfólio ainda é uma tela vazia.
 
 Roda só no computador por enquanto. Para o guia técnico (regras, mapa do código, cuidados), veja [CLAUDE.md](CLAUDE.md). Decisões ficam em [docs/DECISIONS.md](docs/DECISIONS.md), o produto em [PRODUCT.md](PRODUCT.md) e o visual em [DESIGN.md](DESIGN.md).
 

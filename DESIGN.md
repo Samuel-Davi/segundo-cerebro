@@ -424,6 +424,10 @@ A assinatura do sistema. Traz "APLICADO" e a data ("10 DEZ 26") em terracota, gi
 
 Na página do projeto, a linha carimbada fica onde foi tocada durante aquela visita, com o carimbo e "Desfazer" ao lado. Só na próxima visita ela aparece em "Aplicado". No computador, o carimbo ocupa o lugar do botão, para um clique duplo não desfazer a ação. O foco do teclado vai para a própria linha.
 
+### Linha de referência
+
+Uma linha do Jardim: tipo e site em texto secundário; o título como link sublinhado, peso 500, com o ícone de abrir em outra aba; o porquê inteiro, em 34rem; os temas. Editar e apagar ficam à direita e, no celular, abaixo. Sem título, aparece o endereço sem `https://`. Não usa número de catálogo nem carimbo.
+
 ### Folhas
 
 - **Centro:** no celular, sobe de baixo e ocupa até 92% da altura; a partir de 640 px, fica no centro com até 32rem. É usada para confirmar o que apaga, e o foco começa em "Cancelar".

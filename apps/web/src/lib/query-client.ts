@@ -22,6 +22,7 @@ export const queryKeys = {
   me: ['auth', 'me'] as const,
   authConfig: ['auth', 'config'] as const,
   themes: ['themes'] as const,
+  references: ['references'] as const,
   learnings: {
     all: ['learnings'] as const,
     list: (filters: object) => ['learnings', 'list', filters] as const,

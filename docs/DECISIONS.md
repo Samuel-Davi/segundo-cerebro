@@ -110,3 +110,22 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 - Continua valendo "Redux é estado de UI": rascunho ainda não é dado da API.
 - Fica só na memória: recarregar ou fechar a aba perde o rascunho, e nada do que foi escrito fica gravado no navegador.
 - Um rascunho pode citar um tema ou projeto já apagado; o envio leva só o que o formulário ainda mostra.
+
+## ADR-007: jardim digital em três entregas, ainda local
+
+**Status:** aceita em 2026-12-12.
+
+**Contexto.** O jardim junta cadastro, captura automática, prints, IA e mapa mental. O `PRODUCT.md` previa colocar o app online antes dele, porque muito link nasce no celular. O Samuel preferiu começar pelo jardim.
+
+**Decisão.**
+
+- Três entregas: **(1) guardar e encontrar** links; (2) título automático, prints e sugestão da IA; (3) mapa por tema. Esta ADR cobre a primeira.
+- Uma referência (`Reference`) exige só o link e o tipo. "Por que guardei" é opcional para não travar a captura, e tem até 500 caracteres porque a lista o mostra inteiro: não há página de detalhe.
+- Os temas são os mesmos dos aprendizados (`ReferenceTheme`).
+- A API devolve o jardim inteiro e a **busca roda no navegador**: responde a cada letra e ignora acentos sem extensão no Postgres.
+
+**Consequências.**
+
+- Sem o app online, só dá para guardar no computador ou com o celular na rede de casa.
+- Com milhares de referências, a lista precisará de paginação e a busca passará para a API.
+- Prints vão exigir armazenamento de arquivos, um tipo novo em `ReferenceKind` e link opcional: mudanças que não quebram o que já foi guardado.

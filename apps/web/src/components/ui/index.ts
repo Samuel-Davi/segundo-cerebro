@@ -1,4 +1,5 @@
 export * from './button';
+export * from './choice';
 export * from './feedback';
 export * from './field';
 export * from './form-sheet';

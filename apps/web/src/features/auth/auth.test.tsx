@@ -165,6 +165,7 @@ describe('UserMenu', () => {
       preloadedState: {
         ui: {
           panel: null,
+          gardenFilters: {},
           drafts: { 'learning-form:new': { idea: 'Cache' } },
           learningFilters: {},
         },

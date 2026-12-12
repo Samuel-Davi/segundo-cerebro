@@ -2,7 +2,7 @@ import type { Learning } from '@segundo-cerebro/shared';
 import Link from 'next/link';
 import { CatalogNumber, catalogNumber } from '@/components/ui/catalog-number';
 import { Stamp } from '@/components/ui/stamp';
-import { ThemeDot } from '@/features/themes/theme-dot';
+import { ThemeTags } from '@/features/themes/theme-tags';
 import { LINK_STATUS_LABEL, SOURCE_KIND_LABEL } from '@/lib/labels';
 
 export function sourceLine(learning: Pick<Learning, 'sourceKind' | 'sourceTitle'>): string {
@@ -35,19 +35,7 @@ export function LearningItem({ learning }: { learning: Learning }) {
           <p className="mt-0.5 line-clamp-3 max-w-[34rem] text-pretty text-body [overflow-wrap:anywhere]">
             {learning.idea}
           </p>
-          {learning.themes.length > 0 ? (
-            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-              {learning.themes.map((theme) => (
-                <li
-                  key={theme.id}
-                  className="inline-flex items-center gap-1.5 text-caption text-label-secondary"
-                >
-                  <ThemeDot color={theme.color} />
-                  {theme.name}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <ThemeTags themes={learning.themes} />
         </div>
         {learning.projects.length > 0 ? (
           <ul className="flex flex-wrap items-start gap-3 md:max-w-64 md:justify-end">

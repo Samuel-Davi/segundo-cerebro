@@ -1,4 +1,4 @@
-import type { LinkStatus, SourceKind, ThemeColor } from '@segundo-cerebro/shared';
+import type { LinkStatus, ReferenceKind, SourceKind, ThemeColor } from '@segundo-cerebro/shared';
 
 export const SOURCE_KIND_LABEL: Record<SourceKind, string> = {
   CLASS: 'Aula',
@@ -6,6 +6,13 @@ export const SOURCE_KIND_LABEL: Record<SourceKind, string> = {
   BOOK: 'Livro',
   TALK: 'Palestra',
   ARTICLE: 'Artigo',
+  OTHER: 'Outro',
+};
+
+export const REFERENCE_KIND_LABEL: Record<ReferenceKind, string> = {
+  ARTICLE: 'Artigo',
+  VIDEO: 'Vídeo',
+  POST: 'Post',
   OTHER: 'Outro',
 };
 

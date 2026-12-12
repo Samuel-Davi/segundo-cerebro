@@ -24,7 +24,12 @@ import { errorMessage } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { THEME_COLOR_LABEL } from '@/lib/labels';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
-import { learningFiltersChanged, selectLearningFilters } from '@/lib/store/ui-slice';
+import {
+  gardenFiltersChanged,
+  learningFiltersChanged,
+  selectGardenFilters,
+  selectLearningFilters,
+} from '@/lib/store/ui-slice';
 import { Section } from './section';
 
 export function ThemesSection() {
@@ -33,6 +38,7 @@ export function ThemesSection() {
   const toast = useToast();
   const dispatch = useAppDispatch();
   const filters = useAppSelector(selectLearningFilters);
+  const gardenFilters = useAppSelector(selectGardenFilters);
   const [editing, setEditing] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Theme | null>(null);
 
@@ -42,6 +48,9 @@ export function ThemesSection() {
       // A list filtered by a theme that no longer exists would look empty for no reason.
       if (filters.theme === theme.id) {
         dispatch(learningFiltersChanged({ ...filters, theme: undefined }));
+      }
+      if (gardenFilters.theme === theme.id) {
+        dispatch(gardenFiltersChanged({ ...gardenFilters, theme: undefined }));
       }
     } catch (error) {
       toast.error(errorMessage(error, 'Não foi possível apagar o tema.'));
@@ -55,7 +64,7 @@ export function ThemesSection() {
         <>
           {themes.data.length === 0 ? (
             <p className="mb-4 text-body text-label-secondary">
-              Nenhum tema ainda. Crie o primeiro para agrupar o que você aprende.
+              Nenhum tema ainda. Crie o primeiro para agrupar o que você aprende e guarda.
             </p>
           ) : (
             <ul className="mb-4 border-t border-rule">
@@ -97,7 +106,7 @@ export function ThemesSection() {
       <ConfirmSheet
         open={deleting !== null}
         title={`Apagar o tema ${deleting?.name ?? ''}?`}
-        description="Os aprendizados continuam; só perdem este tema."
+        description="Os aprendizados e as referências continuam; só perdem este tema."
         confirmLabel="Apagar"
         loading={remove.isPending}
         onConfirm={() => {
