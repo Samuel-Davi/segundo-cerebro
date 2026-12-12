@@ -311,7 +311,7 @@ As oito cores de tema: índigo, azul, verde-azulado, verde, âmbar, laranja, ros
 - **Display** (600, 2rem, linha de 2.5rem): título da página, um por tela.
 - **Title** (600, 1.375rem, linha de 1.75rem): seções, título das folhas, nome do projeto na lista e os números dos contadores.
 - **Headline** (600, 1.0625rem, linha de 1.5rem): nome do app e título dos estados vazios e de erro.
-- **Body** (400, 0.9375rem, linha de 1.5rem): a ideia do aprendizado, descrições e texto dos campos, com no máximo 65ch em texto corrido. Nos botões e na navegação usa peso 500; o item atual da navegação usa 600.
+- **Body** (400, 0.9375rem, linha de 1.5rem): a ideia do aprendizado, descrições e texto dos campos, com no máximo 34rem (perto de 72 caracteres por linha) em texto corrido. Nos botões e na navegação usa peso 500; o item atual da navegação usa 600.
 - **Footnote** (400, 0.8125rem, linha de 1.25rem): fonte do aprendizado, dicas, erros e chips. Como rótulo de campo e número de catálogo usa peso 500.
 - **Caption** (400, 0.75rem, linha de 1rem): nomes de temas e de projetos na lista e abas do celular (peso 500, e 600 na atual).
 

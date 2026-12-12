@@ -100,13 +100,13 @@ function DetailBody({ learning }: { learning: Learning }) {
           className="-mt-6 text-footnote text-label-secondary"
         />
         <Block title="Ideia">
-          <p className="max-w-prose text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+          <p className="max-w-[34rem] text-pretty text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
             {learning.idea}
           </p>
         </Block>
         <Block title="Como aplicar">
           {learning.howToApply ? (
-            <p className="max-w-prose text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+            <p className="max-w-[34rem] text-pretty text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
               {learning.howToApply}
             </p>
           ) : (

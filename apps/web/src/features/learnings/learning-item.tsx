@@ -32,7 +32,7 @@ export function LearningItem({ learning }: { learning: Learning }) {
             <InlineNumber value={learning.number} />
             {sourceLine(learning)}
           </p>
-          <p className="mt-0.5 line-clamp-3 max-w-prose text-body [overflow-wrap:anywhere]">
+          <p className="mt-0.5 line-clamp-3 max-w-[34rem] text-pretty text-body [overflow-wrap:anywhere]">
             {learning.idea}
           </p>
           {learning.themes.length > 0 ? (
