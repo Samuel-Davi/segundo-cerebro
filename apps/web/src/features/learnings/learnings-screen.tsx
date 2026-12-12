@@ -20,6 +20,7 @@ export function LearningsScreen() {
   const dispatch = useAppDispatch();
   const filters = useAppSelector(selectLearningFilters);
   const learnings = useLearnings(filters);
+  const empty = learnings.data?.length === 0 && !hasFilters(filters);
   const register = () => dispatch(panelOpened({ type: LEARNING_FORM_PANEL }));
 
   return (
@@ -27,16 +28,18 @@ export function LearningsScreen() {
       <PageHeader
         title="Aprendizados"
         actions={
-          // On a phone it floats above the tab bar, under the thumb.
-          <Button
-            variant="primary"
-            icon="plus"
-            data-fab
-            onClick={register}
-            className="fixed right-4 bottom-[calc(var(--tabbar-height)+1rem+env(safe-area-inset-bottom))] z-30 shadow-float md:static md:z-auto md:shadow-none"
-          >
-            Registrar
-          </Button>
+          // On a phone it floats above the tab bar, under the thumb. An empty list has its own invite.
+          empty ? undefined : (
+            <Button
+              variant="primary"
+              icon="plus"
+              data-fab
+              onClick={register}
+              className="fixed right-4 bottom-[calc(var(--tabbar-height)+1rem+env(safe-area-inset-bottom))] z-30 shadow-float md:static md:z-auto md:shadow-none"
+            >
+              Registrar
+            </Button>
+          )
         }
       />
       <StatsRow />
@@ -51,6 +54,7 @@ export function LearningsScreen() {
         ) : hasFilters(filters) ? (
           <EmptyState
             icon="book"
+            compact
             title="Nada com esses filtros"
             description="Nenhum aprendizado combina com a escolha."
             action={

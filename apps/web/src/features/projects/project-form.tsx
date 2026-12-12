@@ -7,9 +7,16 @@ import {
   type Project,
 } from '@segundo-cerebro/shared';
 import { useState, type FormEvent } from 'react';
-import { Button, Input, Sheet, Textarea, useToast } from '@/components/ui';
+import {
+  FormSheet,
+  Input,
+  Textarea,
+  useFocusFirstInvalid,
+  useToast,
+  type FormSheetControls,
+} from '@/components/ui';
 import { errorMessage, isApiError } from '@/lib/api-client';
-import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
+import { useAppDispatch, useAppSelector, useClosePanelOnLeave } from '@/lib/store/hooks';
 import { PROJECT_FORM_PANEL, panelClosed, selectPanel } from '@/lib/store/ui-slice';
 import { useCreateProject, useUpdateProject } from './api';
 
@@ -20,33 +27,23 @@ export function ProjectFormPanel({ project }: { project?: Project }) {
   const dispatch = useAppDispatch();
   const panel = useAppSelector(selectPanel);
   const open = panel?.type === PROJECT_FORM_PANEL;
-  const close = () => dispatch(panelClosed());
+  useClosePanelOnLeave();
 
   return (
-    <Sheet
+    <FormSheet
       open={open}
-      onClose={close}
-      placement="side"
+      onClose={() => dispatch(panelClosed())}
       title={project ? 'Editar projeto' : 'Novo projeto'}
-      footer={
-        <>
-          <Button variant="ghost" onClick={close}>
-            Cancelar
-          </Button>
-          <Button variant="primary" type="submit" form={FORM_ID}>
-            Salvar
-          </Button>
-        </>
-      }
+      formId={FORM_ID}
     >
-      <ProjectFormBody project={project} onDone={close} />
-    </Sheet>
+      {(form) => <ProjectFormBody project={project} form={form} />}
+    </FormSheet>
   );
 }
 
 type FieldErrors = Partial<Record<'name' | 'description' | 'url', string>>;
 
-function ProjectFormBody({ project, onDone }: { project?: Project; onDone: () => void }) {
+function ProjectFormBody({ project, form }: { project?: Project; form: FormSheetControls }) {
   const toast = useToast();
   const create = useCreateProject();
   const update = useUpdateProject();
@@ -54,6 +51,7 @@ function ProjectFormBody({ project, onDone }: { project?: Project; onDone: () =>
   const [description, setDescription] = useState(project?.description ?? '');
   const [url, setUrl] = useState(project?.url ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
+  const formRef = useFocusFirstInvalid(errors);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -75,19 +73,22 @@ function ProjectFormBody({ project, onDone }: { project?: Project; onDone: () =>
       return setErrors(next);
     }
     setErrors({});
+    form.setSaving(true);
     try {
       if (project) await update.mutateAsync({ id: project.id, input: result.data });
       else await create.mutateAsync(result.data as CreateProjectInput); // parsed by createProjectSchema when not editing
       toast.success(project ? 'Projeto salvo' : 'Projeto criado');
-      onDone();
+      form.done();
     } catch (error) {
       if (isApiError(error, 'PROJECT_NAME_TAKEN')) return setErrors({ name: error.message });
       toast.error(errorMessage(error, 'Não foi possível salvar.'));
+    } finally {
+      form.setSaving(false);
     }
   };
 
   return (
-    <form id={FORM_ID} onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form ref={formRef} id={FORM_ID} onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Input
         label="Nome"
         data-autofocus

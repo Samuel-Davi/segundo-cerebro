@@ -16,11 +16,11 @@ export function StatsRow() {
     <div
       role="group"
       aria-label="Contadores"
-      className="mb-4 grid grid-cols-2 gap-x-6 gap-y-2 border-y border-rule py-3 sm:flex sm:gap-x-10"
+      className="mb-4 flex justify-between gap-x-3 border-y border-rule py-3 sm:justify-start sm:gap-x-10"
     >
       {items.map(({ label, value }) => (
         <dl key={label} className="flex flex-col-reverse">
-          <dt className="text-footnote text-label-secondary">{label}</dt>
+          <dt className="text-caption text-label-secondary sm:text-footnote">{label}</dt>
           <dd className="font-serif text-title font-semibold tabular-nums">
             {value ?? <Skeleton className="h-7 w-10" />}
           </dd>

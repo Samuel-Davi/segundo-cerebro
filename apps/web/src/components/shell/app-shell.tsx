@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Icon } from '@/components/ui/icon';
 import { UserMenu } from '@/features/auth/user-menu';
 import { SidebarLinks, TabBarLinks } from './nav-links';
 import { ThemeCycleButton, ThemeSwitch } from './theme-switch';
@@ -43,7 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main
         id="conteudo"
-        className="w-full px-4 pt-6 pb-[calc(var(--tabbar-height)+2rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-12 md:pl-[calc(var(--sidebar-width)+1.5rem)] lg:pr-8"
+        className="w-full px-4 pt-6 pb-[calc(var(--tabbar-height)+var(--fab-height,0px)+2rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-12 md:pl-[calc(var(--sidebar-width)+1.5rem)] lg:pr-8"
       >
         <div className="mx-auto max-w-[96rem]">{children}</div>
       </main>
@@ -73,6 +74,19 @@ function Wordmark() {
         <circle cx="12" cy="19" r="2.6" fill="var(--stamp-ink-on)" />
       </svg>
       Segundo Cérebro
+    </Link>
+  );
+}
+
+/** Up one level, above a detail page's title. */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="mb-4 -ml-1 inline-flex h-11 items-center gap-1 pr-2 text-footnote text-label-secondary hover:text-label"
+    >
+      <Icon name="chevron-left" size={16} />
+      {children}
     </Link>
   );
 }

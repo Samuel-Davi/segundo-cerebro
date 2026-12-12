@@ -1,7 +1,7 @@
 import type { Learning, Theme } from '@segundo-cerebro/shared';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { todayIn } from '@/lib/dates';
 import { uuid } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
@@ -148,7 +148,39 @@ describe('LearningsScreen', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
     expect(await within(dialog).findByText('Escreva a ideia')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Ideia')).toHaveFocus();
     expect(posts.learning).toEqual([]);
+  });
+
+  it('registers once even when "Salvar" is pressed twice', async () => {
+    server.use(
+      http.post(`${API}/learnings`, async ({ request }) => {
+        posts.learning.push(await request.json());
+        await delay(50);
+        return HttpResponse.json(makeLearning({ id: uuid(13), number: 3 }), { status: 201 });
+      }),
+    );
+    renderWithProviders(<LearningsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Ideia'), 'Cache');
+    await userEvent.dblClick(within(dialog).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(posts.learning).toHaveLength(1);
+  });
+
+  it('asks before throwing away what was typed', async () => {
+    renderWithProviders(<LearningsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Ideia'), 'Cache');
+    await userEvent.keyboard('{Escape}');
+    expect(within(dialog).getByText('Descartar o que você escreveu?')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Continuar escrevendo' }));
+    expect(within(dialog).getByLabelText('Ideia')).toHaveValue('Cache');
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Descartar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('creates a theme on the spot and ticks it in the form', async () => {
@@ -179,6 +211,7 @@ describe('LearningsScreen', () => {
     );
     renderWithProviders(<LearningsScreen />);
     expect(await screen.findByText('Nenhum aprendizado ainda')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Registrar' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Registrar o primeiro' }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
@@ -236,6 +269,29 @@ describe('LearningDetail', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps the keyboard on the project line after stamping and undoing', async () => {
+    renderWithProviders(<LearningDetail id={second.id} />);
+    (await screen.findByRole('button', { name: 'Apliquei em Routinely' })).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Routinely' })).toHaveFocus());
+    expect(screen.getByText('Aplicado em Routinely')).toBeInTheDocument();
+
+    screen.getByRole('button', { name: 'Desfazer carimbo de Routinely' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Routinely' })).toHaveFocus());
+    expect(screen.getByText('Carimbo de Routinely desfeito')).toBeInTheDocument();
+  });
+
+  it('does not bring the form back on the list after leaving with it open', async () => {
+    const { store, unmount } = renderWithProviders(<LearningDetail id={second.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    await screen.findByRole('dialog');
+    unmount(); // the browser's back button
+    renderWithProviders(<LearningsScreen />, { store });
+    await screen.findAllByRole('link', { name: /nº 00/ });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('changes the stamp date, never offering days after today', async () => {
     current = {
       ...current,
@@ -260,5 +316,30 @@ describe('LearningDetail', () => {
     expect(
       await screen.findByRole('img', { name: /Aplicado em 1 de dezembro de 2026/ }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Data do carimbo de Routinely trocada')).toBeInTheDocument();
+  });
+
+  it('leaves the date alone on "Cancelar" and stays open when saving fails', async () => {
+    current = {
+      ...current,
+      projects: [{ ...current.projects[0]!, status: 'APPLIED', appliedAt: '2026-12-05' }],
+    };
+    renderWithProviders(<LearningDetail id={second.id} />);
+    const change = { name: 'Trocar data do carimbo de Routinely' };
+    await userEvent.click(await screen.findByRole('button', change));
+    await waitFor(() => expect(screen.getByLabelText('Data do carimbo')).toHaveFocus());
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.getByRole('button', change)).toHaveFocus());
+    expect(puts).toEqual([]);
+
+    server.use(
+      http.put(`${API}/learnings/${second.id}/projects/:projectId`, () =>
+        HttpResponse.json({ statusCode: 500, code: 'X', message: 'Falhou' }, { status: 500 }),
+      ),
+    );
+    await userEvent.click(screen.getByRole('button', change));
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar data' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByLabelText('Data do carimbo')).toBeInTheDocument();
   });
 });

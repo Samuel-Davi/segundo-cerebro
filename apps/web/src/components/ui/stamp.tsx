@@ -55,7 +55,11 @@ export function describeStamp(date: string, project?: string): string {
   return project ? `${when} no ${project}` : when;
 }
 
-const SIZES = { sm: { width: 96, height: 42 }, md: { width: 120, height: 52 } } as const;
+/** The small one is drawn, not scaled: one frame and no rule, so its words keep the 12 px floor. */
+const SIZES = {
+  sm: { width: 100, height: 42, label: 18, date: 33 },
+  md: { width: 120, height: 52, label: 21.5, date: 42 },
+} as const;
 
 export interface StampProps {
   /** The day it was applied, `YYYY-MM-DD` in the user's time zone. */
@@ -70,14 +74,15 @@ export interface StampProps {
 
 /**
  * The dated terracotta stamp a project gives a learning when it is applied: a rubber-stamp
- * frame, APLICADO and the date. The ink is slightly uneven, like a real stamp, and it sits
- * a few degrees off square.
+ * frame, APLICADO and the date. The frame's ink is slightly uneven, like a real stamp; the words
+ * print whole, so they keep their contrast. It sits a few degrees off square.
  */
 export function Stamp({ date, project, size = 'md', animate = false, className }: StampProps) {
   // useId may carry characters that are awkward inside url(#…); keep it to [a-z0-9_-].
   const inkId = `stamp-ink-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const reduceMotion = usePrefersReducedMotion();
-  const { width, height } = SIZES[size];
+  const { width, height, label, date: dateLine } = SIZES[size];
+  const center = width / 2;
 
   return (
     <svg
@@ -85,7 +90,7 @@ export function Stamp({ date, project, size = 'md', animate = false, className }
       aria-label={describeStamp(date, project)}
       width={width}
       height={height}
-      viewBox="0 0 120 52"
+      viewBox={`0 0 ${width} ${height}`}
       className={cn('stamp shrink-0', animate && !reduceMotion && 'stamp-settle', className)}
     >
       <defs>
@@ -99,14 +104,20 @@ export function Stamp({ date, project, size = 'md', animate = false, className }
           <feComposite in="SourceGraphic" in2="ink" operator="in" />
         </filter>
       </defs>
-      <g filter={`url(#${inkId})`} fill="currentColor" stroke="currentColor">
-        <rect x="2" y="2" width="116" height="48" rx="6" fill="none" strokeWidth="2.5" />
-        <rect x="6.5" y="6.5" width="107" height="39" rx="3" fill="none" strokeWidth="1" />
-        <text x="60" y="22" textAnchor="middle" stroke="none" className="stamp-label">
+      <g filter={`url(#${inkId})`} fill="none" stroke="currentColor">
+        <rect x="2" y="2" width={width - 4} height={height - 4} rx="6" strokeWidth="2.5" />
+        {size === 'md' ? (
+          <>
+            <rect x="6.5" y="6.5" width="107" height="39" rx="3" strokeWidth="1" />
+            <line x1="18" y1="27" x2="102" y2="27" strokeWidth="1" />
+          </>
+        ) : null}
+      </g>
+      <g fill="currentColor" textAnchor="middle">
+        <text x={center} y={label} className="stamp-label">
           APLICADO
         </text>
-        <line x1="22" y1="27.5" x2="98" y2="27.5" strokeWidth="1" />
-        <text x="60" y="41.5" textAnchor="middle" stroke="none" className="stamp-date">
+        <text x={center} y={dateLine} className="stamp-date">
           {formatStampDate(date)}
         </text>
       </g>

@@ -1,6 +1,7 @@
 export * from './button';
 export * from './feedback';
 export * from './field';
+export * from './form-sheet';
 export * from './icon';
 export * from './segmented-control';
 export * from './sheet';

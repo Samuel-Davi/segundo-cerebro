@@ -100,16 +100,15 @@ beforeEach(() => {
       return new HttpResponse(null, { status: 204 });
     }),
     http.put(`${API}/learnings/${planned.id}/projects/${routinely.id}`, async ({ request }) => {
-      puts.push(await request.json());
+      const { status } = (await request.json()) as { status: 'PLANNED' | 'APPLIED' };
+      puts.push({ status });
+      const appliedAt = status === 'APPLIED' ? '2026-12-10' : null;
       detail = {
         ...detail,
-        plannedCount: 0,
-        appliedCount: 2,
-        items: detail.items.map((item) =>
-          item.learning.id === planned.id
-            ? { ...item, status: 'APPLIED', appliedAt: '2026-12-10' }
-            : item,
-        ),
+        // Like the API: planned links first, then the applied ones.
+        items: detail.items
+          .map((item) => (item.learning.id === planned.id ? { ...item, status, appliedAt } : item))
+          .sort((a, b) => b.status.localeCompare(a.status)),
       };
       return HttpResponse.json({
         ...planned,
@@ -119,8 +118,8 @@ beforeEach(() => {
           {
             projectId: routinely.id,
             projectName: routinely.name,
-            status: 'APPLIED',
-            appliedAt: '2026-12-10',
+            status,
+            appliedAt,
           },
         ],
         createdAt: NOW,
@@ -183,17 +182,62 @@ describe('ProjectPage', () => {
     );
   });
 
-  it('stamps on "Apliquei" and moves the line to "Aplicado"', async () => {
-    renderWithProviders(<ProjectPage id={routinely.id} />);
+  it('stamps in place on "Apliquei", and files it under "Aplicado" on the next visit', async () => {
+    const { queryClient, unmount } = renderWithProviders(<ProjectPage id={routinely.id} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Apliquei nº 001' }));
     await waitFor(() => expect(puts).toEqual([{ status: 'APPLIED' }]));
-    const done = await section('Aplicado');
-    const stamp = await within(done).findByRole('img', {
+    const todo = await section('Quero aplicar');
+    const stamp = await within(todo).findByRole('img', {
       name: /Aplicado em 10 de dezembro de 2026/,
     });
     expect(stamp).toHaveClass('stamp-settle');
-    expect(done).toHaveTextContent('Índices aceleram buscas');
+    expect(todo).toHaveTextContent('Índices aceleram buscas');
+    expect(await section('Aplicado')).not.toHaveTextContent('Índices aceleram buscas');
+
+    unmount();
+    renderWithProviders(<ProjectPage id={routinely.id} />, { queryClient });
+    expect(await section('Aplicado')).toHaveTextContent('Índices aceleram buscas');
     expect(await section('Quero aplicar')).not.toHaveTextContent('Índices aceleram buscas');
+  });
+
+  it('keeps the stamped line where it was touched', async () => {
+    const third = { ...planned, id: uuid(13), number: 3, idea: 'Testar antes da tela' };
+    const waiting = { status: 'PLANNED' as const, appliedAt: null, learning: third };
+    detail = { ...detail, items: [detail.items[0]!, waiting, detail.items[1]!] };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Apliquei nº 001' }));
+    await screen.findByRole('button', { name: 'Desfazer carimbo nº 001' });
+    const lines = within(await section('Quero aplicar')).getAllByRole('listitem');
+    expect(lines[0]).toHaveTextContent('Índices aceleram buscas');
+    expect(lines[1]).toHaveTextContent('Testar antes da tela');
+  });
+
+  it('undoes a stamp just made, on its own line', async () => {
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Apliquei nº 001' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Desfazer carimbo nº 001' }));
+    await waitFor(() => expect(puts.at(-1)).toEqual({ status: 'PLANNED' }));
+    expect(await screen.findByRole('button', { name: 'Apliquei nº 001' })).toBeInTheDocument();
+  });
+
+  it('keeps the keyboard on the stamped line and announces the change', async () => {
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    (await screen.findByRole('button', { name: 'Apliquei nº 001' })).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /Índices aceleram buscas/ })).toHaveFocus(),
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('nº 001 aplicado em Routinely');
+  });
+
+  it('does not bring the form back after leaving the page with it open', async () => {
+    const { store, unmount } = renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    await screen.findByRole('dialog');
+    unmount(); // the browser's back button
+    renderWithProviders(<ProjectsScreen />, { store });
+    await screen.findByRole('link', { name: /Routinely/ });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('edits the project, sending null to clear an optional field', async () => {

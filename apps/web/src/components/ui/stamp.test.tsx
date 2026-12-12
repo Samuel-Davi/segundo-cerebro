@@ -37,6 +37,12 @@ describe('Stamp', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps the uneven ink on the frame, never on the words', () => {
+    render(<Stamp date="2026-12-11" size="sm" />);
+    for (const text of ['APLICADO', '11 DEZ 26'])
+      expect(screen.getByText(text).closest('[filter]')).toBeNull();
+  });
+
   it('settles with motion only when asked to animate', () => {
     mockReducedMotion(false);
     const { rerender } = render(<Stamp date="2026-12-11" project="Routinely" animate />);
