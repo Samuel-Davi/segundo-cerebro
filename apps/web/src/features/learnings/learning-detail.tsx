@@ -154,7 +154,8 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const linkId = (link: LearningLink) => `projeto-${link.projectId}`;
+const LINK_SELECT_ID = 'ligar-a-projeto';
+const linkId = (link: Pick<LearningLink, 'projectId'>) => `projeto-${link.projectId}`;
 
 function ProjectLinks({
   learning,
@@ -173,11 +174,27 @@ function ProjectLinks({
   const landFocus = useFocusLanding();
   const available = projects.data?.filter((project) => !linked.has(project.id)) ?? [];
 
-  const run = async (action: Promise<unknown>, failure: string) => {
+  const unlink = async (link: LearningLink) => {
     try {
-      await action;
+      await removeLink.mutateAsync({ learningId: learning.id, projectId: link.projectId });
+      toast.success(`Desligado de ${link.projectName}`);
+      landFocus(LINK_SELECT_ID);
     } catch (error) {
-      toast.error(errorMessage(error, failure));
+      toast.error(errorMessage(error, 'Não foi possível desligar.'));
+    }
+  };
+
+  const linkTo = async (projectId: string) => {
+    try {
+      await setLink.mutateAsync({
+        learningId: learning.id,
+        projectId,
+        input: { status: 'PLANNED' },
+      });
+      // Linking the last project takes the select away: go to the new line.
+      landFocus(linkId({ projectId }));
+    } catch (error) {
+      toast.error(errorMessage(error, 'Não foi possível ligar.'));
     }
   };
 
@@ -240,12 +257,7 @@ function ProjectLinks({
               <Button
                 variant="ghost"
                 aria-label={`Desligar de ${link.projectName}`}
-                onClick={() =>
-                  void run(
-                    removeLink.mutateAsync({ learningId: learning.id, projectId: link.projectId }),
-                    'Não foi possível desligar.',
-                  )
-                }
+                onClick={() => void unlink(link)}
               >
                 Desligar
               </Button>
@@ -283,19 +295,12 @@ function ProjectLinks({
       )}
       {available.length > 0 ? (
         <Select
+          id={LINK_SELECT_ID}
           label="Ligar a um projeto"
           value=""
           onChange={(event) => {
             const projectId = event.target.value;
-            if (projectId)
-              void run(
-                setLink.mutateAsync({
-                  learningId: learning.id,
-                  projectId,
-                  input: { status: 'PLANNED' },
-                }),
-                'Não foi possível ligar.',
-              );
+            if (projectId) void linkTo(projectId);
           }}
         >
           <option value="">Escolher…</option>

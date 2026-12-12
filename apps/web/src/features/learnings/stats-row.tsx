@@ -7,8 +7,8 @@ import { useLearningStats } from './api';
 export function StatsRow() {
   const { data } = useLearningStats();
   const items = [
-    { label: 'aprendizados', value: data?.total },
-    { label: 'aplicados', value: data?.applied },
+    { label: data?.total === 1 ? 'aprendizado' : 'aprendizados', value: data?.total },
+    { label: data?.applied === 1 ? 'aplicado' : 'aplicados', value: data?.applied },
     { label: 'aplicado', value: data ? `${data.appliedPercent}%` : undefined },
     { label: 'nesta semana', value: data?.thisWeek },
   ];

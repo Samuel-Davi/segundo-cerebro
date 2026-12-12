@@ -196,6 +196,19 @@ describe('LearningsScreen', () => {
     expect(await within(dialog).findByRole('checkbox', { name: 'Redes' })).toBeChecked();
   });
 
+  it('counts one learning in the singular', async () => {
+    server.use(
+      http.get(`${API}/learnings/stats`, () =>
+        HttpResponse.json({ total: 1, applied: 1, appliedPercent: 100, thisWeek: 1 }),
+      ),
+    );
+    renderWithProviders(<LearningsScreen />);
+    const region = await screen.findByRole('group', { name: 'Contadores' });
+    expect(await within(region).findByText('aprendizado')).toBeInTheDocument();
+    expect(within(region).queryByText('aprendizados')).not.toBeInTheDocument();
+    expect(within(region).queryByText('aplicados')).not.toBeInTheDocument();
+  });
+
   it('filters by theme through the query string', async () => {
     renderWithProviders(<LearningsScreen />);
     const select = await screen.findByLabelText('Tema');
@@ -282,6 +295,20 @@ describe('LearningDetail', () => {
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(screen.getByRole('link', { name: 'Routinely' })).toHaveFocus());
     expect(screen.getByText('Carimbo de Routinely desfeito')).toBeInTheDocument();
+  });
+
+  it('moves the keyboard to "Ligar a um projeto" after "Desligar"', async () => {
+    server.use(
+      http.delete(`${API}/learnings/${second.id}/projects/${projectA.id}`, () => {
+        current = { ...current, projects: [] };
+        return HttpResponse.json(current);
+      }),
+    );
+    renderWithProviders(<LearningDetail id={second.id} />);
+    (await screen.findByRole('button', { name: 'Desligar de Routinely' })).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByLabelText('Ligar a um projeto')).toHaveFocus());
+    expect(screen.getByText('Desligado de Routinely')).toBeInTheDocument();
   });
 
   it('does not bring the form back on the list after leaving with it open', async () => {

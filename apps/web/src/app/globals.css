@@ -2,8 +2,8 @@
 
 /*
  * "Caderno creme": a cream notebook page. Warm paper is the ground, dark-brown ink the text,
- * terracotta the stamp ink and the primary action; a theme's colour lives only in its thread
- * and dot. Dark is the same notebook at night: ink-brown paper, cream text, a lighter stamp.
+ * terracotta the stamp ink and the primary action; a theme's colour lives only in the dot
+ * beside its name. Dark is the same notebook at night: ink-brown paper, cream text, a lighter stamp.
  *
  * Layer 1 (below) is the notebook's own vocabulary: paper, ink, rule, stamp. Layer 2 maps the
  * semantic names components already use (canvas, surface, label, accent…) onto it, so every
@@ -13,7 +13,7 @@
  *   light  ink/paper 13.5, ink-muted/paper 5.7, stamp/paper 5.1, stamp-ink-on/stamp 5.7
  *   dark   ink/paper 14.2, ink-muted/paper 7.9, stamp/paper 6.9, stamp-ink-on/stamp 6.9
  *   control edge (--rule-strong) vs paper / sheet: light 3.3 / 3.6, dark 4.0 / 3.6
- * Theme colours are ≥ 4.5 on paper in both themes, so a theme name may be set in its own ink.
+ * Theme colours are ≥ 4.5 on paper in both themes.
  */
 :root {
   color-scheme: light;
@@ -31,7 +31,7 @@
   --stamp-ink-on: #fffaf2;
   --focus: #a8442a;
 
-  /* Theme colours (THEME_COLORS in packages/shared): threads, dots, a theme's own name. */
+  /* Theme colours (THEME_COLORS in packages/shared): only ever the dot beside a theme's name. */
   --theme-indigo: #4b55a8;
   --theme-blue: #2f6694;
   --theme-teal: #2a6f67;
@@ -442,8 +442,11 @@
 
 /* More contrast: solid chrome and defined edges. */
 @media (prefers-contrast: more) {
-  :root {
-    --separator: color-mix(in srgb, var(--label) 55%, transparent);
+  /* Both selectors: the dark theme's own --rule would win over a plain :root. */
+  :root,
+  :root[data-theme='dark'] {
+    --rule: color-mix(in srgb, var(--ink) 55%, transparent);
+    --rule-strong: var(--ink);
     --label-secondary: var(--label);
     --label-tertiary: var(--label);
   }

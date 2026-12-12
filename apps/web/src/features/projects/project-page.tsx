@@ -155,7 +155,15 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
         ) : null}
         <Items
           title="Quero aplicar"
-          empty="Nada esperando. Ligue um aprendizado a este projeto na página dele."
+          empty={
+            <>
+              Nada esperando. Em{' '}
+              <Link href="/aprendizados" className="text-label underline underline-offset-4">
+                Aprendizados
+              </Link>
+              , abra um e ligue a este projeto.
+            </>
+          }
           items={planned}
           side={(item) =>
             item.status === 'APPLIED' && item.appliedAt ? (
@@ -216,7 +224,7 @@ function Items({
   side,
 }: {
   title: string;
-  empty: string;
+  empty: React.ReactNode;
   items: Item[];
   side: (item: Item) => React.ReactNode;
 }) {

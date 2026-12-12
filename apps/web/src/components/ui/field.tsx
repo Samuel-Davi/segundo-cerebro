@@ -14,7 +14,7 @@ const CONTROL =
   'w-full rounded-control bg-canvas px-3 text-body text-label placeholder:text-label-tertiary ' +
   'border border-rule-strong transition-colors duration-150 ' +
   'hover:border-label-secondary focus:border-accent-text focus:shadow-[0_0_0_1px_var(--focus)] focus:outline-none ' +
-  'aria-[invalid=true]:border-danger disabled:opacity-50';
+  'aria-[invalid=true]:border-danger aria-[invalid=true]:focus:shadow-[0_0_0_1px_var(--danger)] disabled:opacity-50';
 
 interface FieldShellProps {
   id: string;
