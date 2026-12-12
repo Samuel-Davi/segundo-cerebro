@@ -1,6 +1,6 @@
 # Segundo Cérebro: fase 3 (portfólio)
 
-Data: 2026-12-12. Situação: **aguardando a aprovação do Samuel**.
+Data: 2026-12-12. Situação: aprovada pelo Samuel em 2026-12-12.
 
 ## Intenção
 

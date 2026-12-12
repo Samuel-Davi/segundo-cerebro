@@ -167,3 +167,23 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 - Não dá para arrastar nós nem dar zoom.
 - Quando as listas passarem a ter paginação, o mapa vai precisar de um endpoint próprio.
+
+## ADR-010: portfólio como página gerada
+
+**Status:** aceita em 2026-12-12.
+
+**Contexto.** O portfólio é para recrutadores entrarem em contato, então precisa de um link público. O app só roda no computador do Samuel. Desenho completo em `docs/superpowers/specs/2026-12-12-fase-3-portfolio-design.md`.
+
+**Decisão.**
+
+- Monta-se no app e publica-se **só a página**: um `index.html` sem script, com fontes dentro e uma política (CSP) que bloqueia qualquer pedido a outros sites. O resto do app continua privado.
+- Uma função (`renderPage`) gera o texto com `react-dom/server`, que escapa tudo o que foi digitado. A prévia mostra esse texto num `iframe` com `sandbox` e o download salva o mesmo texto.
+- Nada é público por padrão: o e-mail da conta não é copiado, nenhum aprendizado vem marcado, e de um aprendizado saem só a ideia e a data. Desfazer o carimbo tira o aprendizado da página.
+- Nome, descrição e link vêm de `Project`, sem cópia. A história fica em `PortfolioProject` e some junto com o projeto.
+- Sem nome, contato ou projeto, não dá para baixar.
+
+**Consequências.**
+
+- Mudou algo, é preciso baixar e publicar de novo.
+- As cores da página são uma cópia das de `globals.css`; um teste acusa diferença.
+- Quando o app for online, a mesma função pode servir um endereço público.

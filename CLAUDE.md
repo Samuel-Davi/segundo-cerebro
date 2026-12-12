@@ -2,7 +2,7 @@
 
 App pessoal local-first com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-Fase atual: **fase 2 (jardim digital)**, com as três entregas prontas (links; título automático, prints e sugestão da IA; mapa por tema; ADR-007 a ADR-009). O portfólio ainda é uma tela vazia. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+Fase atual: **fase 3 (portfólio para recrutadores)**, com a primeira de três entregas pronta: escrever, ver a prévia e baixar a página (ADR-010). Faltam as imagens dos projetos e a publicação, que só acontece com o OK do Samuel. A fase 2 (jardim) está completa. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -24,15 +24,16 @@ apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/learnings   /learnings (filtros, /stats) e PUT/DELETE /learnings/:id/projects/:projectId (carimbo)
   src/projects    /projects e /projects/:id (com os aprendizados ligados)
   src/references  /references: links e prints do jardim (a busca é no navegador), /preview (título), /suggestion (IA), /:id/image
+  src/portfolio   /portfolio: apresentação, projetos escolhidos, ordem e aprendizados mostrados (tudo privado)
   src/links       PageReader: lê a página de um link sem alcançar a rede interna
   src/ai          LlmProvider, GeminiProvider, LlmClient (backoff/retry), prompts/*.md
   src/health      GET /health
 apps/web/src      Next.js 16 App Router
   app/(auth)      login e cadastro
-  app/(app)       aprendizados e projetos (lista e [id]), jardim (lista, mapa e mapa/[id]), ajustes; portfolio (estado vazio)
+  app/(app)       aprendizados e projetos (lista e [id]), jardim (lista, mapa e mapa/[id]), ajustes, portfolio (edição) e portfolio/previa
   app/api         proxy /api/* para a API (cookies first-party)
   components      shell (barra lateral, abas, troca de tema) e ui (stamp.tsx é o carimbo)
-  features        auth, garden, learnings, projects, themes (com ThemePicker), settings (com temas), sections (estado vazio)
+  features        auth, garden, learnings, projects, portfolio (page.tsx é a página pública), themes (com ThemePicker), settings (com temas)
   lib             api-client, query-client, store (Redux), focus-landing (foco depois de uma ação)
 docs/             DECISIONS.md (ADRs), superpowers/ (spec e plano), screenshots/ (fora do git)
 scripts/          db-backup.mjs, check-secrets.mjs
@@ -80,6 +81,7 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 - O carimbo é uma data de calendário (`AAAA-MM-DD`, `@db.Date`) no fuso do usuário: não converta com `new Date(...)` na tela. O `number` do aprendizado nunca é reaproveitado.
 - Botão que some ao ser usado (ex.: "Apliquei") precisa devolver o foco (`useFocusLanding`); painel guardado no Redux fecha ao sair da tela (`useClosePanelOnLeave`). Formulário em painel usa `FormSheet` (um salvamento por vez, pergunta antes de descartar) e `useDraft` (o rascunho sobrevive ao "voltar"; ADR-006).
 - Toda página aberta a partir de um endereço digitado passa pelo `PageReader`; nunca um `fetch` direto na API (ADR-008).
+- A página do portfólio (`features/portfolio/page.tsx`) vai para fora do app: sem script, sem pedir nada a outros sites, e só com o que a pessoa escolheu. Campo novo ali é informação pública. As cores são cópia de `globals.css` (há teste).
 - Horários: fuso guardado no `User` (padrão `America/Manaus`); nomes de tema são únicos por usuário sem diferenciar maiúsculas ou espaços.
 - Foco visível (`focus-visible`, anel de foco) é intencional para teclado; não remover.
 - Copiado do Routinely: a base veio de lá (ADR-001). Não há mais dependência do repositório dele.

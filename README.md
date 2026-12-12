@@ -13,7 +13,7 @@ App pessoal e local para reunir três painéis: **Aprendizados** (banco de estud
 - **Pedir à IA uma sugestão** de tipo e temas (opcional: aparece quando há `GEMINI_API_KEY` no `.env`; a imagem de um print nunca é enviada).
 - **Ajustar** nome, fuso, aparência clara ou escura e os temas (criar, renomear, mudar a cor, apagar).
 
-O Portfólio ainda é uma tela vazia.
+O Portfólio monta uma página para recrutadores, num arquivo `index.html` que você baixa. Publicar é um passo à parte.
 
 Roda só no computador por enquanto. Para o guia técnico (regras, mapa do código, cuidados), veja [CLAUDE.md](CLAUDE.md). Decisões ficam em [docs/DECISIONS.md](docs/DECISIONS.md), o produto em [PRODUCT.md](PRODUCT.md) e o visual em [DESIGN.md](DESIGN.md).
 

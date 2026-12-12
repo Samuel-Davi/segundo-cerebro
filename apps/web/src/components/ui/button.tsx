@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon, type IconName } from './icon';
@@ -19,6 +20,9 @@ const SIZES: Record<Size, string> = {
   md: 'h-11 px-4 text-body gap-2',
   lg: 'h-12 px-5 text-body gap-2',
 };
+
+const BASE =
+  'pressable inline-flex shrink-0 items-center justify-center rounded-control font-medium whitespace-nowrap select-none';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -47,7 +51,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'pressable inline-flex shrink-0 items-center justify-center rounded-control font-medium whitespace-nowrap select-none',
+        BASE,
         'disabled:cursor-not-allowed disabled:opacity-50',
         VARIANTS[variant],
         SIZES[size],
@@ -62,6 +66,23 @@ export function Button({
       ) : null}
       {children}
     </button>
+  );
+}
+
+/** Goes to another page, with the weight of a button. */
+export function ButtonLink({
+  href,
+  variant = 'secondary',
+  children,
+}: {
+  href: string;
+  variant?: Variant;
+  children: ReactNode;
+}) {
+  return (
+    <Link href={href} className={cn(BASE, VARIANTS[variant], SIZES.md)}>
+      {children}
+    </Link>
   );
 }
 
