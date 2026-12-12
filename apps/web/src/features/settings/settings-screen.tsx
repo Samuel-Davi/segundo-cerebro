@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { updateMeSchema, type User } from '@segundo-cerebro/shared';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 import { PageHeader } from '@/components/shell/app-shell';
@@ -19,6 +19,8 @@ import {
 import { useLogout, useMe } from '@/features/auth/api';
 import { errorMessage } from '@/lib/api-client';
 import { useUpdateMe } from './api';
+import { Section } from './section';
+import { ThemesSection } from './themes-section';
 
 const TIMEZONES = [
   ['America/Manaus', 'Manaus (UTC−4)'],
@@ -57,18 +59,10 @@ export function SettingsScreen() {
         <Section title="Aparência">
           <ThemeSwitch className="max-w-xs" />
         </Section>
+        <ThemesSection />
         <LogoutSection />
       </div>
     </>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="rounded-card bg-surface p-5 shadow-card">
-      <h2 className="mb-4 font-serif text-title font-semibold">{title}</h2>
-      {children}
-    </section>
   );
 }
 

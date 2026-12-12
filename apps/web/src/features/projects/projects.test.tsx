@@ -1,0 +1,226 @@
+import type { Project, ProjectDetail } from '@segundo-cerebro/shared';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { uuid } from '@/test/fixtures';
+import { renderWithProviders } from '@/test/render';
+import { API, server } from '@/test/server';
+import { ProjectPage } from './project-page';
+import { ProjectsScreen } from './projects-screen';
+
+const router = { replace: vi.fn(), push: vi.fn(), refresh: vi.fn() };
+vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/projetos' }));
+
+const NOW = '2026-12-10T12:00:00.000Z';
+
+const routinely: Project = {
+  id: uuid(30),
+  name: 'Routinely',
+  description: 'Rotina e hábitos',
+  url: 'https://github.com/x/routinely',
+  plannedCount: 3,
+  appliedCount: 5,
+  createdAt: NOW,
+};
+
+const planned = {
+  id: uuid(11),
+  number: 1,
+  idea: 'Índices aceleram buscas',
+  sourceKind: 'CLASS' as const,
+  sourceTitle: 'Banco de Dados, aula 7',
+};
+const applied = {
+  id: uuid(12),
+  number: 2,
+  idea: 'Dependências apontam para dentro',
+  sourceKind: 'BOOK' as const,
+  sourceTitle: null,
+};
+
+let projects: Project[];
+let detail: ProjectDetail;
+let posts: unknown[];
+let patches: unknown[];
+let puts: unknown[];
+let deletes: number;
+
+beforeEach(() => {
+  router.replace.mockClear();
+  projects = [routinely];
+  detail = {
+    ...routinely,
+    plannedCount: 1,
+    appliedCount: 1,
+    items: [
+      { status: 'PLANNED', appliedAt: null, learning: planned },
+      { status: 'APPLIED', appliedAt: '2026-12-05', learning: applied },
+    ],
+  };
+  posts = [];
+  patches = [];
+  puts = [];
+  deletes = 0;
+  server.use(
+    http.get(`${API}/projects`, () => HttpResponse.json(projects)),
+    http.get(`${API}/projects/${routinely.id}`, () => HttpResponse.json(detail)),
+    http.post(`${API}/projects`, async ({ request }) => {
+      const body = (await request.json()) as { name: string };
+      posts.push(body);
+      if (projects.some((p) => p.name.toLowerCase() === body.name.toLowerCase())) {
+        return HttpResponse.json(
+          {
+            statusCode: 409,
+            code: 'PROJECT_NAME_TAKEN',
+            message: 'Você já tem um projeto com esse nome.',
+          },
+          { status: 409 },
+        );
+      }
+      const created = {
+        ...routinely,
+        description: null,
+        url: null,
+        ...body,
+        id: uuid(31),
+        plannedCount: 0,
+        appliedCount: 0,
+      };
+      projects = [...projects, created];
+      return HttpResponse.json(created, { status: 201 });
+    }),
+    http.patch(`${API}/projects/${routinely.id}`, async ({ request }) => {
+      const body = (await request.json()) as Partial<Project>;
+      patches.push(body);
+      detail = { ...detail, ...body };
+      return HttpResponse.json({ ...routinely, ...body });
+    }),
+    http.delete(`${API}/projects/${routinely.id}`, () => {
+      deletes += 1;
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.put(`${API}/learnings/${planned.id}/projects/${routinely.id}`, async ({ request }) => {
+      puts.push(await request.json());
+      detail = {
+        ...detail,
+        plannedCount: 0,
+        appliedCount: 2,
+        items: detail.items.map((item) =>
+          item.learning.id === planned.id
+            ? { ...item, status: 'APPLIED', appliedAt: '2026-12-10' }
+            : item,
+        ),
+      };
+      return HttpResponse.json({
+        ...planned,
+        howToApply: null,
+        themes: [],
+        projects: [
+          {
+            projectId: routinely.id,
+            projectName: routinely.name,
+            status: 'APPLIED',
+            appliedAt: '2026-12-10',
+          },
+        ],
+        createdAt: NOW,
+        updatedAt: NOW,
+      });
+    }),
+  );
+});
+
+describe('ProjectsScreen', () => {
+  it('shows each project with what is left to apply and what was applied', async () => {
+    renderWithProviders(<ProjectsScreen />);
+    const link = await screen.findByRole('link', { name: /Routinely/ });
+    expect(link).toHaveAttribute('href', `/projetos/${routinely.id}`);
+    expect(link).toHaveTextContent('3 para aplicar · 5 aplicados');
+    expect(link).toHaveTextContent('Rotina e hábitos');
+  });
+
+  it('creates a project from "Novo projeto", sending only what was filled', async () => {
+    renderWithProviders(<ProjectsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo projeto' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Nome'), 'Faculdade');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(posts).toEqual([{ name: 'Faculdade' }]));
+    expect(await screen.findByRole('link', { name: /Faculdade/ })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('says so when the name is already taken and keeps the form open', async () => {
+    renderWithProviders(<ProjectsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo projeto' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Nome'), 'routinely');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+    expect(
+      await within(dialog).findByText('Você já tem um projeto com esse nome.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+});
+
+describe('ProjectPage', () => {
+  const section = async (name: string) =>
+    (await screen.findByRole('heading', { level: 2, name })).closest('section')!;
+
+  it('separates "Quero aplicar" from "Aplicado" and links out safely', async () => {
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    const todo = await section('Quero aplicar');
+    expect(todo).toHaveTextContent('Índices aceleram buscas');
+    expect(todo).toHaveTextContent('Aula · Banco de Dados, aula 7');
+    const done = await section('Aplicado');
+    expect(done).toHaveTextContent('Dependências apontam para dentro');
+    expect(
+      within(done).getByRole('img', { name: /Aplicado em 5 de dezembro de 2026 no Routinely/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: routinely.url! })).toHaveAttribute(
+      'rel',
+      'noopener noreferrer',
+    );
+  });
+
+  it('stamps on "Apliquei" and moves the line to "Aplicado"', async () => {
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Apliquei nº 001' }));
+    await waitFor(() => expect(puts).toEqual([{ status: 'APPLIED' }]));
+    const done = await section('Aplicado');
+    const stamp = await within(done).findByRole('img', {
+      name: /Aplicado em 10 de dezembro de 2026/,
+    });
+    expect(stamp).toHaveClass('stamp-settle');
+    expect(done).toHaveTextContent('Índices aceleram buscas');
+    expect(await section('Quero aplicar')).not.toHaveTextContent('Índices aceleram buscas');
+  });
+
+  it('edits the project, sending null to clear an optional field', async () => {
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.clear(within(dialog).getByLabelText('Descrição'));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() =>
+      expect(patches).toEqual([{ name: 'Routinely', description: null, url: routinely.url }]),
+    );
+  });
+
+  it('confirms the deletion saying how many stamps go with it', async () => {
+    detail = { ...detail, appliedCount: 5 };
+    const { store } = renderWithProviders(<ProjectPage id={routinely.id} />, {
+      preloadedState: {
+        ui: { panel: null, learningFilters: { project: routinely.id, status: 'APPLIED' } },
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Apagar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Apagar Routinely?' });
+    expect(dialog).toHaveTextContent('5 carimbos somem junto.');
+    expect(deletes).toBe(0);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Apagar' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/projetos'));
+    expect(deletes).toBe(1);
+    expect(store.getState().ui.learningFilters).toEqual({ status: 'APPLIED' });
+  });
+});

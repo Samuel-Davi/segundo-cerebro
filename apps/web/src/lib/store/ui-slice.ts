@@ -10,6 +10,9 @@ export interface Panel {
 /** The learning form's panel: `id` set means editing that learning. */
 export const LEARNING_FORM_PANEL = 'learning-form';
 
+/** The project form's panel: `id` set means editing that project. */
+export const PROJECT_FORM_PANEL = 'project-form';
+
 export interface UiState {
   panel: Panel | null;
   /** Filters of the learnings list: client choices, the list itself comes from the API. */

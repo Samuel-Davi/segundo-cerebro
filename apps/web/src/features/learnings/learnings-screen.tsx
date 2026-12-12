@@ -31,6 +31,7 @@ export function LearningsScreen() {
           <Button
             variant="primary"
             icon="plus"
+            data-fab
             onClick={register}
             className="fixed right-4 bottom-[calc(var(--tabbar-height)+1rem+env(safe-area-inset-bottom))] z-30 shadow-float md:static md:z-auto md:shadow-none"
           >
