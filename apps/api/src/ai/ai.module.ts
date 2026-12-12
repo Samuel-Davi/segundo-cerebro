@@ -5,8 +5,8 @@ import { LLM_PROVIDER } from './llm-provider';
 import { createLlmProvider } from './providers/create-provider';
 
 /**
- * Provider-agnostic AI layer (no use case yet). Quota and throttling come back with the first
- * feature that calls the model.
+ * Provider-agnostic AI layer. Each feature that calls the model sets its own limit per person
+ * (see `SuggestionService`).
  */
 @Global()
 @Module({

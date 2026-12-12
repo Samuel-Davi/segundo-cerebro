@@ -12,10 +12,17 @@ import type { Response } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from './app-error';
 
+/** Statuses the framework raises in English and people can run into. */
+const HTTP_MESSAGES: Record<number, string> = {
+  413: 'O arquivo é grande demais.',
+  429: 'Muitas requisições. Tente novamente em instantes.',
+};
+
 const HTTP_CODES: Record<number, string> = {
   400: 'BAD_REQUEST',
   404: 'NOT_FOUND',
   409: 'CONFLICT',
+  413: 'TOO_LARGE',
   429: 'RATE_LIMITED',
 };
 
@@ -51,10 +58,7 @@ export function toApiError(exception: unknown): ApiError {
     return {
       statusCode: status,
       code: HTTP_CODES[status] ?? 'HTTP_ERROR',
-      message:
-        status === HttpStatus.TOO_MANY_REQUESTS
-          ? 'Muitas requisições. Tente novamente em instantes.'
-          : exception.message,
+      message: HTTP_MESSAGES[status] ?? exception.message,
     };
   }
   return {

@@ -2,7 +2,7 @@ import type { Reference, ReferenceKind, ThemeColor } from '@segundo-cerebro/shar
 
 export interface ReferenceRow {
   id: string;
-  url: string;
+  url: string | null;
   kind: ReferenceKind;
   title: string | null;
   whyKeep: string | null;

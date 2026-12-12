@@ -25,6 +25,8 @@ if (typeof window !== 'undefined') {
     disconnect() {}
   }
   globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
+  URL.createObjectURL ??= () => 'blob:test';
+  URL.revokeObjectURL ??= () => undefined;
   Element.prototype.scrollIntoView ??= () => undefined;
   Element.prototype.scrollTo ??= (() => undefined) as typeof Element.prototype.scrollTo;
   Element.prototype.setPointerCapture ??= () => undefined;

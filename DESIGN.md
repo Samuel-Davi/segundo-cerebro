@@ -426,7 +426,15 @@ Na página do projeto, a linha carimbada fica onde foi tocada durante aquela vis
 
 ### Linha de referência
 
-Uma linha do Jardim: tipo e site em texto secundário; o título como link sublinhado, peso 500, com o ícone de abrir em outra aba; o porquê inteiro, em 34rem; os temas. Editar e apagar ficam à direita e, no celular, abaixo. Sem título, aparece o endereço sem `https://`. Não usa número de catálogo nem carimbo.
+Uma linha do Jardim: tipo e site em texto secundário; o título como link sublinhado, peso 500, com o ícone de abrir em outra aba; o porquê inteiro, em 34rem; os temas. Editar e apagar ficam à direita e, no celular, abaixo. Sem título, aparece o endereço sem `https://`. Num print, a miniatura (128 × 80 px, 96 no celular, cortada a partir do topo) fica à esquerda e abre a imagem, como o título; o site de origem, se houver, é um link ao lado do tipo. Não usa número de catálogo nem carimbo.
+
+### Escolher imagem
+
+No formulário de print: área de borda tracejada em fio forte, com ícone e "Escolher imagem". Aceita toque, arrastar e, no formulário inteiro, colar. Com imagem, mostra a prévia e "Trocar imagem". O erro usa a cor de erro na borda e na frase abaixo.
+
+### Sugestão da IA
+
+Botão secundário acima de Tipo e Temas, sem ícone nem cor própria, com uma frase embaixo que diz o que é enviado. Depois, a mesma frase conta o que mudou no formulário. Nunca desmarca o que a pessoa escolheu.
 
 ### Folhas
 

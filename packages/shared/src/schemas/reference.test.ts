@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { completeUrl, createReferenceSchema, updateReferenceSchema } from './reference';
+import {
+  completeUrl,
+  createPrintSchema,
+  createReferenceSchema,
+  suggestReferenceSchema,
+  updateReferenceSchema,
+} from './reference';
 
 describe('reference schemas', () => {
   it('needs only the link and the kind', () => {
@@ -21,9 +27,21 @@ describe('reference schemas', () => {
     expect(createReferenceSchema.safeParse({ url, kind: 'OTHER' }).success).toBe(false);
   });
 
-  it('clears the optional fields with null, never the link', () => {
-    expect(updateReferenceSchema.safeParse({ title: null, whyKeep: null }).success).toBe(true);
-    expect(updateReferenceSchema.safeParse({ url: null }).success).toBe(false);
+  it('clears with null; whether the link may go depends on the kind, which the API knows', () => {
+    const cleared = { url: null, title: null, whyKeep: null };
+    expect(updateReferenceSchema.safeParse(cleared).success).toBe(true);
     expect(updateReferenceSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('never makes a print without its image', () => {
+    const url = 'https://example.com';
+    expect(createReferenceSchema.safeParse({ url, kind: 'PRINT' }).success).toBe(false);
+    expect(updateReferenceSchema.safeParse({ kind: 'PRINT' }).success).toBe(false);
+    expect(createPrintSchema.safeParse({}).success).toBe(true);
+  });
+
+  it('asks the AI only with something to read', () => {
+    expect(suggestReferenceSchema.safeParse({}).success).toBe(false);
+    expect(suggestReferenceSchema.safeParse({ title: 'Guia' }).success).toBe(true);
   });
 });

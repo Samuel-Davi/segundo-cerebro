@@ -4,8 +4,8 @@
 //
 // Runs pg_dump inside the project's own Postgres container (segundo-cerebro-db). Never touches
 // the Routinely container or its port. The backups/ folder is git-ignored.
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { closeSync, mkdirSync, openSync, readSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -22,42 +22,35 @@ function fail(message) {
   process.exit(1);
 }
 
-let dump;
-try {
-  dump = execFileSync(
-    'docker',
-    ['compose', 'exec', '-T', 'db', 'pg_dump', '-U', 'segundo', 'segundo_cerebro'],
-    {
-      cwd: root,
-      encoding: 'utf8',
-      maxBuffer: 256 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    },
-  );
-} catch (error) {
-  const stderr = error && typeof error.stderr === 'string' ? error.stderr.trim() : '';
-  fail(
-    `não consegui rodar pg_dump no container segundo-cerebro-db. Suba o banco com "pnpm db:up" ` +
-      `e confira com "docker compose ps".${stderr ? `\nDetalhe: ${stderr}` : ''}`,
-  );
-}
-
-// Recent pg_dump releases print a bare "--" banner line before the header. Drop it so the file
-// starts with the header line; the rest of the dump is untouched.
-const header = '-- PostgreSQL database dump';
-const headerAt = dump.indexOf(header);
-if (
-  headerAt < 0 ||
-  dump
-    .slice(0, headerAt)
-    .split('\n')
-    .some((line) => line.trim() !== '' && line.trim() !== '--')
-) {
-  fail('a saída do pg_dump não parece um dump do PostgreSQL; nenhum arquivo foi gravado.');
-}
-const body = dump.slice(headerAt);
-
 mkdirSync(backupDir, { recursive: true });
 const file = join(backupDir, `segundo-cerebro-${localDate()}.sql`);
-writeFileSync(file, body, 'utf8');
+// Straight to disk (prints make the dump too big for memory), and under another name until it is
+// known to be good: a failed run never replaces the backup already made today.
+const partial = `${file}.partial`;
+
+const output = openSync(partial, 'w');
+const { status, error, stderr } = spawnSync(
+  'docker',
+  ['compose', 'exec', '-T', 'db', 'pg_dump', '-U', 'segundo', 'segundo_cerebro'],
+  { cwd: root, stdio: ['ignore', output, 'pipe'], encoding: 'utf8' },
+);
+closeSync(output);
+if (error || status !== 0) {
+  rmSync(partial);
+  const detail = (stderr || error?.message || '').trim();
+  fail(
+    `não consegui rodar pg_dump no container segundo-cerebro-db. Suba o banco com "pnpm db:up" ` +
+      `e confira com "docker compose ps".${detail ? `\nDetalhe: ${detail}` : ''}`,
+  );
+}
+
+const start = Buffer.alloc(200);
+const input = openSync(partial, 'r');
+readSync(input, start);
+closeSync(input);
+if (!start.includes('-- PostgreSQL database dump')) {
+  rmSync(partial);
+  fail('a saída do pg_dump não parece um dump do PostgreSQL; nenhum arquivo foi gravado.');
+}
+renameSync(partial, file);
 console.log(`Backup gravado em ${file}`);

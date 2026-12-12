@@ -2,17 +2,21 @@
 
 import {
   completeUrl,
+  createPrintSchema,
   createReferenceSchema,
-  REFERENCE_KINDS,
+  LINK_KINDS,
   updateReferenceSchema,
+  type CreatePrintInput,
   type CreateReferenceInput,
+  type LinkKind,
   type Reference,
-  type ReferenceKind,
+  type ReferenceSuggestion,
 } from '@segundo-cerebro/shared';
-import { useState, type FormEvent } from 'react';
+import { useState, type ClipboardEvent, type FormEvent } from 'react';
 import {
   FormSheet,
   Input,
+  SegmentedControl,
   Select,
   Textarea,
   useFocusFirstInvalid,
@@ -31,11 +35,15 @@ import {
   useDraftStatus,
 } from '@/lib/store/hooks';
 import { draftKey, panelClosed, REFERENCE_FORM_PANEL, selectPanel } from '@/lib/store/ui-slice';
-import { useCreateReference, useUpdateReference } from './api';
+import { useCreatePrint, useCreateReference, useUpdateReference } from './api';
+import { imageIn, PrintField, printProblem } from './print-field';
+import { PrintImage } from './print-image';
+import { Suggestion } from './suggestion';
+import { useLinkTitle } from './use-link-title';
 
 const FORM_ID = 'reference-form';
 
-/** Keeps a new link, or edits the one the panel names. */
+/** Keeps a new link or print, or edits the one the panel names. */
 export function ReferenceFormPanel({ references }: { references: Reference[] }) {
   const dispatch = useAppDispatch();
   const panel = useAppSelector(selectPanel);
@@ -63,14 +71,29 @@ export function ReferenceFormPanel({ references }: { references: Reference[] }) 
   );
 }
 
+const WHAT = [
+  { value: 'link', label: 'Link' },
+  { value: 'print', label: 'Print' },
+] as const;
+
+const TITLE_HINT = {
+  idle: 'Em branco, vale o título da página.',
+  looking: 'Buscando o título da página…',
+  found: 'Veio da página. Você pode mudar.',
+  missing: 'A página não informou o título. Sem ele, a lista mostra o endereço.',
+};
+
 interface ReferenceDraft extends ThemeChoice {
+  what: (typeof WHAT)[number]['value'];
+  /** The file itself cannot be a draft; its name marks the form as changed. */
+  imageName: string;
   url: string;
-  kind: ReferenceKind;
+  kind: LinkKind;
   title: string;
   whyKeep: string;
 }
 
-type FieldErrors = Partial<Record<'url' | 'title' | 'whyKeep', string>>;
+type FieldErrors = Partial<Record<'image' | 'url' | 'title' | 'whyKeep', string>>;
 
 function ReferenceFormBody({
   reference,
@@ -84,10 +107,14 @@ function ReferenceFormBody({
   const toast = useToast();
   const themes = useThemes();
   const create = useCreateReference();
+  const createPrint = useCreatePrint();
   const update = useUpdateReference();
+  const [image, setImage] = useState<File | null>(null);
   const [values, change] = useDraft<ReferenceDraft>(key, {
+    what: reference?.kind === 'PRINT' ? 'print' : 'link',
+    imageName: '',
     url: reference?.url ?? '',
-    kind: reference?.kind ?? 'ARTICLE',
+    kind: !reference || reference.kind === 'PRINT' ? 'ARTICLE' : reference.kind,
     title: reference?.title ?? '',
     whyKeep: reference?.whyKeep ?? '',
     themeIds: reference?.themes.map((theme) => theme.id) ?? [],
@@ -95,6 +122,47 @@ function ReferenceFormBody({
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useFocusFirstInvalid(errors);
+  const isPrint = values.what === 'print';
+
+  const linkTitle = useLinkTitle(reference?.url ?? '', (title, previous) => {
+    if (title || previous)
+      change((current) => (current.title.trim() && current.title !== previous ? {} : { title }));
+  });
+  /** A title the person wrote is theirs: nothing to look for, nothing to say about it. */
+  const ownTitle = Boolean(values.title.trim()) && values.title !== linkTitle.found;
+
+  const chooseImage = (file: File) => {
+    const problem = printProblem(file);
+    if (problem) return setErrors({ image: problem });
+    setErrors({});
+    setImage(file);
+    change({ what: 'print', imageName: file.name });
+  };
+  const paste = (event: ClipboardEvent) => {
+    const file = reference ? undefined : imageIn(event.clipboardData);
+    if (!file) return;
+    event.preventDefault();
+    chooseImage(file);
+  };
+
+  const applySuggestion = (suggestion: ReferenceSuggestion): string => {
+    const { kind, newTheme } = suggestion;
+    const suggested = (themes.data ?? []).filter((theme) => suggestion.themeIds.includes(theme.id));
+    change((current) => ({
+      ...(!isPrint && { kind }),
+      themeIds: [...new Set([...current.themeIds, ...suggested.map((theme) => theme.id)])],
+      ...(newTheme && !current.newTheme.trim() && { newTheme }),
+    }));
+    const parts = [
+      ...(isPrint ? [] : [REFERENCE_KIND_LABEL[kind]]),
+      ...suggested.map((theme) => theme.name),
+    ];
+    if (newTheme)
+      return `${parts.length ? `Sugestão: ${parts.join(', ')}. ` : ''}Nenhum tema seu combina; “${newTheme}” pode ser um novo.`;
+    return parts.length
+      ? `Sugestão: ${parts.join(', ')}. Confira antes de salvar.`
+      : 'Nenhum tema combina.';
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -103,21 +171,24 @@ function ReferenceFormBody({
     const whyKeep = values.whyKeep.trim();
     const { kind } = values;
     const themeIds = stillThere(values.themeIds, themes.data);
+    const words = {
+      ...(url && { url }),
+      ...(title && { title }),
+      ...(whyKeep && { whyKeep }),
+      ...(themeIds.length > 0 && { themeIds }),
+    };
     const result = reference
       ? updateReferenceSchema.safeParse({
-          url,
-          kind,
+          url: isPrint ? url || null : url,
+          ...(!isPrint && { kind }),
           title: title || null,
           whyKeep: whyKeep || null,
           themeIds,
         })
-      : createReferenceSchema.safeParse({
-          url,
-          kind,
-          ...(title && { title }),
-          ...(whyKeep && { whyKeep }),
-          ...(themeIds.length > 0 && { themeIds }),
-        });
+      : isPrint
+        ? createPrintSchema.safeParse(words)
+        : createReferenceSchema.safeParse({ ...words, kind });
+    if (!reference && isPrint && !image) return setErrors({ image: 'Escolha a imagem' });
     if (!result.success) {
       const next: FieldErrors = {};
       for (const issue of result.error.issues) {
@@ -131,9 +202,15 @@ function ReferenceFormBody({
     setErrors({});
     form.setSaving(true);
     try {
-      if (reference) await update.mutateAsync({ id: reference.id, input: result.data });
-      else await create.mutateAsync(result.data as CreateReferenceInput); // parsed by createReferenceSchema when not editing
-      toast.success(reference ? 'Referência salva' : 'Referência guardada');
+      const found = title || isPrint ? null : await linkTitle.waitFor(url);
+      const input = { ...result.data, ...(found && { title: found }) };
+      if (reference) await update.mutateAsync({ id: reference.id, input });
+      else if (isPrint && image)
+        await createPrint.mutateAsync({ image, input: result.data as CreatePrintInput });
+      else await create.mutateAsync(input as CreateReferenceInput); // parsed by createReferenceSchema above
+      toast.success(
+        reference ? 'Referência salva' : isPrint ? 'Print guardado' : 'Referência guardada',
+      );
       form.done();
     } catch (error) {
       toast.error(errorMessage(error, 'Não foi possível salvar.'));
@@ -142,27 +219,63 @@ function ReferenceFormBody({
     }
   };
 
+  const link = (
+    <Input
+      label={isPrint ? 'Link de onde veio' : 'Link'}
+      hint={isPrint ? 'Opcional.' : undefined}
+      data-autofocus={isPrint && !reference ? undefined : true}
+      inputMode="url"
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      maxLength={2000}
+      value={values.url}
+      onChange={(event) => {
+        change({ url: event.target.value });
+        const { inputType } = event.nativeEvent as InputEvent;
+        if (!isPrint && !ownTitle && inputType === 'insertFromPaste')
+          linkTitle.look(event.target.value);
+      }}
+      onBlur={() => {
+        if (!isPrint && !ownTitle) linkTitle.look(values.url);
+      }}
+      error={errors.url}
+    />
+  );
+
   return (
     <form
       ref={formRef}
       id={FORM_ID}
       onSubmit={submit}
       onChange={() => setErrors({})} // typing answers the error; the next save checks again
+      onPaste={paste}
       noValidate
       className="flex flex-col gap-4"
     >
-      <Input
-        label="Link"
-        data-autofocus
-        inputMode="url"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        maxLength={2000}
-        value={values.url}
-        onChange={(event) => change({ url: event.target.value })}
-        error={errors.url}
-      />
+      {reference ? null : (
+        <SegmentedControl
+          label="O que guardar"
+          options={WHAT}
+          value={values.what}
+          onChange={(what) => {
+            setErrors({});
+            change({ what });
+          }}
+          className="self-start"
+        />
+      )}
+      {!isPrint ? null : reference ? (
+        <PrintImage id={reference.id} className="max-h-56 max-w-full self-start" />
+      ) : (
+        <PrintField
+          image={image}
+          onChoose={chooseImage}
+          error={errors.image}
+          lostName={image ? undefined : values.imageName || undefined}
+        />
+      )}
+      {isPrint ? null : link}
       <Textarea
         label="Por que guardei"
         hint="O que você quer lembrar quando voltar aqui."
@@ -175,23 +288,41 @@ function ReferenceFormBody({
       />
       <Input
         label="Título"
-        hint="Sem título, a lista mostra o endereço."
+        hint={
+          isPrint
+            ? 'Ajuda a achar o print na busca.'
+            : ownTitle
+              ? undefined
+              : TITLE_HINT[linkTitle.status]
+        }
         maxLength={200}
         value={values.title}
         onChange={(event) => change({ title: event.target.value })}
         error={errors.title}
       />
-      <Select
-        label="Tipo"
-        value={values.kind}
-        onChange={(event) => change({ kind: event.target.value as ReferenceKind })}
-      >
-        {REFERENCE_KINDS.map((option) => (
-          <option key={option} value={option}>
-            {REFERENCE_KIND_LABEL[option]}
-          </option>
-        ))}
-      </Select>
+      {isPrint ? link : null}
+      <Suggestion
+        isPrint={isPrint}
+        read={() => ({
+          ...(values.url.trim() && { url: completeUrl(values.url) }),
+          ...(values.title.trim() && { title: values.title }),
+          ...(values.whyKeep.trim() && { whyKeep: values.whyKeep }),
+        })}
+        onSuggestion={applySuggestion}
+      />
+      {isPrint ? null : (
+        <Select
+          label="Tipo"
+          value={values.kind}
+          onChange={(event) => change({ kind: event.target.value as LinkKind })}
+        >
+          {LINK_KINDS.map((option) => (
+            <option key={option} value={option}>
+              {REFERENCE_KIND_LABEL[option]}
+            </option>
+          ))}
+        </Select>
+      )}
       <ThemePicker value={values} onChange={change} />
     </form>
   );

@@ -1,6 +1,6 @@
 # Segundo Cérebro
 
-App pessoal e local para reunir três painéis: **Aprendizados** (banco de estudos), **Jardim** (links guardados) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
+App pessoal e local para reunir três painéis: **Aprendizados** (banco de estudos), **Jardim** (links e prints guardados) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
 
 ## O que já dá para fazer
 
@@ -8,7 +8,8 @@ App pessoal e local para reunir três painéis: **Aprendizados** (banco de estud
 - **Ligar o aprendizado a projetos** e marcar **"Apliquei"**: o projeto recebe um carimbo com a data, que pode ser trocada ou desfeita.
 - **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
 - **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
-- **Guardar links no Jardim** com o porquê de cada um, nos mesmos temas dos aprendizados, e achar depois por texto, tema ou tipo.
+- **Guardar links e prints no Jardim** com o porquê de cada um, nos mesmos temas dos aprendizados, e achar depois por texto, tema ou tipo. O título do link vem sozinho.
+- **Pedir à IA uma sugestão** de tipo e temas (opcional: aparece quando há `GEMINI_API_KEY` no `.env`; a imagem de um print nunca é enviada).
 - **Ajustar** nome, fuso, aparência clara ou escura e os temas (criar, renomear, mudar a cor, apagar).
 
 O Portfólio ainda é uma tela vazia.

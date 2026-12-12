@@ -128,4 +128,24 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 - Sem o app online, só dá para guardar no computador ou com o celular na rede de casa.
 - Com milhares de referências, a lista precisará de paginação e a busca passará para a API.
-- Prints vão exigir armazenamento de arquivos, um tipo novo em `ReferenceKind` e link opcional: mudanças que não quebram o que já foi guardado.
+- Prints vão exigir armazenamento de arquivos, um tipo novo em `ReferenceKind` e link opcional: mudanças que não quebram o que já foi guardado (feito na ADR-008).
+
+## ADR-008: título, prints e sugestão da IA no jardim
+
+**Status:** aceita em 2026-12-12.
+
+**Contexto.** A segunda entrega da ADR-007. Ela faz a API abrir endereços digitados por alguém, guardar arquivos pela primeira vez e usar a IA pela primeira vez.
+
+**Decisão.**
+
+- **Título:** o formulário pede o título à API (`POST /references/preview`) ao colar ou sair do campo, e espera por ele só se a pessoa salvar antes. Nunca troca um título escrito por ela. Página sem título não é erro.
+- **Endereços seguros:** `PageReader` só abre endereços da internet aberta. O IP é conferido na própria conexão e em cada redirecionamento, para ninguém usar a API para alcançar a máquina ou a rede de casa. Limites: 6 s, 1 MB, 30 por minuto. Para o YouTube, usa o endereço público de incorporação, porque a página esconde o título.
+- **Prints:** tipo `PRINT`, com a imagem no Postgres (`ReferenceImage`), e não em pasta: entra no `pnpm db:backup`, some junto com a referência e não pede configuração. PNG, JPEG ou WebP de até 8 MB, conferidos pelos bytes. SVG fica de fora porque pode conter script. Um print não vira link, e a imagem não é trocada: guarda-se outro.
+- **IA:** só roda quando a pessoa clica em "Sugerir", preenche o formulário e não salva nada. Recebe endereço sem a parte depois do `?`, título, descrição da página, porquê e nomes dos temas; nunca a imagem. Sem chave, o botão não aparece. Até 40 por dia e por pessoa, contados na memória, porque a cota é dividida com o Routinely.
+
+**Consequências.**
+
+- Sites que bloqueiam robôs ou montam a página no navegador ficam sem título.
+- A lista mostra a imagem inteira reduzida pelo navegador. Online, valem miniaturas e um armazenamento de arquivos próprio.
+- O rascunho guarda o texto de um print, não a imagem: ao recuperar, o formulário pede a imagem de novo.
+- O `db:backup` grava direto no disco, porque com prints o arquivo não cabe mais na memória.
