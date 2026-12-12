@@ -33,6 +33,8 @@ export const queryKeys = {
   projects: {
     all: ['projects'] as const,
     list: ['projects', 'list'] as const,
+    // Under projects: it shows their names and stamps, so whatever refreshes them refreshes it.
+    portfolio: ['projects', 'portfolio'] as const,
     detail: (id: string) => ['projects', 'detail', id] as const,
   },
 };

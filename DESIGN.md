@@ -390,7 +390,7 @@ Firmes e calmos, com rótulos que dizem o que vai acontecer.
 - **Shadow Strategy:** "Papel pousado", descrita em Elevation & Depth.
 - **Border:** o contorno de 1 px vem na própria sombra.
 - **Internal Padding:** 20 px; no login e no cadastro, 24 px a partir de 640 px.
-- **Uso:** grupos de Ajustes, login, cadastro e seções que ainda vão chegar. Listas não usam cartão.
+- **Uso:** grupos de Ajustes, login e cadastro. Listas não usam cartão.
 
 ### Inputs / Fields
 
@@ -436,6 +436,16 @@ Um mapa mental desenhado a fio, como num caderno: o centro é um pedaço de pape
 - **Abaixo disso:** os mesmos ramos descem de um só tronco sob o centro.
 - **Ramo cheio:** mostra seis itens e dobra o resto em "Mais N".
 - **Lista e Mapa:** duas páginas, trocadas por um par de opções abaixo do título, então o "voltar" funciona entre elas.
+
+### Página do portfólio
+
+A única superfície pública, lida por recrutadores: um arquivo separado do app, com as mesmas cores e fontes e letra maior (texto em 17 px). Segue o claro ou escuro do aparelho.
+
+- **Topo:** nome e, como título, a frase de apresentação na serifa (36 a 68 px). "Falar comigo" é o único bloco terracota; os outros links são texto sublinhado.
+- **Projeto:** nome, descrição, tecnologias e link à esquerda; a história à direita, com o resultado na serifa, maior que o resto. No celular, uma coluna.
+- **Do estudo para a prática:** cada aprendizado escolhido com o carimbo médio e a data real. É a assinatura da página.
+- **Fim:** "Vamos conversar?" em papel solto, com o e-mail por extenso.
+- **Campo vazio:** não deixa rótulo nem espaço.
 
 ### Escolher imagem
 

@@ -7,3 +7,4 @@ export * from './schemas/learning';
 export * from './schemas/project';
 export * from './schemas/reference';
 export * from './week';
+export * from './schemas/portfolio';

@@ -16,6 +16,10 @@ export const PROJECT_FORM_PANEL = 'project-form';
 /** The garden form's panel: `id` set means editing that reference. */
 export const REFERENCE_FORM_PANEL = 'reference-form';
 
+/** The portfolio's forms: who the person is, and (`id`) what a chosen project tells. */
+export const PORTFOLIO_PROFILE_PANEL = 'portfolio-profile';
+export const PORTFOLIO_PROJECT_PANEL = 'portfolio-project';
+
 /** The whole garden is on the client, so it is searched there. */
 export interface GardenFilters {
   text?: string;
