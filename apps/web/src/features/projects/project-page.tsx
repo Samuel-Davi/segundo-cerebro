@@ -1,10 +1,10 @@
 'use client';
 
-import type { ProjectDetail } from '@segundo-cerebro/shared';
+import type { LinkStatus, ProjectDetail } from '@segundo-cerebro/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { PageHeader } from '@/components/shell/app-shell';
+import { BackLink, PageHeader } from '@/components/shell/app-shell';
 import {
   Button,
   ConfirmSheet,
@@ -13,11 +13,12 @@ import {
   Skeleton,
   useToast,
 } from '@/components/ui';
-import { CatalogNumber } from '@/components/ui/catalog-number';
+import { CatalogNumber, catalogNumber } from '@/components/ui/catalog-number';
 import { Stamp } from '@/components/ui/stamp';
 import { useSetLink } from '@/features/learnings/api';
-import { sourceLine } from '@/features/learnings/learning-item';
+import { InlineNumber, sourceLine } from '@/features/learnings/learning-item';
 import { errorMessage, isApiError } from '@/lib/api-client';
+import { useFocusLanding } from '@/lib/focus-landing';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import {
   PROJECT_FORM_PANEL,
@@ -54,7 +55,8 @@ export function ProjectPage({ id }: { id: string }) {
 
 function deletionWarning(stamps: number): string {
   if (stamps === 0) return 'Os aprendizados continuam; só as ligações somem.';
-  return stamps === 1 ? '1 carimbo some junto.' : `${stamps} carimbos somem junto.`;
+  const lost = stamps === 1 ? '1 carimbo some junto.' : `${stamps} carimbos somem junto.`;
+  return `${lost} Os aprendizados continuam.`;
 }
 
 function ProjectBody({ project }: { project: ProjectDetail }) {
@@ -65,20 +67,34 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
   const remove = useDeleteProject();
   const filters = useAppSelector(selectLearningFilters);
   const [confirming, setConfirming] = useState(false);
-  /** Stamped a moment ago: only that stamp plays the settle animation. */
-  const [justApplied, setJustApplied] = useState<string | null>(null);
+  /** Stamped on this visit: the line stays where it was touched, with its stamp and a way back. */
+  const [stampedHere, setStampedHere] = useState<readonly string[]>([]);
+  /** The API lists applied links last; the order seen on arrival keeps a stamped line in place. */
+  const [order] = useState(() => project.items.map((item) => item.learning.id));
+  const landFocus = useFocusLanding();
 
-  const apply = async (learningId: string) => {
-    setJustApplied(learningId);
+  const setStatus = async ({ learning }: Item, status: LinkStatus) => {
+    const number = catalogNumber(learning.number);
+    const applying = status === 'APPLIED';
     try {
+      // Before the request: the refreshed list must not move the line for a frame.
+      if (applying) setStampedHere((ids) => [...ids, learning.id]);
       await setLink.mutateAsync({
-        learningId,
+        learningId: learning.id,
         projectId: project.id,
-        input: { status: 'APPLIED' },
+        input: { status },
       });
+      if (!applying) setStampedHere((ids) => ids.filter((id) => id !== learning.id));
+      toast.success(
+        applying ? `${number} aplicado em ${project.name}` : `Carimbo ${number} desfeito`,
+      );
     } catch (error) {
-      toast.error(errorMessage(error, 'Não foi possível carimbar.'));
+      toast.error(
+        errorMessage(error, applying ? 'Não foi possível carimbar.' : 'Não foi possível desfazer.'),
+      );
     }
+    // The line, not its new button: a second Enter must not undo the stamp by accident.
+    landFocus(lineId(learning.id));
   };
 
   const confirmDelete = async () => {
@@ -94,17 +110,16 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
     }
   };
 
-  const planned = project.items.filter((item) => item.status === 'PLANNED');
-  const applied = project.items.filter((item) => item.status === 'APPLIED');
+  const isApplied = (item: Item) =>
+    item.status === 'APPLIED' && !stampedHere.includes(item.learning.id);
+  const planned = project.items
+    .filter((item) => !isApplied(item))
+    .sort((a, b) => order.indexOf(a.learning.id) - order.indexOf(b.learning.id));
+  const applied = project.items.filter(isApplied);
 
   return (
     <>
-      <Link
-        href="/projetos"
-        className="mb-4 inline-flex h-11 items-center text-footnote text-label-secondary hover:text-label"
-      >
-        ← Projetos
-      </Link>
+      <BackLink href="/projetos">Projetos</BackLink>
       <PageHeader
         title={project.name}
         actions={
@@ -142,29 +157,37 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
           title="Quero aplicar"
           empty="Nada esperando. Ligue um aprendizado a este projeto na página dele."
           items={planned}
-          side={(item) => (
-            <Button
-              variant="primary"
-              aria-label={`Apliquei nº ${String(item.learning.number).padStart(3, '0')}`}
-              loading={setLink.isPending && setLink.variables?.learningId === item.learning.id}
-              onClick={() => void apply(item.learning.id)}
-            >
-              Apliquei
-            </Button>
-          )}
+          side={(item) =>
+            item.status === 'APPLIED' && item.appliedAt ? (
+              // On wide screens the stamp takes the button's place, so a double click cannot undo.
+              <div className="flex items-center gap-3 sm:flex-row-reverse">
+                <Stamp date={item.appliedAt} project={project.name} animate />
+                <Button
+                  variant="ghost"
+                  aria-label={`Desfazer carimbo ${catalogNumber(item.learning.number)}`}
+                  onClick={() => void setStatus(item, 'PLANNED')}
+                >
+                  Desfazer
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="primary"
+                aria-label={`Apliquei ${catalogNumber(item.learning.number)}`}
+                loading={setLink.isPending && setLink.variables?.learningId === item.learning.id}
+                onClick={() => void setStatus(item, 'APPLIED')}
+              >
+                Apliquei
+              </Button>
+            )
+          }
         />
         <Items
           title="Aplicado"
           empty="Nenhum carimbo ainda."
           items={applied}
           side={(item) =>
-            item.appliedAt ? (
-              <Stamp
-                date={item.appliedAt}
-                project={project.name}
-                animate={justApplied === item.learning.id}
-              />
-            ) : null
+            item.appliedAt ? <Stamp date={item.appliedAt} project={project.name} /> : null
           }
         />
       </div>
@@ -183,6 +206,8 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
 }
 
 type Item = ProjectDetail['items'][number];
+
+const lineId = (learningId: string) => `linha-${learningId}`;
 
 function Items({
   title,
@@ -208,15 +233,17 @@ function Items({
               className="flex flex-col items-start gap-3 border-b border-rule py-3 sm:flex-row sm:items-center sm:gap-6"
             >
               <Link
+                id={lineId(item.learning.id)}
                 href={`/aprendizados/${item.learning.id}`}
                 className="grid w-full min-w-0 flex-1 gap-x-4 gap-y-1 hover:bg-fill md:grid-cols-[5rem_minmax(0,1fr)] md:px-2"
               >
                 <CatalogNumber
                   value={item.learning.number}
-                  className="text-footnote text-label-secondary"
+                  className="hidden text-footnote text-label-secondary md:inline"
                 />
                 <span className="min-w-0">
                   <span className="block text-footnote text-label-secondary [overflow-wrap:anywhere]">
+                    <InlineNumber value={item.learning.number} />
                     {sourceLine(item.learning)}
                   </span>
                   <span className="mt-0.5 line-clamp-3 text-body [overflow-wrap:anywhere]">

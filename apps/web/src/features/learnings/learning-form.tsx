@@ -10,14 +10,25 @@ import {
   type SourceKind,
 } from '@segundo-cerebro/shared';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Button, Icon, Input, Select, Sheet, Spinner, Textarea, useToast } from '@/components/ui';
+import {
+  Button,
+  FormSheet,
+  Icon,
+  Input,
+  Select,
+  Spinner,
+  Textarea,
+  useFocusFirstInvalid,
+  useToast,
+  type FormSheetControls,
+} from '@/components/ui';
 import { useCreateProject, useProjects } from '@/features/projects/api';
 import { useCreateTheme, useThemes } from '@/features/themes/api';
 import { ThemeDot } from '@/features/themes/theme-dot';
 import { errorMessage } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { SOURCE_KIND_LABEL } from '@/lib/labels';
-import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
+import { useAppDispatch, useAppSelector, useClosePanelOnLeave } from '@/lib/store/hooks';
 import { LEARNING_FORM_PANEL, panelClosed, selectPanel } from '@/lib/store/ui-slice';
 import { useCreateLearning, useLearning, useUpdateLearning } from './api';
 
@@ -30,40 +41,33 @@ export function LearningFormPanel() {
   const open = panel?.type === LEARNING_FORM_PANEL;
   const editingId = open ? panel.id : undefined;
   const existing = useLearning(editingId);
-  const close = () => dispatch(panelClosed());
+  useClosePanelOnLeave();
   const loading = Boolean(editingId) && !existing.data;
 
   return (
-    <Sheet
+    <FormSheet
       open={open}
-      onClose={close}
-      placement="side"
+      onClose={() => dispatch(panelClosed())}
       title={editingId ? 'Editar aprendizado' : 'Registrar aprendizado'}
-      footer={
-        <>
-          <Button variant="ghost" onClick={close}>
-            Cancelar
-          </Button>
-          <Button variant="primary" type="submit" form={FORM_ID} disabled={loading}>
-            Salvar
-          </Button>
-        </>
-      }
+      formId={FORM_ID}
+      disabled={loading}
     >
-      {loading ? (
-        <div className="flex justify-center py-10">
-          <Spinner size={24} />
-        </div>
-      ) : (
-        <LearningFormBody learning={existing.data} onDone={close} />
-      )}
-    </Sheet>
+      {(form) =>
+        loading ? (
+          <div className="flex justify-center py-10">
+            <Spinner size={24} />
+          </div>
+        ) : (
+          <LearningFormBody learning={existing.data} form={form} />
+        )
+      }
+    </FormSheet>
   );
 }
 
 type FieldErrors = Partial<Record<'idea' | 'sourceTitle' | 'howToApply', string>>;
 
-function LearningFormBody({ learning, onDone }: { learning?: Learning; onDone: () => void }) {
+function LearningFormBody({ learning, form }: { learning?: Learning; form: FormSheetControls }) {
   const toast = useToast();
   const themes = useThemes();
   const projects = useProjects();
@@ -81,6 +85,7 @@ function LearningFormBody({ learning, onDone }: { learning?: Learning; onDone: (
   const [newTheme, setNewTheme] = useState('');
   const [newProject, setNewProject] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
+  const formRef = useFocusFirstInvalid(errors);
   // Phone: only kind + idea show until asked. Desktop shows everything (CSS: `md:flex`).
   const [moreOpen, setMoreOpen] = useState(Boolean(learning));
 
@@ -144,18 +149,28 @@ function LearningFormBody({ learning, onDone }: { learning?: Learning; onDone: (
       return;
     }
     setErrors({});
+    form.setSaving(true);
     try {
       if (learning) await update.mutateAsync({ id: learning.id, input: result.data });
       else await create.mutateAsync(result.data as CreateLearningInput); // parsed by createLearningSchema when not editing
       toast.success(learning ? 'Aprendizado salvo' : 'Aprendizado registrado');
-      onDone();
+      form.done();
     } catch (error) {
       toast.error(errorMessage(error, 'Não foi possível salvar.'));
+    } finally {
+      form.setSaving(false);
     }
   };
 
   return (
-    <form id={FORM_ID} onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      id={FORM_ID}
+      onSubmit={submit}
+      onChange={() => setErrors({})} // typing answers the error; the next save checks again
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <Select
         label="Tipo de fonte"
         value={sourceKind}
@@ -182,7 +197,7 @@ function LearningFormBody({ learning, onDone }: { learning?: Learning; onDone: (
         aria-expanded={moreOpen}
         aria-controls="learning-more"
         onClick={() => setMoreOpen((value) => !value)}
-        className="inline-flex h-11 items-center self-start text-footnote font-medium text-accent-text md:hidden"
+        className="inline-flex h-11 items-center self-start text-footnote font-medium text-label underline underline-offset-4 md:hidden"
       >
         {moreOpen ? 'Menos detalhes' : 'Mais detalhes'}
       </button>

@@ -1,10 +1,10 @@
 'use client';
 
-import type { Learning, LearningLink } from '@segundo-cerebro/shared';
+import type { Learning, LearningLink, SetLinkInput } from '@segundo-cerebro/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { PageHeader } from '@/components/shell/app-shell';
+import { BackLink, PageHeader } from '@/components/shell/app-shell';
 import {
   Button,
   ConfirmSheet,
@@ -23,6 +23,7 @@ import { ThemeDot } from '@/features/themes/theme-dot';
 import { errorMessage, isApiError } from '@/lib/api-client';
 import { todayIn } from '@/lib/dates';
 import { LINK_STATUS_LABEL, SOURCE_KIND_LABEL } from '@/lib/labels';
+import { useFocusLanding } from '@/lib/focus-landing';
 import { useAppDispatch } from '@/lib/store/hooks';
 import { LEARNING_FORM_PANEL, panelOpened } from '@/lib/store/ui-slice';
 import { useDeleteLearning, useLearning, useRemoveLink, useSetLink } from './api';
@@ -73,12 +74,7 @@ function DetailBody({ learning }: { learning: Learning }) {
 
   return (
     <>
-      <Link
-        href="/aprendizados"
-        className="mb-4 inline-flex h-11 items-center text-footnote text-label-secondary hover:text-label"
-      >
-        ← Aprendizados
-      </Link>
+      <BackLink href="/aprendizados">Aprendizados</BackLink>
       <PageHeader
         title={
           SOURCE_KIND_LABEL[learning.sourceKind] +
@@ -104,11 +100,13 @@ function DetailBody({ learning }: { learning: Learning }) {
           className="-mt-6 text-footnote text-label-secondary"
         />
         <Block title="Ideia">
-          <p className="text-body whitespace-pre-wrap [overflow-wrap:anywhere]">{learning.idea}</p>
+          <p className="max-w-prose text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+            {learning.idea}
+          </p>
         </Block>
         <Block title="Como aplicar">
           {learning.howToApply ? (
-            <p className="text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+            <p className="max-w-prose text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
               {learning.howToApply}
             </p>
           ) : (
@@ -156,6 +154,8 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+const linkId = (link: LearningLink) => `projeto-${link.projectId}`;
+
 function ProjectLinks({
   learning,
   justApplied,
@@ -170,6 +170,7 @@ function ProjectLinks({
   const setLink = useSetLink();
   const removeLink = useRemoveLink();
   const linked = new Set(learning.projects.map((link) => link.projectId));
+  const landFocus = useFocusLanding();
   const available = projects.data?.filter((project) => !linked.has(project.id)) ?? [];
 
   const run = async (action: Promise<unknown>, failure: string) => {
@@ -180,15 +181,34 @@ function ProjectLinks({
     }
   };
 
+  /** Both stamping and undoing swap the buttons just used, so focus lands on the project's name. */
+  const setStatus = async (
+    link: LearningLink,
+    input: SetLinkInput,
+    done: string,
+    failure: string,
+  ): Promise<boolean> => {
+    let saved = true;
+    try {
+      await setLink.mutateAsync({ learningId: learning.id, projectId: link.projectId, input });
+      toast.success(done);
+    } catch (error) {
+      saved = false;
+      toast.error(errorMessage(error, failure));
+    }
+    landFocus(linkId(link));
+    return saved;
+  };
+
   const apply = (link: LearningLink, appliedAt?: string) => {
     onApplied(link.projectId);
-    return run(
-      setLink.mutateAsync({
-        learningId: learning.id,
-        projectId: link.projectId,
-        input: appliedAt ? { status: 'APPLIED', appliedAt } : { status: 'APPLIED' },
-      }),
-      'Não foi possível carimbar.',
+    return setStatus(
+      link,
+      appliedAt ? { status: 'APPLIED', appliedAt } : { status: 'APPLIED' },
+      appliedAt
+        ? `Data do carimbo de ${link.projectName} trocada`
+        : `Aplicado em ${link.projectName}`,
+      appliedAt ? 'Não foi possível trocar a data.' : 'Não foi possível carimbar.',
     );
   };
 
@@ -205,8 +225,9 @@ function ProjectLinks({
             >
               <div className="min-w-0">
                 <Link
+                  id={linkId(link)}
                   href={`/projetos/${link.projectId}`}
-                  className="text-body font-medium [overflow-wrap:anywhere] hover:underline"
+                  className="inline-flex min-h-11 items-center text-body font-medium [overflow-wrap:anywhere] hover:underline"
                 >
                   {link.projectName}
                 </Link>
@@ -236,12 +257,10 @@ function ProjectLinks({
                     animate={justApplied === link.projectId}
                     onUndo={() => {
                       onApplied(null);
-                      void run(
-                        setLink.mutateAsync({
-                          learningId: learning.id,
-                          projectId: link.projectId,
-                          input: { status: 'PLANNED' },
-                        }),
+                      void setStatus(
+                        link,
+                        { status: 'PLANNED' },
+                        `Carimbo de ${link.projectName} desfeito`,
                         'Não foi possível desfazer.',
                       );
                     }}
@@ -302,12 +321,21 @@ function AppliedControls({
   appliedAt: string;
   animate: boolean;
   onUndo: () => void;
-  onChangeDate: (date: string) => Promise<void>;
+  /** Resolves to whether it was saved; the editor stays open when it was not. */
+  onChangeDate: (date: string) => Promise<boolean>;
 }) {
   const me = useMe();
   const [editing, setEditing] = useState(false);
   const [date, setDate] = useState(appliedAt);
   const today = todayIn(me.data?.timezone);
+  const landFocus = useFocusLanding();
+  const inputId = `data-${link.projectId}`;
+  const changeId = `trocar-data-${link.projectId}`;
+
+  const close = () => {
+    setEditing(false);
+    landFocus(changeId);
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -315,6 +343,7 @@ function AppliedControls({
       {editing ? (
         <>
           <Input
+            id={inputId}
             type="date"
             label="Data do carimbo"
             max={today}
@@ -324,19 +353,24 @@ function AppliedControls({
           <Button
             variant="primary"
             disabled={!date || date > today}
-            onClick={() => void onChangeDate(date).then(() => setEditing(false))}
+            onClick={() => void onChangeDate(date).then((saved) => saved && close())}
           >
             Salvar data
+          </Button>
+          <Button variant="ghost" onClick={close}>
+            Cancelar
           </Button>
         </>
       ) : (
         <div className="flex">
           <Button
+            id={changeId}
             variant="ghost"
             aria-label={`Trocar data do carimbo de ${link.projectName}`}
             onClick={() => {
               setDate(appliedAt);
               setEditing(true);
+              landFocus(inputId);
             }}
           >
             Trocar data

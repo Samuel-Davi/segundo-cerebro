@@ -19,7 +19,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
       {compact ? null : (
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-footnote font-semibold text-accent-text"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-footnote font-semibold text-label"
         >
           {name.charAt(0).toUpperCase()}
         </span>

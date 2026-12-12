@@ -1,6 +1,6 @@
 import type { Learning } from '@segundo-cerebro/shared';
 import Link from 'next/link';
-import { CatalogNumber } from '@/components/ui/catalog-number';
+import { CatalogNumber, catalogNumber } from '@/components/ui/catalog-number';
 import { Stamp } from '@/components/ui/stamp';
 import { ThemeDot } from '@/features/themes/theme-dot';
 import { LINK_STATUS_LABEL, SOURCE_KIND_LABEL } from '@/lib/labels';
@@ -8,6 +8,11 @@ import { LINK_STATUS_LABEL, SOURCE_KIND_LABEL } from '@/lib/labels';
 export function sourceLine(learning: Pick<Learning, 'sourceKind' | 'sourceTitle'>): string {
   const kind = SOURCE_KIND_LABEL[learning.sourceKind];
   return learning.sourceTitle ? `${kind} · ${learning.sourceTitle}` : kind;
+}
+
+/** Phones read the number on the source line; wider screens give it a column of its own. */
+export function InlineNumber({ value }: { value: number }) {
+  return <span className="font-medium tabular-nums md:hidden">{catalogNumber(value)} · </span>;
 }
 
 /** One entry of the catalogue: number, source, idea, themes, and what each project did with it. */
@@ -18,12 +23,18 @@ export function LearningItem({ learning }: { learning: Learning }) {
         href={`/aprendizados/${learning.id}`}
         className="grid gap-x-6 gap-y-3 py-4 hover:bg-fill md:grid-cols-[5rem_minmax(0,1fr)_auto] md:px-2"
       >
-        <CatalogNumber value={learning.number} className="text-footnote text-label-secondary" />
+        <CatalogNumber
+          value={learning.number}
+          className="hidden text-footnote text-label-secondary md:inline"
+        />
         <div className="min-w-0">
           <p className="text-footnote text-label-secondary [overflow-wrap:anywhere]">
+            <InlineNumber value={learning.number} />
             {sourceLine(learning)}
           </p>
-          <p className="mt-0.5 text-body [overflow-wrap:anywhere] line-clamp-3">{learning.idea}</p>
+          <p className="mt-0.5 line-clamp-3 max-w-prose text-body [overflow-wrap:anywhere]">
+            {learning.idea}
+          </p>
           {learning.themes.length > 0 ? (
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               {learning.themes.map((theme) => (

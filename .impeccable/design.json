@@ -1,0 +1,1134 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T08:54:06Z",
+  "title": "Design System: Segundo Cérebro",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#f4ede1",
+        "tonalRamp": [
+          "oklch(15% 0.008 81)",
+          "oklch(27% 0.014 81)",
+          "oklch(38% 0.018 81)",
+          "oklch(50% 0.018 81)",
+          "oklch(61% 0.018 81)",
+          "oklch(73% 0.016 81)",
+          "oklch(84% 0.009 81)",
+          "oklch(95% 0.003 81)"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Papel Solto",
+        "canonical": "#fbf7ef",
+        "tonalRamp": [
+          "oklch(15% 0.005 85)",
+          "oklch(27% 0.009 85)",
+          "oklch(38% 0.011 85)",
+          "oklch(50% 0.011 85)",
+          "oklch(61% 0.011 85)",
+          "oklch(73% 0.010 85)",
+          "oklch(84% 0.006 85)",
+          "oklch(95% 0.002 85)"
+        ]
+      },
+      "paper-sunk": {
+        "role": "neutral",
+        "displayName": "Papel Rebaixado",
+        "canonical": "#ede4d5",
+        "tonalRamp": [
+          "oklch(15% 0.010 81)",
+          "oklch(27% 0.017 81)",
+          "oklch(38% 0.022 81)",
+          "oklch(50% 0.022 81)",
+          "oklch(61% 0.022 81)",
+          "oklch(73% 0.020 81)",
+          "oklch(84% 0.012 81)",
+          "oklch(95% 0.004 81)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#2b2118",
+        "tonalRamp": [
+          "oklch(15% 0.010 64)",
+          "oklch(27% 0.017 64)",
+          "oklch(38% 0.022 64)",
+          "oklch(50% 0.022 64)",
+          "oklch(61% 0.022 64)",
+          "oklch(73% 0.020 64)",
+          "oklch(84% 0.012 64)",
+          "oklch(95% 0.004 64)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Tinta Clara",
+        "canonical": "#6b5a4a",
+        "tonalRamp": [
+          "oklch(15% 0.014 65)",
+          "oklch(27% 0.026 65)",
+          "oklch(38% 0.033 65)",
+          "oklch(50% 0.033 65)",
+          "oklch(61% 0.033 65)",
+          "oklch(73% 0.030 65)",
+          "oklch(84% 0.018 65)",
+          "oklch(95% 0.006 65)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Fio",
+        "canonical": "rgb(43 33 24 / 0.14)",
+        "tonalRamp": [
+          "oklch(15% 0.010 64)",
+          "oklch(27% 0.017 64)",
+          "oklch(38% 0.022 64)",
+          "oklch(50% 0.022 64)",
+          "oklch(61% 0.022 64)",
+          "oklch(73% 0.020 64)",
+          "oklch(84% 0.012 64)",
+          "oklch(95% 0.004 64)"
+        ]
+      },
+      "rule-faint": {
+        "role": "neutral",
+        "displayName": "Fio Leve",
+        "canonical": "rgb(43 33 24 / 0.08)",
+        "tonalRamp": [
+          "oklch(15% 0.010 64)",
+          "oklch(27% 0.017 64)",
+          "oklch(38% 0.022 64)",
+          "oklch(50% 0.022 64)",
+          "oklch(61% 0.022 64)",
+          "oklch(73% 0.020 64)",
+          "oklch(84% 0.012 64)",
+          "oklch(95% 0.004 64)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Fio Forte",
+        "canonical": "#8c8175",
+        "tonalRamp": [
+          "oklch(15% 0.010 70)",
+          "oklch(27% 0.017 70)",
+          "oklch(38% 0.022 70)",
+          "oklch(50% 0.022 70)",
+          "oklch(61% 0.022 70)",
+          "oklch(73% 0.020 70)",
+          "oklch(84% 0.012 70)",
+          "oklch(95% 0.004 70)"
+        ]
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Lavagem",
+        "canonical": "color-mix(in srgb, #2b2118 6%, transparent)",
+        "tonalRamp": [
+          "oklch(15% 0.010 64)",
+          "oklch(27% 0.017 64)",
+          "oklch(38% 0.022 64)",
+          "oklch(50% 0.022 64)",
+          "oklch(61% 0.022 64)",
+          "oklch(73% 0.020 64)",
+          "oklch(84% 0.012 64)",
+          "oklch(95% 0.004 64)"
+        ]
+      },
+      "fill-strong": {
+        "role": "neutral",
+        "displayName": "Lavagem Forte",
+        "canonical": "color-mix(in srgb, #2b2118 11%, transparent)",
+        "tonalRamp": [
+          "oklch(15% 0.010 64)",
+          "oklch(27% 0.017 64)",
+          "oklch(38% 0.022 64)",
+          "oklch(50% 0.022 64)",
+          "oklch(61% 0.022 64)",
+          "oklch(73% 0.020 64)",
+          "oklch(84% 0.012 64)",
+          "oklch(95% 0.004 64)"
+        ]
+      },
+      "stamp": {
+        "role": "primary",
+        "displayName": "Terracota de Carimbo",
+        "canonical": "#a8442a",
+        "tonalRamp": [
+          "oklch(15% 0.059 36)",
+          "oklch(27% 0.106 36)",
+          "oklch(38% 0.138 36)",
+          "oklch(50% 0.138 36)",
+          "oklch(61% 0.138 36)",
+          "oklch(73% 0.124 36)",
+          "oklch(84% 0.074 36)",
+          "oklch(95% 0.023 36)"
+        ]
+      },
+      "stamp-deep": {
+        "role": "primary",
+        "displayName": "Terracota Fundo",
+        "canonical": "#8f3820",
+        "tonalRamp": [
+          "oklch(15% 0.053 36)",
+          "oklch(27% 0.096 36)",
+          "oklch(38% 0.124 36)",
+          "oklch(50% 0.124 36)",
+          "oklch(61% 0.124 36)",
+          "oklch(73% 0.112 36)",
+          "oklch(84% 0.066 36)",
+          "oklch(95% 0.021 36)"
+        ]
+      },
+      "stamp-ink-on": {
+        "role": "primary",
+        "displayName": "Tinta sobre Carimbo",
+        "canonical": "#fffaf2",
+        "tonalRamp": [
+          "oklch(15% 0.005 80)",
+          "oklch(27% 0.009 80)",
+          "oklch(38% 0.012 80)",
+          "oklch(50% 0.012 80)",
+          "oklch(61% 0.012 80)",
+          "oklch(73% 0.011 80)",
+          "oklch(84% 0.006 80)",
+          "oklch(95% 0.002 80)"
+        ]
+      },
+      "stamp-soft": {
+        "role": "primary",
+        "displayName": "Terracota Diluída",
+        "canonical": "color-mix(in srgb, #a8442a 12%, transparent)",
+        "tonalRamp": [
+          "oklch(15% 0.059 36)",
+          "oklch(27% 0.106 36)",
+          "oklch(38% 0.138 36)",
+          "oklch(50% 0.138 36)",
+          "oklch(61% 0.138 36)",
+          "oklch(73% 0.124 36)",
+          "oklch(84% 0.074 36)",
+          "oklch(95% 0.023 36)"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Sucesso",
+        "canonical": "#466e2f",
+        "tonalRamp": [
+          "oklch(15% 0.044 135)",
+          "oklch(27% 0.079 135)",
+          "oklch(38% 0.103 135)",
+          "oklch(50% 0.103 135)",
+          "oklch(61% 0.103 135)",
+          "oklch(73% 0.092 135)",
+          "oklch(84% 0.055 135)",
+          "oklch(95% 0.017 135)"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Aviso",
+        "canonical": "#85600f",
+        "tonalRamp": [
+          "oklch(15% 0.043 81)",
+          "oklch(27% 0.078 81)",
+          "oklch(38% 0.101 81)",
+          "oklch(50% 0.101 81)",
+          "oklch(61% 0.101 81)",
+          "oklch(73% 0.091 81)",
+          "oklch(84% 0.054 81)",
+          "oklch(95% 0.017 81)"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Erro",
+        "canonical": "#a3243a",
+        "tonalRamp": [
+          "oklch(15% 0.069 17)",
+          "oklch(27% 0.125 17)",
+          "oklch(38% 0.162 17)",
+          "oklch(50% 0.162 17)",
+          "oklch(61% 0.162 17)",
+          "oklch(73% 0.146 17)",
+          "oklch(84% 0.086 17)",
+          "oklch(95% 0.027 17)"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Véu",
+        "canonical": "rgb(43 33 24 / 0.38)",
+        "tonalRamp": [
+          "oklch(15% 0.010 64)",
+          "oklch(27% 0.017 64)",
+          "oklch(38% 0.022 64)",
+          "oklch(50% 0.022 64)",
+          "oklch(61% 0.022 64)",
+          "oklch(73% 0.020 64)",
+          "oklch(84% 0.012 64)",
+          "oklch(95% 0.004 64)"
+        ]
+      },
+      "material": {
+        "role": "neutral",
+        "displayName": "Papel Translúcido",
+        "canonical": "rgb(244 237 225 / 0.88)",
+        "tonalRamp": [
+          "oklch(15% 0.008 81)",
+          "oklch(27% 0.014 81)",
+          "oklch(38% 0.018 81)",
+          "oklch(50% 0.018 81)",
+          "oklch(61% 0.018 81)",
+          "oklch(73% 0.016 81)",
+          "oklch(84% 0.009 81)",
+          "oklch(95% 0.003 81)"
+        ]
+      },
+      "theme-indigo": {
+        "role": "tertiary",
+        "displayName": "Tema Índigo",
+        "canonical": "#4b55a8",
+        "tonalRamp": [
+          "oklch(15% 0.057 275)",
+          "oklch(27% 0.102 275)",
+          "oklch(38% 0.132 275)",
+          "oklch(50% 0.132 275)",
+          "oklch(61% 0.132 275)",
+          "oklch(73% 0.119 275)",
+          "oklch(84% 0.070 275)",
+          "oklch(95% 0.022 275)"
+        ]
+      },
+      "theme-blue": {
+        "role": "tertiary",
+        "displayName": "Tema Azul",
+        "canonical": "#2f6694",
+        "tonalRamp": [
+          "oklch(15% 0.040 246)",
+          "oklch(27% 0.073 246)",
+          "oklch(38% 0.094 246)",
+          "oklch(50% 0.094 246)",
+          "oklch(61% 0.094 246)",
+          "oklch(73% 0.085 246)",
+          "oklch(84% 0.050 246)",
+          "oklch(95% 0.016 246)"
+        ]
+      },
+      "theme-teal": {
+        "role": "tertiary",
+        "displayName": "Tema Verde-azulado",
+        "canonical": "#2a6f67",
+        "tonalRamp": [
+          "oklch(15% 0.030 185)",
+          "oklch(27% 0.054 185)",
+          "oklch(38% 0.070 185)",
+          "oklch(50% 0.070 185)",
+          "oklch(61% 0.070 185)",
+          "oklch(73% 0.063 185)",
+          "oklch(84% 0.037 185)",
+          "oklch(95% 0.012 185)"
+        ]
+      },
+      "theme-green": {
+        "role": "tertiary",
+        "displayName": "Tema Verde",
+        "canonical": "#466e2f",
+        "tonalRamp": [
+          "oklch(15% 0.044 135)",
+          "oklch(27% 0.079 135)",
+          "oklch(38% 0.103 135)",
+          "oklch(50% 0.103 135)",
+          "oklch(61% 0.103 135)",
+          "oklch(73% 0.092 135)",
+          "oklch(84% 0.055 135)",
+          "oklch(95% 0.017 135)"
+        ]
+      },
+      "theme-amber": {
+        "role": "tertiary",
+        "displayName": "Tema Âmbar",
+        "canonical": "#85600f",
+        "tonalRamp": [
+          "oklch(15% 0.043 81)",
+          "oklch(27% 0.078 81)",
+          "oklch(38% 0.101 81)",
+          "oklch(50% 0.101 81)",
+          "oklch(61% 0.101 81)",
+          "oklch(73% 0.091 81)",
+          "oklch(84% 0.054 81)",
+          "oklch(95% 0.017 81)"
+        ]
+      },
+      "theme-orange": {
+        "role": "tertiary",
+        "displayName": "Tema Laranja",
+        "canonical": "#a24d1b",
+        "tonalRamp": [
+          "oklch(15% 0.055 47)",
+          "oklch(27% 0.099 47)",
+          "oklch(38% 0.128 47)",
+          "oklch(50% 0.128 47)",
+          "oklch(61% 0.128 47)",
+          "oklch(73% 0.115 47)",
+          "oklch(84% 0.068 47)",
+          "oklch(95% 0.021 47)"
+        ]
+      },
+      "theme-rose": {
+        "role": "tertiary",
+        "displayName": "Tema Rosa",
+        "canonical": "#a8475e",
+        "tonalRamp": [
+          "oklch(15% 0.055 8)",
+          "oklch(27% 0.100 8)",
+          "oklch(38% 0.129 8)",
+          "oklch(50% 0.129 8)",
+          "oklch(61% 0.129 8)",
+          "oklch(73% 0.116 8)",
+          "oklch(84% 0.069 8)",
+          "oklch(95% 0.022 8)"
+        ]
+      },
+      "theme-violet": {
+        "role": "tertiary",
+        "displayName": "Tema Violeta",
+        "canonical": "#7552a0",
+        "tonalRamp": [
+          "oklch(15% 0.053 303)",
+          "oklch(27% 0.096 303)",
+          "oklch(38% 0.124 303)",
+          "oklch(50% 0.124 303)",
+          "oklch(61% 0.124 303)",
+          "oklch(73% 0.112 303)",
+          "oklch(84% 0.066 303)",
+          "oklch(95% 0.021 303)"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Papel (escuro)",
+        "canonical": "#1d1712",
+        "tonalRamp": [
+          "oklch(15% 0.006 62)",
+          "oklch(27% 0.010 62)",
+          "oklch(38% 0.014 62)",
+          "oklch(50% 0.014 62)",
+          "oklch(61% 0.014 62)",
+          "oklch(73% 0.012 62)",
+          "oklch(84% 0.007 62)",
+          "oklch(95% 0.002 62)"
+        ]
+      },
+      "paper-raised-dark": {
+        "role": "neutral",
+        "displayName": "Papel Solto (escuro)",
+        "canonical": "#2a221b",
+        "tonalRamp": [
+          "oklch(15% 0.008 63)",
+          "oklch(27% 0.014 63)",
+          "oklch(38% 0.018 63)",
+          "oklch(50% 0.018 63)",
+          "oklch(61% 0.018 63)",
+          "oklch(73% 0.016 63)",
+          "oklch(84% 0.009 63)",
+          "oklch(95% 0.003 63)"
+        ]
+      },
+      "paper-sunk-dark": {
+        "role": "neutral",
+        "displayName": "Papel Rebaixado (escuro)",
+        "canonical": "#17120e",
+        "tonalRamp": [
+          "oklch(15% 0.005 61)",
+          "oklch(27% 0.009 61)",
+          "oklch(38% 0.011 61)",
+          "oklch(50% 0.011 61)",
+          "oklch(61% 0.011 61)",
+          "oklch(73% 0.010 61)",
+          "oklch(84% 0.006 61)",
+          "oklch(95% 0.002 61)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Tinta (escuro)",
+        "canonical": "#efe5d4",
+        "tonalRamp": [
+          "oklch(15% 0.011 81)",
+          "oklch(27% 0.019 81)",
+          "oklch(38% 0.025 81)",
+          "oklch(50% 0.025 81)",
+          "oklch(61% 0.025 81)",
+          "oklch(73% 0.023 81)",
+          "oklch(84% 0.013 81)",
+          "oklch(95% 0.004 81)"
+        ]
+      },
+      "ink-muted-dark": {
+        "role": "neutral",
+        "displayName": "Tinta Clara (escuro)",
+        "canonical": "#bcab95",
+        "tonalRamp": [
+          "oklch(15% 0.016 74)",
+          "oklch(27% 0.028 74)",
+          "oklch(38% 0.036 74)",
+          "oklch(50% 0.036 74)",
+          "oklch(61% 0.036 74)",
+          "oklch(73% 0.033 74)",
+          "oklch(84% 0.019 74)",
+          "oklch(95% 0.006 74)"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Fio (escuro)",
+        "canonical": "rgb(239 229 212 / 0.14)",
+        "tonalRamp": [
+          "oklch(15% 0.011 81)",
+          "oklch(27% 0.019 81)",
+          "oklch(38% 0.025 81)",
+          "oklch(50% 0.025 81)",
+          "oklch(61% 0.025 81)",
+          "oklch(73% 0.023 81)",
+          "oklch(84% 0.013 81)",
+          "oklch(95% 0.004 81)"
+        ]
+      },
+      "rule-faint-dark": {
+        "role": "neutral",
+        "displayName": "Fio Leve (escuro)",
+        "canonical": "rgb(239 229 212 / 0.07)",
+        "tonalRamp": [
+          "oklch(15% 0.011 81)",
+          "oklch(27% 0.019 81)",
+          "oklch(38% 0.025 81)",
+          "oklch(50% 0.025 81)",
+          "oklch(61% 0.025 81)",
+          "oklch(73% 0.023 81)",
+          "oklch(84% 0.013 81)",
+          "oklch(95% 0.004 81)"
+        ]
+      },
+      "rule-strong-dark": {
+        "role": "neutral",
+        "displayName": "Fio Forte (escuro)",
+        "canonical": "#80776b",
+        "tonalRamp": [
+          "oklch(15% 0.009 75)",
+          "oklch(27% 0.016 75)",
+          "oklch(38% 0.021 75)",
+          "oklch(50% 0.021 75)",
+          "oklch(61% 0.021 75)",
+          "oklch(73% 0.019 75)",
+          "oklch(84% 0.011 75)",
+          "oklch(95% 0.004 75)"
+        ]
+      },
+      "fill-dark": {
+        "role": "neutral",
+        "displayName": "Lavagem (escuro)",
+        "canonical": "color-mix(in srgb, #efe5d4 6%, transparent)",
+        "tonalRamp": [
+          "oklch(15% 0.011 81)",
+          "oklch(27% 0.019 81)",
+          "oklch(38% 0.025 81)",
+          "oklch(50% 0.025 81)",
+          "oklch(61% 0.025 81)",
+          "oklch(73% 0.023 81)",
+          "oklch(84% 0.013 81)",
+          "oklch(95% 0.004 81)"
+        ]
+      },
+      "fill-strong-dark": {
+        "role": "neutral",
+        "displayName": "Lavagem Forte (escuro)",
+        "canonical": "color-mix(in srgb, #efe5d4 11%, transparent)",
+        "tonalRamp": [
+          "oklch(15% 0.011 81)",
+          "oklch(27% 0.019 81)",
+          "oklch(38% 0.025 81)",
+          "oklch(50% 0.025 81)",
+          "oklch(61% 0.025 81)",
+          "oklch(73% 0.023 81)",
+          "oklch(84% 0.013 81)",
+          "oklch(95% 0.004 81)"
+        ]
+      },
+      "stamp-dark": {
+        "role": "primary",
+        "displayName": "Terracota de Carimbo (escuro)",
+        "canonical": "#e58a66",
+        "tonalRamp": [
+          "oklch(15% 0.052 42)",
+          "oklch(27% 0.094 42)",
+          "oklch(38% 0.122 42)",
+          "oklch(50% 0.122 42)",
+          "oklch(61% 0.122 42)",
+          "oklch(73% 0.110 42)",
+          "oklch(84% 0.065 42)",
+          "oklch(95% 0.020 42)"
+        ]
+      },
+      "stamp-deep-dark": {
+        "role": "primary",
+        "displayName": "Terracota Fundo (escuro)",
+        "canonical": "#f09d7b",
+        "tonalRamp": [
+          "oklch(15% 0.047 43)",
+          "oklch(27% 0.085 43)",
+          "oklch(38% 0.110 43)",
+          "oklch(50% 0.110 43)",
+          "oklch(61% 0.110 43)",
+          "oklch(73% 0.099 43)",
+          "oklch(84% 0.059 43)",
+          "oklch(95% 0.018 43)"
+        ]
+      },
+      "stamp-ink-on-dark": {
+        "role": "primary",
+        "displayName": "Tinta sobre Carimbo (escuro)",
+        "canonical": "#1d1712",
+        "tonalRamp": [
+          "oklch(15% 0.006 62)",
+          "oklch(27% 0.010 62)",
+          "oklch(38% 0.014 62)",
+          "oklch(50% 0.014 62)",
+          "oklch(61% 0.014 62)",
+          "oklch(73% 0.012 62)",
+          "oklch(84% 0.007 62)",
+          "oklch(95% 0.002 62)"
+        ]
+      },
+      "stamp-soft-dark": {
+        "role": "primary",
+        "displayName": "Terracota Diluída (escuro)",
+        "canonical": "color-mix(in srgb, #e58a66 12%, transparent)",
+        "tonalRamp": [
+          "oklch(15% 0.052 42)",
+          "oklch(27% 0.094 42)",
+          "oklch(38% 0.122 42)",
+          "oklch(50% 0.122 42)",
+          "oklch(61% 0.122 42)",
+          "oklch(73% 0.110 42)",
+          "oklch(84% 0.065 42)",
+          "oklch(95% 0.020 42)"
+        ]
+      },
+      "success-dark": {
+        "role": "status",
+        "displayName": "Sucesso (escuro)",
+        "canonical": "#9cc47e",
+        "tonalRamp": [
+          "oklch(15% 0.045 133)",
+          "oklch(27% 0.080 133)",
+          "oklch(38% 0.104 133)",
+          "oklch(50% 0.104 133)",
+          "oklch(61% 0.104 133)",
+          "oklch(73% 0.094 133)",
+          "oklch(84% 0.056 133)",
+          "oklch(95% 0.017 133)"
+        ]
+      },
+      "warning-dark": {
+        "role": "status",
+        "displayName": "Aviso (escuro)",
+        "canonical": "#e0b45a",
+        "tonalRamp": [
+          "oklch(15% 0.051 83)",
+          "oklch(27% 0.092 83)",
+          "oklch(38% 0.120 83)",
+          "oklch(50% 0.120 83)",
+          "oklch(61% 0.120 83)",
+          "oklch(73% 0.108 83)",
+          "oklch(84% 0.064 83)",
+          "oklch(95% 0.020 83)"
+        ]
+      },
+      "danger-dark": {
+        "role": "status",
+        "displayName": "Erro (escuro)",
+        "canonical": "#f2959a",
+        "tonalRamp": [
+          "oklch(15% 0.048 17)",
+          "oklch(27% 0.087 17)",
+          "oklch(38% 0.112 17)",
+          "oklch(50% 0.112 17)",
+          "oklch(61% 0.112 17)",
+          "oklch(73% 0.101 17)",
+          "oklch(84% 0.060 17)",
+          "oklch(95% 0.019 17)"
+        ]
+      },
+      "scrim-dark": {
+        "role": "neutral",
+        "displayName": "Véu (escuro)",
+        "canonical": "rgb(0 0 0 / 0.6)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "material-dark": {
+        "role": "neutral",
+        "displayName": "Papel Translúcido (escuro)",
+        "canonical": "rgb(29 23 18 / 0.9)",
+        "tonalRamp": [
+          "oklch(15% 0.006 62)",
+          "oklch(27% 0.010 62)",
+          "oklch(38% 0.014 62)",
+          "oklch(50% 0.014 62)",
+          "oklch(61% 0.014 62)",
+          "oklch(73% 0.012 62)",
+          "oklch(84% 0.007 62)",
+          "oklch(95% 0.002 62)"
+        ]
+      },
+      "theme-indigo-dark": {
+        "role": "tertiary",
+        "displayName": "Tema Índigo (escuro)",
+        "canonical": "#9aa3e6",
+        "tonalRamp": [
+          "oklch(15% 0.042 278)",
+          "oklch(27% 0.075 278)",
+          "oklch(38% 0.098 278)",
+          "oklch(50% 0.098 278)",
+          "oklch(61% 0.098 278)",
+          "oklch(73% 0.088 278)",
+          "oklch(84% 0.052 278)",
+          "oklch(95% 0.016 278)"
+        ]
+      },
+      "theme-blue-dark": {
+        "role": "tertiary",
+        "displayName": "Tema Azul (escuro)",
+        "canonical": "#7fb1dc",
+        "tonalRamp": [
+          "oklch(15% 0.035 245)",
+          "oklch(27% 0.063 245)",
+          "oklch(38% 0.082 245)",
+          "oklch(50% 0.082 245)",
+          "oklch(61% 0.082 245)",
+          "oklch(73% 0.074 245)",
+          "oklch(84% 0.044 245)",
+          "oklch(95% 0.014 245)"
+        ]
+      },
+      "theme-teal-dark": {
+        "role": "tertiary",
+        "displayName": "Tema Verde-azulado (escuro)",
+        "canonical": "#73c2b6",
+        "tonalRamp": [
+          "oklch(15% 0.034 183)",
+          "oklch(27% 0.062 183)",
+          "oklch(38% 0.080 183)",
+          "oklch(50% 0.080 183)",
+          "oklch(61% 0.080 183)",
+          "oklch(73% 0.072 183)",
+          "oklch(84% 0.043 183)",
+          "oklch(95% 0.013 183)"
+        ]
+      },
+      "theme-green-dark": {
+        "role": "tertiary",
+        "displayName": "Tema Verde (escuro)",
+        "canonical": "#9cc47e",
+        "tonalRamp": [
+          "oklch(15% 0.045 133)",
+          "oklch(27% 0.080 133)",
+          "oklch(38% 0.104 133)",
+          "oklch(50% 0.104 133)",
+          "oklch(61% 0.104 133)",
+          "oklch(73% 0.094 133)",
+          "oklch(84% 0.056 133)",
+          "oklch(95% 0.017 133)"
+        ]
+      },
+      "theme-amber-dark": {
+        "role": "tertiary",
+        "displayName": "Tema Âmbar (escuro)",
+        "canonical": "#e0b45a",
+        "tonalRamp": [
+          "oklch(15% 0.051 83)",
+          "oklch(27% 0.092 83)",
+          "oklch(38% 0.120 83)",
+          "oklch(50% 0.120 83)",
+          "oklch(61% 0.120 83)",
+          "oklch(73% 0.108 83)",
+          "oklch(84% 0.064 83)",
+          "oklch(95% 0.020 83)"
+        ]
+      },
+      "theme-orange-dark": {
+        "role": "tertiary",
+        "displayName": "Tema Laranja (escuro)",
+        "canonical": "#ec9a62",
+        "tonalRamp": [
+          "oklch(15% 0.052 54)",
+          "oklch(27% 0.094 54)",
+          "oklch(38% 0.122 54)",
+          "oklch(50% 0.122 54)",
+          "oklch(61% 0.122 54)",
+          "oklch(73% 0.110 54)",
+          "oklch(84% 0.065 54)",
+          "oklch(95% 0.020 54)"
+        ]
+      },
+      "theme-rose-dark": {
+        "role": "tertiary",
+        "displayName": "Tema Rosa (escuro)",
+        "canonical": "#e695a8",
+        "tonalRamp": [
+          "oklch(15% 0.043 4)",
+          "oklch(27% 0.077 4)",
+          "oklch(38% 0.100 4)",
+          "oklch(50% 0.100 4)",
+          "oklch(61% 0.100 4)",
+          "oklch(73% 0.090 4)",
+          "oklch(84% 0.053 4)",
+          "oklch(95% 0.017 4)"
+        ]
+      },
+      "theme-violet-dark": {
+        "role": "tertiary",
+        "displayName": "Tema Violeta (escuro)",
+        "canonical": "#bb9ee6",
+        "tonalRamp": [
+          "oklch(15% 0.045 302)",
+          "oklch(27% 0.082 302)",
+          "oklch(38% 0.106 302)",
+          "oklch(50% 0.106 302)",
+          "oklch(61% 0.106 302)",
+          "oklch(73% 0.095 302)",
+          "oklch(84% 0.056 302)",
+          "oklch(95% 0.018 302)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título da página, um por tela."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Seções, título das folhas, nomes de projeto na lista e números dos contadores."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Nome do app e título dos estados vazios e de erro."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ideia do aprendizado, descrições e texto dos campos."
+      },
+      "control": {
+        "displayName": "Controle",
+        "purpose": "Botões e navegação."
+      },
+      "footnote": {
+        "displayName": "Footnote",
+        "purpose": "Fonte do aprendizado, dicas, erros e chips."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulos de campo e mensagens rápidas."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Nomes de temas e projetos na lista; abas do celular."
+      },
+      "catalog-number": {
+        "displayName": "Número de catálogo",
+        "purpose": "nº 024, com algarismos de mesma largura."
+      },
+      "stamp-label": {
+        "displayName": "Carimbo, palavra",
+        "purpose": "Só a palavra APLICADO."
+      },
+      "stamp-date": {
+        "displayName": "Carimbo, data",
+        "purpose": "Só a data do carimbo."
+      }
+    },
+    "shadows": [
+      {
+        "name": "papel-pousado",
+        "value": "0 1px 2px rgb(60 40 20 / 0.06), 0 0 0 1px rgb(43 33 24 / 0.14)",
+        "purpose": "Cartões e opção marcada, tema claro."
+      },
+      {
+        "name": "papel-pousado-dark",
+        "value": "0 1px 2px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(239 229 212 / 0.14)",
+        "purpose": "Cartões e opção marcada, tema escuro."
+      },
+      {
+        "name": "folha-solta",
+        "value": "0 16px 40px rgb(60 40 20 / 0.16), 0 2px 8px rgb(60 40 20 / 0.06)",
+        "purpose": "Folhas, mensagens e botão flutuante, tema claro."
+      },
+      {
+        "name": "folha-solta-dark",
+        "value": "0 16px 48px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(239 229 212 / 0.08)",
+        "purpose": "Folhas, mensagens e botão flutuante, tema escuro."
+      }
+    ],
+    "motion": [
+      {
+        "name": "stamp-settle",
+        "value": "320ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Carimbo assentando: 0% escala 1.35 e -9deg; 55% escala 0.96 e -2deg; 100% escala 1 e -3deg. Só logo depois da ação."
+      },
+      {
+        "name": "press",
+        "value": "transform 100ms ease-out; background-color 120ms ease-out; opacity 120ms ease-out",
+        "purpose": "Aperto de botões e links de navegação, até scale(0.97)."
+      },
+      {
+        "name": "field",
+        "value": "150ms",
+        "purpose": "Troca de cor da borda dos campos."
+      },
+      {
+        "name": "sheet",
+        "value": "spring, bounce 0, 380ms",
+        "purpose": "Folhas: de y 32px, escala 0.98 e opacidade 0 até o lugar; sai pelo mesmo caminho."
+      },
+      {
+        "name": "scrim",
+        "value": "200ms",
+        "purpose": "Véu atrás das folhas."
+      },
+      {
+        "name": "toast",
+        "value": "spring, bounce 0, 350ms",
+        "purpose": "Mensagens: de y 16px e escala 0.96 até o lugar."
+      },
+      {
+        "name": "skeleton",
+        "value": "1.4s ease infinite",
+        "purpose": "Brilho dos blocos de carregamento."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "carimbo parado; folhas e mensagens só com opacidade em 150ms; botão apertado com opacidade 0.7; demais 0.01ms",
+        "purpose": "Com prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "O verbo da tela ou da linha: Registrar, Apliquei, Salvar.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>Registrar</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--stamp); color: var(--stamp-ink-on); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform 100ms ease-out, background-color 120ms ease-out, opacity 120ms ease-out; } .ds-btn-primary:hover { background: var(--stamp-deep); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-btn-primary:active:not(:disabled) { transform: scale(0.97); } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary { transition: none; } .ds-btn-primary:active:not(:disabled) { transform: none; opacity: 0.7; } }"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ações de apoio, como Editar e Filtrar.",
+      "html": "<button class=\"ds-btn-secondary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4\"/></svg>Editar</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--fill); color: var(--ink); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform 100ms ease-out, background-color 120ms ease-out, opacity 120ms ease-out; } .ds-btn-secondary:hover { background: var(--fill-strong); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-btn-secondary:active:not(:disabled) { transform: scale(0.97); } .ds-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-secondary { transition: none; } .ds-btn-secondary:active:not(:disabled) { transform: none; opacity: 0.7; } }"
+    },
+    {
+      "name": "Botão discreto",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Em tinta, sem fundo: Cancelar, Desfazer, Trocar data.",
+      "html": "<button class=\"ds-btn-ghost\">Desfazer</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform 100ms ease-out, background-color 120ms ease-out, opacity 120ms ease-out; } .ds-btn-ghost:hover { background: var(--fill); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-btn-ghost:active:not(:disabled) { transform: scale(0.97); } .ds-btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-ghost { transition: none; } .ds-btn-ghost:active:not(:disabled) { transform: none; opacity: 0.7; } }"
+    },
+    {
+      "name": "Botão de apagar",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Apagar, descartar e sair. A cor fica no texto, não no fundo.",
+      "html": "<button class=\"ds-btn-danger\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3\"/></svg>Apagar</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--fill); color: var(--danger); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform 100ms ease-out, background-color 120ms ease-out, opacity 120ms ease-out; } .ds-btn-danger:hover { background: var(--fill-strong); } .ds-btn-danger:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-btn-danger:active:not(:disabled) { transform: scale(0.97); } .ds-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-danger { transition: none; } .ds-btn-danger:active:not(:disabled) { transform: none; opacity: 0.7; } }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Rótulo sempre visível, borda de fio forte, foco em terracota.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-source\">Nome da fonte</label><input id=\"ds-source\" type=\"text\" aria-describedby=\"ds-source-hint\"><p id=\"ds-source-hint\">Ex.: Banco de Dados, aula 7</p></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; max-width: 408px; font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 13px; line-height: 20px; color: var(--ink-muted); } .ds-field label { font-weight: 500; } .ds-field p { margin: 0; } .ds-field input { width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--paper); color: var(--ink); font: 400 15px/24px var(--font-inter, Inter), system-ui, sans-serif; transition: border-color 150ms; } .ds-field input:hover { border-color: var(--ink-muted); } .ds-field input:focus { outline: none; border-color: var(--stamp); box-shadow: 0 0 0 1px var(--focus); } .ds-field input[aria-invalid='true'] { border-color: var(--danger); } .ds-field input:disabled { opacity: 0.5; }"
+    },
+    {
+      "name": "Chip de escolha",
+      "kind": "chip",
+      "refersTo": "choice-chip",
+      "description": "Liga temas e projetos no formulário; marcado fica em tinta.",
+      "html": "<label class=\"ds-choice\"><input type=\"checkbox\" checked><span class=\"ds-choice-dot\"></span>Arquitetura<span class=\"ds-choice-check\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span></label>",
+      "css": ".ds-choice { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 6px; color: var(--ink); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 13px; line-height: 20px; cursor: pointer; } .ds-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; } .ds-choice-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--theme-indigo); } .ds-choice-check { display: none; } .ds-choice:has(:checked) { border-color: var(--ink); background: var(--fill); } .ds-choice:has(:checked) .ds-choice-check { display: inline-flex; } .ds-choice:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip \"quero aplicar\"",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Mostra onde o carimbo vai entrar; não é clicável.",
+      "html": "<span class=\"ds-planned\">quero aplicar</span>",
+      "css": ".ds-planned { display: inline-flex; align-items: center; height: 28px; box-sizing: border-box; padding: 0 12px; border: 1px dashed var(--rule-strong); border-radius: 9999px; color: var(--ink-muted); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 12px; line-height: 16px; letter-spacing: 0.01em; }"
+    },
+    {
+      "name": "Barra lateral",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Navegação do computador; a atual fica em tinta, sem terracota.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Principal\"><a class=\"ds-nav-item\" href=\"#\" aria-current=page><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2ZM12 6.5v14\"/></svg>Aprendizados</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 7V5.5a1 1 0 0 1 1-1h4.6l2 2.5h8.4a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V7ZM3.5 10h17\"/></svg>Projetos</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4\"/></svg>Ajustes</a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 2px; width: 216px; padding: 12px; background: var(--paper-sunk); } .ds-nav-item { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 6px; color: var(--ink-muted); text-decoration: none; font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; font-weight: 500; transition: transform 100ms ease-out, background-color 120ms ease-out; } .ds-nav-item:hover { background: var(--fill); color: var(--ink); } .ds-nav-item[aria-current='page'] { background: var(--fill-strong); color: var(--ink); font-weight: 600; } .ds-nav-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-nav-item:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Barra de abas",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Navegação do celular, ao alcance do polegar; no app fica fixa embaixo.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Abas\"><a class=\"ds-tab\" href=\"#\" aria-current=page><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2ZM12 6.5v14\"/></svg>Aprendizados</a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 7V5.5a1 1 0 0 1 1-1h4.6l2 2.5h8.4a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V7ZM3.5 10h17\"/></svg>Projetos</a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21v-9M12 12C12 8 9 6 4 6c0 4 3 6 8 6ZM12 14c0-3.5 2.8-5.5 8-5.5 0 3.5-3 5.5-8 5.5ZM8 21h8\"/></svg>Jardim</a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 7h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM4 13h16\"/></svg>Portfólio</a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4\"/></svg>Ajustes</a></nav>",
+      "css": ".ds-tabs { display: flex; height: 64px; max-width: 512px; padding: 0 4px; border-top: 1px solid var(--rule); background: var(--material-paper); backdrop-filter: blur(20px) saturate(180%); } .ds-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink-muted); text-decoration: none; font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 12px; line-height: 16px; letter-spacing: 0.01em; font-weight: 500; } .ds-tab[aria-current='page'] { color: var(--ink); font-weight: 600; } .ds-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; } @media (prefers-reduced-transparency: reduce) { .ds-tabs { background: var(--paper-raised); backdrop-filter: none; } }"
+    },
+    {
+      "name": "Carimbo médio",
+      "kind": "custom",
+      "refersTo": "stamp-md",
+      "description": "Detalhe do aprendizado e página do projeto. A classe ds-stamp-settle só entra logo depois de \"Apliquei\".",
+      "html": "<svg class=\"ds-stamp ds-stamp-settle\" role=\"img\" aria-label=\"Aplicado em 10 de dezembro de 2026\" width=\"120\" height=\"52\" viewBox=\"0 0 120 52\"><defs><filter id=\"ds-ink-md\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.85\" numOctaves=\"2\" seed=\"11\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.72\" result=\"ink\"/><feComposite in=\"SourceGraphic\" in2=\"ink\" operator=\"in\"/></filter></defs><g filter=\"url(#ds-ink-md)\" fill=\"none\" stroke=\"currentColor\"><rect x=\"2\" y=\"2\" width=\"116\" height=\"48\" rx=\"6\" stroke-width=\"2.5\"/><rect x=\"6.5\" y=\"6.5\" width=\"107\" height=\"39\" rx=\"3\" stroke-width=\"1\"/><line x1=\"18\" y1=\"27\" x2=\"102\" y2=\"27\" stroke-width=\"1\"/></g><g fill=\"currentColor\" text-anchor=\"middle\"><text x=\"60\" y=\"21.5\" class=\"ds-stamp-label\">APLICADO</text><text x=\"60\" y=\"42\" class=\"ds-stamp-date\">10 DEZ 26</text></g></svg>",
+      "css": ".ds-stamp { color: var(--stamp); rotate: -3deg; overflow: visible; } .ds-stamp-label { font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; } .ds-stamp-date { font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; } .ds-stamp-settle { animation: ds-stamp-settle 320ms cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: 50% 60%; } @keyframes ds-stamp-settle { 0% { opacity: 0; scale: 1.35; rotate: -9deg; } 55% { opacity: 1; scale: 0.96; rotate: -2deg; } 100% { opacity: 1; scale: 1; rotate: -3deg; } } @media (prefers-reduced-motion: reduce) { .ds-stamp-settle { animation: none; } }"
+    },
+    {
+      "name": "Linha do catálogo",
+      "kind": "custom",
+      "refersTo": "stamp-sm",
+      "description": "Um aprendizado na lista: número, fonte, ideia, tema e carimbo pequeno com o projeto.",
+      "html": "<a class=\"ds-line\" href=\"#\"><span class=\"ds-line-number\">nº 004</span><span><span class=\"ds-line-source\">Curso · Curso de SQL</span><span class=\"ds-line-idea\">EXPLAIN ANALYZE mostra o plano real, com o tempo de cada passo.</span><span class=\"ds-line-theme\"><i></i>Banco de dados</span></span><span class=\"ds-line-side\"><svg class=\"ds-stamp\" role=\"img\" aria-label=\"Aplicado em 10 de dezembro de 2026\" width=\"100\" height=\"42\" viewBox=\"0 0 100 42\"><defs><filter id=\"ds-ink-sm\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.85\" numOctaves=\"2\" seed=\"11\"/><feColorMatrix type=\"matrix\" values=\"0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.72\" result=\"ink\"/><feComposite in=\"SourceGraphic\" in2=\"ink\" operator=\"in\"/></filter></defs><g filter=\"url(#ds-ink-sm)\" fill=\"none\" stroke=\"currentColor\"><rect x=\"2\" y=\"2\" width=\"96\" height=\"38\" rx=\"6\" stroke-width=\"2.5\"/></g><g fill=\"currentColor\" text-anchor=\"middle\"><text x=\"50\" y=\"18\" class=\"ds-stamp-label\">APLICADO</text><text x=\"50\" y=\"33\" class=\"ds-stamp-date\">10 DEZ 26</text></g></svg><span>Projeto de exemplo B</span></span></a>",
+      "css": ".ds-stamp { color: var(--stamp); rotate: -3deg; overflow: visible; } .ds-stamp-label { font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; } .ds-stamp-date { font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; } .ds-line { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px 24px; padding: 16px 8px; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; } .ds-line:hover { background: var(--fill); } .ds-line:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; } .ds-line-number, .ds-line-source { color: var(--ink-muted); font-size: 13px; line-height: 20px; } .ds-line-number { font-weight: 500; font-variant-numeric: tabular-nums; } .ds-line-source, .ds-line-idea { display: block; } .ds-line-idea { margin-top: 2px; max-width: 65ch; } .ds-line-theme { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--ink-muted); font-size: 12px; line-height: 16px; } .ds-line-theme i { width: 10px; height: 10px; border-radius: 50%; background: var(--theme-teal); } .ds-line-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--ink-muted); font-size: 12px; line-height: 16px; }"
+    },
+    {
+      "name": "Cartão de ajustes",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Agrupa um conjunto de ajustes ou um formulário; nunca uma lista.",
+      "html": "<section class=\"ds-card\"><h2>Aparência</h2><p>Conteúdo do grupo.</p></section>",
+      "css": ".ds-card { padding: 20px; border-radius: 8px; background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-paper), 0 0 0 1px var(--rule); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; } .ds-card h2 { margin: 0 0 16px; font-family: var(--font-piazzolla, Piazzolla), Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; } .ds-card p { margin: 0; }"
+    },
+    {
+      "name": "Folha de formulário",
+      "kind": "custom",
+      "refersTo": "sheet-side",
+      "description": "FormSheet: painel lateral no computador, folha que sobe no celular. Aqui, só a superfície.",
+      "html": "<section class=\"ds-sheet\" role=\"group\" aria-label=\"Novo projeto\"><header><h2>Novo projeto</h2><button class=\"ds-sheet-close\" aria-label=\"Fechar\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></header><div class=\"ds-sheet-body\">Campos do formulário</div><footer><button class=\"ds-btn-ghost\">Cancelar</button><button class=\"ds-btn-primary\">Salvar</button></footer></section>",
+      "css": ".ds-sheet { display: flex; flex-direction: column; max-width: 448px; background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-float-paper); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; } .ds-sheet header { display: flex; align-items: flex-start; gap: 12px; padding: 20px 20px 12px; } .ds-sheet h2 { flex: 1; margin: 0; font-family: var(--font-piazzolla, Piazzolla), Georgia, serif; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; } .ds-sheet-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -4px -8px 0 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-muted); cursor: pointer; } .ds-sheet-close:hover { background: var(--fill); color: var(--ink); } .ds-sheet-close:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-sheet-body { padding: 0 20px 20px; } .ds-sheet footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--rule); } @media (max-width: 767px) { .ds-sheet { border-radius: 12px 12px 0 0; } } .ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform 100ms ease-out, background-color 120ms ease-out, opacity 120ms ease-out; } .ds-btn-ghost:hover { background: var(--fill); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-btn-ghost:active:not(:disabled) { transform: scale(0.97); } .ds-btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-ghost { transition: none; } .ds-btn-ghost:active:not(:disabled) { transform: none; opacity: 0.7; } } .ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--stamp); color: var(--stamp-ink-on); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 15px; line-height: 24px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform 100ms ease-out, background-color 120ms ease-out, opacity 120ms ease-out; } .ds-btn-primary:hover { background: var(--stamp-deep); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; } .ds-btn-primary:active:not(:disabled) { transform: scale(0.97); } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary { transition: none; } .ds-btn-primary:active:not(:disabled) { transform: none; opacity: 0.7; } }"
+    },
+    {
+      "name": "Mensagem rápida",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Confirma uma ação sem interromper.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg><span>Aprendizado registrado</span></div>",
+      "css": ".ds-toast { display: inline-flex; align-items: center; gap: 10px; max-width: 448px; padding: 10px 16px; border: 1px solid var(--rule); border-radius: 9999px; background: var(--material-paper); backdrop-filter: blur(20px) saturate(180%); color: var(--ink); box-shadow: var(--shadow-float-paper); font-family: var(--font-inter, Inter), system-ui, sans-serif; font-size: 13px; line-height: 20px; font-weight: 500; } .ds-toast svg { color: var(--success); } @media (prefers-reduced-transparency: reduce) { .ds-toast { background: var(--paper-raised); backdrop-filter: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Caderneta de carimbos",
+    "overview": "O app é um caderno de papel creme onde aprender só conta quando vira uso. Cada aprendizado é uma linha numerada do catálogo, e cada aplicação num projeto deixa um carimbo terracota com a data. O carimbo é o único gesto expressivo da interface; tudo em volta fica quieto para ele ser visto.\n\nA tela parece uma página pautada: chão de papel, texto em tinta marrom, fios finos separando as linhas. Títulos falam numa serifa de leitura, a Piazzolla. O que se lê no dia a dia, inclusive a ideia do aprendizado, e tudo o que se aciona está em Inter. A densidade é de ferramenta de trabalho: listas em linhas, poucas caixas, controles altos o bastante para o polegar.\n\nO tema escuro é o mesmo caderno à noite: papel marrom-tinta, texto creme e um carimbo mais claro. Os papéis de cada cor são os mesmos nos dois temas; só os valores mudam.\n\nA fonte da verdade é o código, em `apps/web/src/app/globals.css`. Lá há duas camadas: o vocabulário do caderno (papel, tinta, fio, carimbo) e os nomes semânticos que os componentes usam, apontados para ele. Este arquivo descreve o que foi construído.",
+    "keyCharacteristics": [
+      "Papel creme quente e tinta marrom, nunca branco puro nem preto puro no chão e no texto.",
+      "Um só acento, o terracota do carimbo, usado também no que se aciona.",
+      "Listas em linhas pautadas, com número de catálogo, em vez de grade de cartões.",
+      "Carimbo com data e projeto, um pouco torto, que se move só logo depois da ação.",
+      "Serifa nos títulos e Inter em todo o resto.",
+      "Alvos de 44 px e foco visível em todos os controles."
+    ],
+    "rules": [
+      {
+        "name": "Regra da Tinta de Carimbo",
+        "body": "Terracota pertence ao carimbo, ao que se aciona com mais importância e ao foco. Onde você está, o que está escolhido e as ações discretas ficam em tinta.",
+        "section": "colors"
+      },
+      {
+        "name": "Regra do Ponto",
+        "body": "A cor de um tema aparece só no ponto ao lado do nome. Ela nunca pinta fio, fundo, borda nem texto.",
+        "section": "colors"
+      },
+      {
+        "name": "Regra do Mesmo Caderno",
+        "body": "Uma cor nova nasce com valor nos dois temas e o mesmo papel em ambos. O escuro é escolhido à mão, não é uma inversão.",
+        "section": "colors"
+      },
+      {
+        "name": "Regra das Duas Vozes",
+        "body": "Piazzolla em títulos, nomes de projeto na lista e números dos contadores. Inter no restante, inclusive na ideia do aprendizado.",
+        "section": "typography"
+      },
+      {
+        "name": "Regra do Piso de 12",
+        "body": "Nenhum texto da interface é menor que 12 px, nem dentro do carimbo pequeno.",
+        "section": "typography"
+      },
+      {
+        "name": "Regra das Colunas de Números",
+        "body": "Datas, contadores e números de catálogo usam algarismos de mesma largura.",
+        "section": "typography"
+      },
+      {
+        "name": "Regra do Polegar",
+        "body": "Todo controle tem pelo menos 44 px de altura. No celular, a ação principal da lista de aprendizados flutua acima da barra de abas, à direita.",
+        "section": "layout"
+      },
+      {
+        "name": "Regra da Linha Pautada",
+        "body": "Coleções são linhas separadas por um fio, não grades de cartões. O cartão fica para um grupo de ajustes ou um formulário.",
+        "section": "layout"
+      },
+      {
+        "name": "Regra do Papel Pousado",
+        "body": "Linhas, campos, botões e barra lateral não têm sombra. A sombra grande é só do que flutua sobre a página.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do:** use os nomes semânticos nos componentes e mude os valores no vocabulário do caderno, nos dois temas.",
+      "**Do:** mostre no carimbo uma data e um projeto reais.",
+      "**Do:** mantenha a linha carimbada no lugar até a próxima visita, com \"Desfazer\" ao lado.",
+      "**Do:** dê a todo controle pelo menos 44 px e um foco visível em terracota.",
+      "**Do:** mantenha contraste de 4,5:1 no texto e de 3:1 na borda dos campos, nos dois temas.",
+      "**Do:** respeite o pedido de movimento reduzido: o carimbo aparece parado e as folhas só aparecem e somem.",
+      "**Do:** separe itens de uma coleção com fios e deixe o número de catálogo na frente."
+    ],
+    "donts": [
+      "**Don't:** não use a cor de um tema fora do ponto ao lado do nome.",
+      "**Don't:** não use terracota para marcar onde você está nem em ações discretas.",
+      "**Don't:** não anime carimbos ao carregar uma tela.",
+      "**Don't:** não ponha textura sobre as letras do carimbo nem reduza o carimbo por escala; use um dos dois tamanhos.",
+      "**Don't:** não escreva a ideia do aprendizado em serifa.",
+      "**Don't:** não transforme listas em grades de cartões com etiquetas coloridas.",
+      "**Don't:** não use texto menor que 12 px."
+    ]
+  }
+}
