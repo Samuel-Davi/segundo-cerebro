@@ -397,7 +397,7 @@ Firmes e calmos, com rótulos que dizem o que vai acontecer.
 - **Style:** papel da página como fundo, borda de fio forte, canto de 6 px, 44 px de altura e 12 px de respiro. O rótulo fica sempre visível acima, a 6 px, em tinta clara com peso 500. A dica ou o erro fica logo abaixo. Áreas de texto começam com pelo menos 80 px e podem crescer.
 - **Select:** o controle nativo, com uma seta própria à direita.
 - **Hover / Focus:** a borda passa a tinta clara com o ponteiro. No foco, fica terracota com mais 1 px em volta, sem o contorno afastado dos botões.
-- **Error / Disabled:** borda e mensagem na cor de erro. Ao tentar salvar, o cursor vai para o primeiro campo recusado. Desativado fica com 50% de opacidade.
+- **Error / Disabled:** borda, anel de foco e mensagem na cor de erro. Ao tentar salvar, o cursor vai para o primeiro campo recusado. Desativado fica com 50% de opacidade.
 
 ### Navigation
 

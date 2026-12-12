@@ -212,6 +212,16 @@ describe('ProjectPage', () => {
     expect(lines[1]).toHaveTextContent('Testar antes da tela');
   });
 
+  it('points an empty project to the learnings', async () => {
+    detail = { ...detail, items: [] };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    const todo = await section('Quero aplicar');
+    expect(within(todo).getByRole('link', { name: 'Aprendizados' })).toHaveAttribute(
+      'href',
+      '/aprendizados',
+    );
+  });
+
   it('undoes a stamp just made, on its own line', async () => {
     renderWithProviders(<ProjectPage id={routinely.id} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Apliquei nº 001' }));

@@ -1,7 +1,7 @@
 import type { ThemeColor } from '@segundo-cerebro/shared';
 import { cn } from '@/lib/cn';
 
-/** A theme's colour lives only here and in thin rules: a small dot beside its name. */
+/** A theme's colour lives only here: a small dot beside its name. */
 export function ThemeDot({ color, className }: { color: ThemeColor; className?: string }) {
   return (
     <span
