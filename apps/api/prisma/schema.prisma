@@ -142,13 +142,15 @@ enum ReferenceKind {
   VIDEO
   POST
   OTHER
+  PRINT
 }
 
-// The garden: a link kept for later and why it was kept.
+// The garden: a link or a print kept for later and why it was kept.
 model Reference {
   id        String        @id @default(uuid()) @db.Uuid
   userId    String        @db.Uuid
-  url       String
+  // Null only on a PRINT.
+  url       String?
   kind      ReferenceKind
   title     String?
   whyKeep   String?
@@ -157,8 +159,18 @@ model Reference {
 
   user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   themes ReferenceTheme[]
+  image  ReferenceImage?
 
   @@index([userId, createdAt])
+}
+
+// A PRINT's image. Its own table, so listing the garden never loads the bytes (ADR-008).
+model ReferenceImage {
+  referenceId String @id @db.Uuid
+  mimeType    String
+  data        Bytes
+
+  reference Reference @relation(fields: [referenceId], references: [id], onDelete: Cascade)
 }
 
 model ReferenceTheme {

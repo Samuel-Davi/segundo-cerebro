@@ -6,5 +6,6 @@ import { ThemesService } from './themes.service';
 @Module({
   controllers: [ThemesController],
   providers: [ThemesRepository, ThemesService],
+  exports: [ThemesService],
 })
 export class ThemesModule {}
