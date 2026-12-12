@@ -6,6 +6,7 @@ import { CommonModule } from './common/common.module';
 import { APP_CONFIG, ConfigModule, type AppConfig } from './config/config.module';
 import { HealthModule } from './health/health.module';
 import { LearningsModule } from './learnings/learnings.module';
+import { PortfolioModule } from './portfolio/portfolio.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
 import { ReferencesModule } from './references/references.module';
@@ -51,6 +52,7 @@ import { UsersModule } from './users/users.module';
     ProjectsModule,
     LearningsModule,
     ReferencesModule,
+    PortfolioModule,
     AiModule,
     HealthModule,
   ],

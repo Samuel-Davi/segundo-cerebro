@@ -26,6 +26,7 @@ model User {
   learnings     Learning[]
   projects      Project[]
   references    Reference[]
+  portfolio     Portfolio?
 }
 
 model RefreshToken {
@@ -117,6 +118,7 @@ model Project {
 
   user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   learnings LearningProject[]
+  portfolio PortfolioProject?
 
   @@unique([userId, nameKey])
 }
@@ -129,8 +131,9 @@ model LearningProject {
   appliedAt  DateTime?  @db.Date
   createdAt  DateTime   @default(now()) @db.Timestamptz(3)
 
-  learning Learning @relation(fields: [learningId], references: [id], onDelete: Cascade)
-  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  learning Learning           @relation(fields: [learningId], references: [id], onDelete: Cascade)
+  project  Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  showcase PortfolioLearning?
 
   @@id([learningId, projectId])
   @@index([projectId])
@@ -182,4 +185,43 @@ model ReferenceTheme {
 
   @@id([referenceId, themeId])
   @@index([themeId])
+}
+
+// What the public portfolio page says about the person. The e-mail is typed, never the account's.
+model Portfolio {
+  userId      String  @id @db.Uuid
+  displayName String?
+  headline    String?
+  about       String?
+  email       String?
+  linkedinUrl String?
+  githubUrl   String?
+  resumeUrl   String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// A project chosen for the portfolio and its story. Name, description and link stay in Project.
+model PortfolioProject {
+  projectId    String   @id @db.Uuid
+  position     Int
+  problem      String?
+  contribution String?
+  result       String?
+  technologies String[]
+
+  project   Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  learnings PortfolioLearning[]
+}
+
+// A learning applied in the project that the person chose to show. Goes away with the link.
+model PortfolioLearning {
+  learningId String @db.Uuid
+  projectId  String @db.Uuid
+
+  link  LearningProject  @relation(fields: [learningId, projectId], references: [learningId, projectId], onDelete: Cascade)
+  entry PortfolioProject @relation(fields: [projectId], references: [projectId], onDelete: Cascade)
+
+  @@id([learningId, projectId])
+  @@index([projectId])
 }
