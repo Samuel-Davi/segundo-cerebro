@@ -8,6 +8,7 @@ import { HealthModule } from './health/health.module';
 import { LearningsModule } from './learnings/learnings.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
+import { ReferencesModule } from './references/references.module';
 import { ThemesModule } from './themes/themes.module';
 import { UsersModule } from './users/users.module';
 
@@ -49,6 +50,7 @@ import { UsersModule } from './users/users.module';
     ThemesModule,
     ProjectsModule,
     LearningsModule,
+    ReferencesModule,
     AiModule,
     HealthModule,
   ],

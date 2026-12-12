@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, isoDateTimeSchema } from './common';
+import { idSchema, isoDateTimeSchema, webUrlSchema } from './common';
 import { learningLinkSchema, learningSchema } from './learning';
 
 const projectNameSchema = z
@@ -12,9 +12,7 @@ const descriptionSchema = z
   .trim()
   .min(1, 'Informe a descrição')
   .max(280, 'Máximo de 280 caracteres');
-const projectUrlSchema = z
-  .url({ protocol: /^https?$/, error: 'Use um link http(s)' })
-  .max(300, 'Máximo de 300 caracteres');
+const projectUrlSchema = webUrlSchema.max(300, 'Máximo de 300 caracteres');
 
 export const createProjectSchema = z.object({
   name: projectNameSchema,

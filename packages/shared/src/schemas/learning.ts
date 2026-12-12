@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, isoDateTimeSchema } from './common';
+import { idListSchema, idSchema, isoDateTimeSchema } from './common';
 import { themeSchema } from './theme';
 
 export const SOURCE_KINDS = ['CLASS', 'COURSE', 'BOOK', 'TALK', 'ARTICLE', 'OTHER'] as const;
@@ -22,10 +22,6 @@ const sourceTitleSchema = z
   .trim()
   .min(1, 'Informe o nome da fonte')
   .max(120, 'Máximo de 120 caracteres');
-const idListSchema = z
-  .array(idSchema)
-  .max(10, 'Máximo de 10 itens')
-  .refine((ids) => new Set(ids).size === ids.length, 'Itens repetidos');
 
 /** Projects chosen here are linked as `PLANNED`. */
 export const createLearningSchema = z.object({

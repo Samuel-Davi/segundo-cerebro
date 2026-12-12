@@ -8,6 +8,7 @@ import type {
 } from '@segundo-cerebro/shared';
 import { AppError } from '../common/app-error';
 import { PrismaService } from '../prisma/prisma.service';
+import { assertOwnedThemes } from '../themes/owned-themes';
 import type { LearningRow } from './learnings.mapper';
 
 const include = {
@@ -166,10 +167,7 @@ async function assertOwned(
   themeIds: string[],
   projectIds: string[],
 ): Promise<void> {
-  if (themeIds.length > 0) {
-    const found = await tx.theme.count({ where: { userId, id: { in: themeIds } } });
-    if (found !== themeIds.length) throw AppError.notFound('Tema');
-  }
+  await assertOwnedThemes(tx, userId, themeIds);
   if (projectIds.length > 0) {
     const found = await tx.project.count({ where: { userId, id: { in: projectIds } } });
     if (found !== projectIds.length) throw AppError.notFound('Projeto');
