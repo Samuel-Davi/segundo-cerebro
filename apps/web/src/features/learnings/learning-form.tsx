@@ -28,8 +28,14 @@ import { ThemeDot } from '@/features/themes/theme-dot';
 import { errorMessage } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { SOURCE_KIND_LABEL } from '@/lib/labels';
-import { useAppDispatch, useAppSelector, useClosePanelOnLeave } from '@/lib/store/hooks';
-import { LEARNING_FORM_PANEL, panelClosed, selectPanel } from '@/lib/store/ui-slice';
+import {
+  useAppDispatch,
+  useAppSelector,
+  useClosePanelOnLeave,
+  useDraft,
+  useDraftStatus,
+} from '@/lib/store/hooks';
+import { draftKey, LEARNING_FORM_PANEL, panelClosed, selectPanel } from '@/lib/store/ui-slice';
 import { useCreateLearning, useLearning, useUpdateLearning } from './api';
 
 const FORM_ID = 'learning-form';
@@ -41,6 +47,8 @@ export function LearningFormPanel() {
   const open = panel?.type === LEARNING_FORM_PANEL;
   const editingId = open ? panel.id : undefined;
   const existing = useLearning(editingId);
+  const key = draftKey(LEARNING_FORM_PANEL, editingId);
+  const draft = useDraftStatus(key);
   useClosePanelOnLeave();
   const loading = Boolean(editingId) && !existing.data;
 
@@ -50,6 +58,8 @@ export function LearningFormPanel() {
       onClose={() => dispatch(panelClosed())}
       title={editingId ? 'Editar aprendizado' : 'Registrar aprendizado'}
       formId={FORM_ID}
+      dirty={draft.dirty}
+      onDrop={draft.drop}
       disabled={loading}
     >
       {(form) =>
@@ -58,7 +68,12 @@ export function LearningFormPanel() {
             <Spinner size={24} />
           </div>
         ) : (
-          <LearningFormBody learning={existing.data} form={form} />
+          <LearningFormBody
+            learning={existing.data}
+            form={form}
+            draftKey={key}
+            recovered={draft.dirty}
+          />
         )
       }
     </FormSheet>
@@ -67,7 +82,32 @@ export function LearningFormPanel() {
 
 type FieldErrors = Partial<Record<'idea' | 'sourceTitle' | 'howToApply', string>>;
 
-function LearningFormBody({ learning, form }: { learning?: Learning; form: FormSheetControls }) {
+interface LearningDraft {
+  sourceKind: SourceKind;
+  idea: string;
+  sourceTitle: string;
+  howToApply: string;
+  themeIds: string[];
+  projectIds: string[];
+  newTheme: string;
+  newProject: string;
+}
+
+/** A draft can outlive a theme or project: only what the form still shows is sent. */
+const stillThere = (ids: string[], list?: { id: string }[]) =>
+  list ? ids.filter((id) => list.some((item) => item.id === id)) : ids;
+
+function LearningFormBody({
+  learning,
+  form,
+  draftKey: key,
+  recovered,
+}: {
+  learning?: Learning;
+  form: FormSheetControls;
+  draftKey: string;
+  recovered: boolean;
+}) {
   const toast = useToast();
   const themes = useThemes();
   const projects = useProjects();
@@ -76,18 +116,21 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
   const create = useCreateLearning();
   const update = useUpdateLearning();
 
-  const [sourceKind, setSourceKind] = useState<SourceKind>(learning?.sourceKind ?? 'CLASS');
-  const [idea, setIdea] = useState(learning?.idea ?? '');
-  const [sourceTitle, setSourceTitle] = useState(learning?.sourceTitle ?? '');
-  const [howToApply, setHowToApply] = useState(learning?.howToApply ?? '');
-  const [themeIds, setThemeIds] = useState<string[]>(learning?.themes.map((t) => t.id) ?? []);
-  const [projectIds, setProjectIds] = useState<string[]>([]);
-  const [newTheme, setNewTheme] = useState('');
-  const [newProject, setNewProject] = useState('');
+  const [values, change] = useDraft<LearningDraft>(key, {
+    sourceKind: learning?.sourceKind ?? 'CLASS',
+    idea: learning?.idea ?? '',
+    sourceTitle: learning?.sourceTitle ?? '',
+    howToApply: learning?.howToApply ?? '',
+    themeIds: learning?.themes.map((theme) => theme.id) ?? [],
+    projectIds: [],
+    newTheme: '',
+    newProject: '',
+  });
+  const { sourceKind, idea, sourceTitle, howToApply, newTheme, newProject } = values;
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useFocusFirstInvalid(errors);
   // Phone: only kind + idea show until asked. Desktop shows everything (CSS: `md:flex`).
-  const [moreOpen, setMoreOpen] = useState(Boolean(learning));
+  const [moreOpen, setMoreOpen] = useState(Boolean(learning) || recovered);
 
   const toggle = (list: string[], id: string) =>
     list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
@@ -98,8 +141,10 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
     try {
       const color = THEME_COLORS[(themes.data?.length ?? 0) % THEME_COLORS.length] ?? 'teal';
       const theme = await createTheme.mutateAsync({ name, color });
-      setThemeIds((ids) => (ids.includes(theme.id) ? ids : [...ids, theme.id]));
-      setNewTheme('');
+      change(({ themeIds }) => ({
+        themeIds: [...new Set([...themeIds, theme.id])],
+        newTheme: '',
+      }));
     } catch (error) {
       toast.error(errorMessage(error, 'Não foi possível criar o tema.'));
     }
@@ -110,8 +155,10 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
     if (!name) return;
     try {
       const project = await createProject.mutateAsync({ name });
-      setProjectIds((ids) => (ids.includes(project.id) ? ids : [...ids, project.id]));
-      setNewProject('');
+      change(({ projectIds }) => ({
+        projectIds: [...new Set([...projectIds, project.id])],
+        newProject: '',
+      }));
     } catch (error) {
       toast.error(errorMessage(error, 'Não foi possível criar o projeto.'));
     }
@@ -121,6 +168,8 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
     event.preventDefault();
     const title = sourceTitle.trim();
     const how = howToApply.trim();
+    const themeIds = stillThere(values.themeIds, themes.data);
+    const projectIds = stillThere(values.projectIds, projects.data);
     const result = learning
       ? updateLearningSchema.safeParse({
           sourceKind,
@@ -174,7 +223,7 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
       <Select
         label="Tipo de fonte"
         value={sourceKind}
-        onChange={(event) => setSourceKind(event.target.value as SourceKind)}
+        onChange={(event) => change({ sourceKind: event.target.value as SourceKind })}
       >
         {SOURCE_KINDS.map((kind) => (
           <option key={kind} value={kind}>
@@ -188,7 +237,7 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
         rows={4}
         maxLength={2000}
         value={idea}
-        onChange={(event) => setIdea(event.target.value)}
+        onChange={(event) => change({ idea: event.target.value })}
         error={errors.idea}
         className="[overflow-wrap:anywhere]"
       />
@@ -210,7 +259,7 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
           hint="Ex.: Banco de Dados, aula 7"
           maxLength={120}
           value={sourceTitle}
-          onChange={(event) => setSourceTitle(event.target.value)}
+          onChange={(event) => change({ sourceTitle: event.target.value })}
           error={errors.sourceTitle}
         />
         <Textarea
@@ -218,7 +267,7 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
           rows={3}
           maxLength={2000}
           value={howToApply}
-          onChange={(event) => setHowToApply(event.target.value)}
+          onChange={(event) => change({ howToApply: event.target.value })}
           error={errors.howToApply}
           className="[overflow-wrap:anywhere]"
         />
@@ -229,8 +278,8 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
               <ChoiceChip
                 key={theme.id}
                 label={theme.name}
-                checked={themeIds.includes(theme.id)}
-                onChange={() => setThemeIds((ids) => toggle(ids, theme.id))}
+                checked={values.themeIds.includes(theme.id)}
+                onChange={() => change({ themeIds: toggle(values.themeIds, theme.id) })}
                 dot={<ThemeDot color={theme.color} />}
               />
             ))}
@@ -239,7 +288,7 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
             label="Novo tema"
             action="Criar tema"
             value={newTheme}
-            onChange={setNewTheme}
+            onChange={(value) => change({ newTheme: value })}
             onCreate={addTheme}
             busy={createTheme.isPending}
             maxLength={40}
@@ -255,8 +304,8 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
                 <ChoiceChip
                   key={project.id}
                   label={project.name}
-                  checked={projectIds.includes(project.id)}
-                  onChange={() => setProjectIds((ids) => toggle(ids, project.id))}
+                  checked={values.projectIds.includes(project.id)}
+                  onChange={() => change({ projectIds: toggle(values.projectIds, project.id) })}
                 />
               ))}
             </div>
@@ -264,7 +313,7 @@ function LearningFormBody({ learning, form }: { learning?: Learning; form: FormS
               label="Novo projeto"
               action="Criar projeto"
               value={newProject}
-              onChange={setNewProject}
+              onChange={(value) => change({ newProject: value })}
               onCreate={addProject}
               busy={createProject.isPending}
               maxLength={60}

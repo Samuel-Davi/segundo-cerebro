@@ -161,7 +161,15 @@ describe('UserMenu', () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const { queryClient } = renderWithProviders(<UserMenu />);
+    const { queryClient, store } = renderWithProviders(<UserMenu />, {
+      preloadedState: {
+        ui: {
+          panel: null,
+          drafts: { 'learning-form:new': { idea: 'Cache' } },
+          learningFilters: {},
+        },
+      },
+    });
     const clear = vi.spyOn(queryClient, 'clear');
     expect(await screen.findByText('Ana')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Sair da conta' }));
@@ -169,6 +177,7 @@ describe('UserMenu', () => {
     expect(loggedOut).toBe(true);
     // the cache is wiped: nothing of this user stays in the browser
     expect(clear).toHaveBeenCalled();
+    expect(store.getState().ui.drafts).toEqual({});
   });
 
   it('signs out locally even if the server call fails', async () => {

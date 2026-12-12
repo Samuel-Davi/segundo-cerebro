@@ -11,6 +11,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-client';
+import { useAppDispatch } from '@/lib/store/hooks';
+import { draftsCleared } from '@/lib/store/ui-slice';
 
 /** What the login screen may offer (signup open?). Public endpoint. */
 export function useAuthConfig() {
@@ -41,11 +43,13 @@ export function safeNext(next: string | null | undefined): string {
 
 function useStartSession(next: string) {
   const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
   const router = useRouter();
   return () => {
     // A new session must not see the previous user's cached data. The login answer has no
     // timezone, so it is not seeded into the cache: `useMe` fetches the full user.
     queryClient.clear();
+    dispatch(draftsCleared());
     router.replace(safeNext(next));
     router.refresh();
   };
@@ -71,12 +75,14 @@ export function useRegister(next = '/') {
 
 export function useLogout() {
   const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
   const router = useRouter();
   return useMutation({
     mutationFn: () => apiRequest('/auth/logout', { method: 'POST' }),
-    // Whatever the server says, this browser is done: drop the cache and leave.
+    // Whatever the server says, this browser is done: drop the cache, the drafts, and leave.
     onSettled: () => {
       queryClient.clear();
+      dispatch(draftsCleared());
       router.replace('/login');
       router.refresh();
     },

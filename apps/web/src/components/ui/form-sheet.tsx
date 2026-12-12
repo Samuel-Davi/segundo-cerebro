@@ -10,6 +10,10 @@ interface FormSheetProps {
   title: string;
   /** The `id` of the <form> inside, so "Salvar" in the footer submits it. */
   formId: string;
+  /** Something was typed and not saved. Read on opening too: then it is a recovered draft. */
+  dirty: boolean;
+  /** Saved or discarded: forget what was typed. */
+  onDrop: () => void;
   /** The form is not ready to be saved (still loading what it edits). */
   disabled?: boolean;
   children: (form: FormSheetControls) => ReactNode;
@@ -23,13 +27,28 @@ export interface FormSheetControls {
 }
 
 /** A form in a side sheet: one save at a time, and it asks before throwing away what was typed. */
-export function FormSheet({ open, onClose, title, formId, disabled, children }: FormSheetProps) {
-  const [dirty, setDirty] = useState(false);
+export function FormSheet({
+  open,
+  onClose,
+  title,
+  formId,
+  dirty,
+  onDrop,
+  disabled,
+  children,
+}: FormSheetProps) {
+  // Decided once per opening, so the notice neither appears while typing nor goes away.
+  const [wasOpen, setWasOpen] = useState(false);
+  const [recovered, setRecovered] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setRecovered(open && dirty);
+  }
   const [saving, setSaving] = useState(false);
   const [asking, setAsking] = useState(false);
 
   const close = () => {
-    setDirty(false);
+    onDrop();
     setAsking(false);
     onClose();
   };
@@ -49,6 +68,7 @@ export function FormSheet({ open, onClose, title, formId, disabled, children }: 
       onClose={requestClose}
       placement="side"
       title={title}
+      description={recovered ? 'Rascunho recuperado.' : undefined}
       footer={
         asking ? (
           <>
@@ -80,7 +100,7 @@ export function FormSheet({ open, onClose, title, formId, disabled, children }: 
         )
       }
     >
-      <div onChange={() => setDirty(true)}>{children({ setSaving, done: close })}</div>
+      {children({ setSaving, done: close })}
     </Sheet>
   );
 }

@@ -75,7 +75,7 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 - Depois de mexer em `packages/shared`, rode `pnpm --filter @segundo-cerebro/shared build` (API e typecheck do front usam o `dist`; os testes usam o código-fonte). O `pnpm dev` já faz isso, e o `tsup.config.ts` mantém o `dist/` entre rebuilds em modo watch: limpá-lo a cada rebuild apagava os `.d.ts` enquanto a API compilava, e ela não subia.
 - O cookie de sessão sai da API (3101) e volta pelo proxy `/api/*` do web (3100): `API_INTERNAL_URL` aponta para a API, `NEXT_PUBLIC_API_URL` fica vazio.
 - O carimbo é uma data de calendário (`AAAA-MM-DD`, `@db.Date`) no fuso do usuário: não converta com `new Date(...)` na tela. O `number` do aprendizado nunca é reaproveitado.
-- Botão que some ao ser usado (ex.: "Apliquei") precisa devolver o foco (`useFocusLanding`); painel guardado no Redux fecha ao sair da tela (`useClosePanelOnLeave`). Formulário em painel usa `FormSheet` (um salvamento por vez, pergunta antes de descartar).
+- Botão que some ao ser usado (ex.: "Apliquei") precisa devolver o foco (`useFocusLanding`); painel guardado no Redux fecha ao sair da tela (`useClosePanelOnLeave`). Formulário em painel usa `FormSheet` (um salvamento por vez, pergunta antes de descartar) e `useDraft` (o rascunho sobrevive ao "voltar"; ADR-006).
 - Horários: fuso guardado no `User` (padrão `America/Manaus`); nomes de tema são únicos por usuário sem diferenciar maiúsculas ou espaços.
 - Foco visível (`focus-visible`, anel de foco) é intencional para teclado; não remover.
 - Copiado do Routinely: a base veio de lá (ADR-001). Não há mais dependência do repositório dele.
