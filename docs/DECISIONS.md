@@ -187,3 +187,22 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 - Mudou algo, é preciso baixar e publicar de novo.
 - As cores da página são uma cópia das de `globals.css`; um teste acusa diferença.
 - Quando o app for online, a mesma função pode servir um endereço público.
+
+**Publicação (2026-12-12).** A página está em https://samuel-davi.github.io, no repositório público `Samuel-Davi/samuel-davi.github.io` (GitHub Pages, branch `main`, só o `index.html`). Cada atualização é um novo download, enviado com o OK do Samuel.
+
+## ADR-011: projetos fixados e ordem própria
+
+**Status:** aceita em 2026-12-12.
+
+**Contexto.** A lista de projetos era sempre alfabética. Com 17 projetos, os do momento ficavam no meio.
+
+**Decisão.**
+
+- `Project.pinned` põe o projeto no topo; `Project.position` guarda o lugar. Quem nunca foi arrumado tem posição nula e fica no fim, por nome: sem arrumar nada, a lista continua alfabética.
+- `PUT /projects/order` recebe **todos** os projetos na nova ordem e recusa (409) se a lista mudou. Os fixados vêm antes sempre, e cada grupo é arrumado separadamente.
+- A ordem muda num modo à parte ("Mudar ordem"), com alça de arrastar e setas. A lista do dia a dia só ganha o alfinete.
+
+**Consequências.**
+
+- A mesma ordem vale onde os projetos são escolhidos (filtros e formulários).
+- A ordem do portfólio continua sendo outra, escolhida lá.

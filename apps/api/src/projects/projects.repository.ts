@@ -4,6 +4,7 @@ import {
   type CreateProjectInput,
   type UpdateProjectInput,
 } from '@segundo-cerebro/shared';
+import { lockUser } from '../prisma/lock-user';
 import { PrismaService } from '../prisma/prisma.service';
 
 const withStatuses = { learnings: { select: { status: true } } } as const;
@@ -47,6 +48,22 @@ export class ProjectsRepository {
       where: { id, userId },
       data: { ...input, nameKey },
       include: withStatuses,
+    });
+  }
+
+  /** False when the list is not exactly the user's projects (one was created or deleted meanwhile). */
+  reorder(userId: string, projectIds: string[]): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
+      const rows = await tx.project.findMany({ where: { userId }, select: { id: true } });
+      const owned = new Set(rows.map((row) => row.id));
+      if (owned.size !== projectIds.length || !projectIds.every((id) => owned.has(id))) {
+        return false;
+      }
+      for (const [position, id] of projectIds.entries()) {
+        await tx.project.updateMany({ where: { id, userId }, data: { position } });
+      }
+      return true;
     });
   }
 

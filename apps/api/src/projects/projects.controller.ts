@@ -1,13 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createProjectSchema,
   projectDetailSchema,
+  projectOrderSchema,
   projectSchema,
   updateProjectSchema,
   type CreateProjectInput,
   type Project,
   type ProjectDetail,
+  type ProjectOrderInput,
   type UpdateProjectInput,
 } from '@segundo-cerebro/shared';
 import { z } from 'zod';
@@ -26,7 +28,9 @@ export class ProjectsController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Lista os projetos do usuário, em ordem alfabética, com contagens' })
+  @ApiOperation({
+    summary: 'Lista os projetos com contagens: fixados primeiro, na ordem escolhida',
+  })
   @ApiZodResponse(z.array(projectSchema))
   list(): Promise<Project[]> {
     return this.service.list(this.currentUser.id);
@@ -40,6 +44,16 @@ export class ProjectsController {
     @Body(new ZodValidationPipe(createProjectSchema)) body: CreateProjectInput,
   ): Promise<Project> {
     return this.service.create(this.currentUser.id, body);
+  }
+
+  @Put('order')
+  @ApiOperation({ summary: 'Muda a ordem dos projetos (todos, na nova ordem)' })
+  @ApiZodBody(projectOrderSchema)
+  @ApiZodResponse(z.array(projectSchema))
+  reorder(
+    @Body(new ZodValidationPipe(projectOrderSchema)) body: ProjectOrderInput,
+  ): Promise<Project[]> {
+    return this.service.reorder(this.currentUser.id, body);
   }
 
   @Get(':id')

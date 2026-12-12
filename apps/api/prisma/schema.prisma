@@ -114,6 +114,10 @@ model Project {
   nameKey     String
   description String?
   url         String?
+  // Pinned projects come first in the list.
+  pinned      Boolean  @default(false)
+  // Place in the list; null until the person arranges it (those go last, by name).
+  position    Int?
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
 
   user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)

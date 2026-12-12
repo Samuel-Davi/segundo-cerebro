@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, webUrlSchema } from './common';
+import { idSchema, uniqueIds, webUrlSchema } from './common';
 import { localDateSchema } from './learning';
 
 /** A recruiter reads a few projects, not a list of everything. */
@@ -41,12 +41,6 @@ const storyShape = {
     .array(text(30))
     .max(PORTFOLIO_MAX_TECHNOLOGIES, `Máximo de ${PORTFOLIO_MAX_TECHNOLOGIES} tecnologias`),
 };
-
-const uniqueIds = (max: number, message: string) =>
-  z
-    .array(idSchema)
-    .max(max, message)
-    .refine((ids) => new Set(ids).size === ids.length, 'Itens repetidos');
 
 /** The whole story of one project; it replaces what was there. */
 export const setPortfolioProjectSchema = z.object({

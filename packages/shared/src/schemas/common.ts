@@ -24,3 +24,9 @@ export type ApiError = z.infer<typeof apiErrorSchema>;
 export function normalizeName(name: string): string {
   return name.trim().toLocaleLowerCase('pt-BR');
 }
+
+export const uniqueIds = (max: number, message: string) =>
+  z
+    .array(idSchema)
+    .max(max, message)
+    .refine((ids) => new Set(ids).size === ids.length, 'Itens repetidos');

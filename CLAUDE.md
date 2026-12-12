@@ -2,7 +2,7 @@
 
 App pessoal local-first com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-Fase atual: **fase 3 (portfólio para recrutadores)**, com a primeira de três entregas pronta: escrever, ver a prévia e baixar a página (ADR-010). Faltam as imagens dos projetos e a publicação, que só acontece com o OK do Samuel. A fase 2 (jardim) está completa. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+Fase atual: **fase 3 (portfólio para recrutadores)**, com escrever, ver a prévia e baixar a página prontos e a página no ar em https://samuel-davi.github.io (ADR-010). Atualizar o que está no ar só com o OK do Samuel. Faltam as imagens dos projetos. A fase 2 (jardim) está completa. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -22,7 +22,7 @@ apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/users       PATCH /users/me (nome, fuso, senha)
   src/themes      GET/POST /themes, PATCH/DELETE /themes/:id
   src/learnings   /learnings (filtros, /stats) e PUT/DELETE /learnings/:id/projects/:projectId (carimbo)
-  src/projects    /projects e /projects/:id (com os aprendizados ligados)
+  src/projects    /projects (fixados e ordem, /order) e /projects/:id (com os aprendizados ligados)
   src/references  /references: links e prints do jardim (a busca é no navegador), /preview (título), /suggestion (IA), /:id/image
   src/portfolio   /portfolio: apresentação, projetos escolhidos, ordem e aprendizados mostrados (tudo privado)
   src/links       PageReader: lê a página de um link sem alcançar a rede interna

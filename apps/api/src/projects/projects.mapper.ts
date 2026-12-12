@@ -6,6 +6,7 @@ interface ProjectRow {
   name: string;
   description: string | null;
   url: string | null;
+  pinned: boolean;
   createdAt: Date;
   learnings: { status: 'PLANNED' | 'APPLIED' }[];
 }
@@ -34,6 +35,7 @@ export function toProject(row: ProjectRow): Project {
     name: row.name,
     description: row.description,
     url: row.url,
+    pinned: row.pinned,
     plannedCount: count('PLANNED'),
     appliedCount: count('APPLIED'),
     createdAt: row.createdAt.toISOString(),
