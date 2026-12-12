@@ -137,7 +137,7 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
         {project.description || project.url ? (
           <div className="-mt-4">
             {project.description ? (
-              <p className="max-w-prose text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+              <p className="max-w-[34rem] text-pretty text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {project.description}
               </p>
             ) : null}
