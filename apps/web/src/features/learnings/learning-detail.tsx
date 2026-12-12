@@ -5,16 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { BackLink, PageHeader } from '@/components/shell/app-shell';
-import {
-  Button,
-  ConfirmSheet,
-  ErrorState,
-  Input,
-  LoadingRegion,
-  Select,
-  Skeleton,
-  useToast,
-} from '@/components/ui';
+import { DetailSkeleton } from '@/components/shell/detail-skeleton';
+import { Button, ConfirmSheet, ErrorState, Input, Select, useToast } from '@/components/ui';
 import { CatalogNumber } from '@/components/ui/catalog-number';
 import { Stamp } from '@/components/ui/stamp';
 import { useMe } from '@/features/auth/api';
@@ -45,11 +37,15 @@ export function LearningDetail({ id }: { id: string }) {
       </>
     );
   }
+  return <LearningDetailSkeleton />;
+}
+
+export function LearningDetailSkeleton() {
   return (
-    <LoadingRegion label="Carregando aprendizado">
-      <Skeleton className="mb-4 h-10 w-64" />
-      <Skeleton className="h-40 max-w-2xl" />
-    </LoadingRegion>
+    <DetailSkeleton
+      label="Carregando aprendizado"
+      back={{ href: '/aprendizados', label: 'Aprendizados' }}
+    />
   );
 }
 
