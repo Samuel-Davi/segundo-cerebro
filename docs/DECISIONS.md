@@ -53,3 +53,46 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 - As três seções ganham a mesma tabela sem duplicar código.
 - Trocar a paleta visual não exige migração de dados.
+
+## ADR-004: aprendizado, projeto e a ligação entre eles
+
+**Status:** aceita em 2026-12-11.
+
+**Contexto.** O Samuel registra o que aprende para usar nos projetos dele e quer olhar para trás por projeto: o que quer aplicar ali e o que já aplicou. Um mesmo aprendizado pode servir a vários projetos. Havia três caminhos: (A) três tabelas, com a ligação guardando o status e a data; (B) projeto como etiqueta dentro do aprendizado; (C) um "item" genérico para aprendizado, entrega e referência.
+
+**Decisão.** Abordagem A.
+
+- `Learning` (fonte, ideia, como aplicar), `Project` (nome, descrição, link) e `LearningProject`, a ligação única por par, com `status` (`PLANNED` ou `APPLIED`) e `appliedAt`. Os temas do ADR-003 entram por `LearningTheme`. Apagar um lado apaga só as ligações, nunca o outro lado.
+- O carimbo pertence à **ligação**, não ao aprendizado: o mesmo aprendizado pode estar aplicado num projeto e planejado em outro. "Aplicado", nos contadores, é ter ao menos uma ligação aplicada.
+- `appliedAt` é uma **data de calendário** (`@db.Date`) no fuso do usuário, sem hora. O servidor usa o "hoje" desse fuso e recusa datas futuras; a tela lê `AAAA-MM-DD` sem passar por `Date`, para o carimbo não mudar de dia.
+- `number` é sequencial por usuário (`User.learningSeq`) e nunca é reaproveitado, nem depois de apagar.
+- `projectIds` no `PATCH /learnings/:id` substitui o conjunto: quem fica mantém status e data, quem entra começa como `PLANNED`. O status de uma ligação só muda em `PUT /learnings/:id/projects/:projectId`.
+- Id de outro usuário, em qualquer campo ou rota, responde 404.
+
+**Consequências.**
+
+- O portfólio pode reaproveitar `Project` quando chegar.
+- São três cadastros para manter, e desfazer um carimbo perde a data antiga: não há histórico.
+- Descartadas: B (projeto sem página nem descrição) e C (complexidade sem uso hoje).
+
+## ADR-005: visual "Caderno creme" com carimbo datado
+
+**Status:** aceita em 2026-12-11.
+
+**Contexto.** A fase 0 tinha um visual neutro, herdado da base. O Samuel escolheu a direção "Caderno creme": fundo creme, títulos com serifa, destaque terracota. Creme sozinho virou o visual padrão de muita interface gerada por IA, então a direção precisava de algo que só este app tem.
+
+**Decisão.**
+
+- O gesto do app é o **carimbo**: "Apliquei" assenta no item uma marca terracota com a data. Ele sempre carrega informação (data e projeto) e só se move logo depois da ação; com `prefers-reduced-motion`, aparece parado.
+- Na página do projeto, a linha carimbada **fica onde foi tocada**, com "Desfazer", e só vai para "Aplicado" na próxima visita. Se ela mudasse de seção na hora, no celular o carimbo cairia fora da tela e um segundo toque carimbaria a linha seguinte.
+- Terracota é a tinta do carimbo e do que se aciona: botão principal, foco e poucos links (o do projeto e os do login); as ações secundárias ficam na tinta do texto. A cor de um tema aparece só no ponto ao lado do nome.
+- Títulos em **Piazzolla** e interface em **Inter**, as duas servidas pelo próprio app. Cada aprendizado mostra o número de catálogo (nº 024).
+- O escuro é o mesmo caderno à noite (papel marrom-tinta, texto creme, carimbo mais claro), não uma inversão de cores.
+- Os tokens têm duas camadas em `globals.css`: o vocabulário do caderno (`--paper`, `--ink`, `--rule`, `--stamp`) e os nomes semânticos que os componentes usam (`canvas`, `label`, `accent`).
+- O `DESIGN.md` e o `.impeccable/design.json` descrevem o que foi construído; o código é a fonte.
+
+**Consequências.**
+
+- Mudar um tom é mexer em um token; os componentes não citam cores.
+- As telas novas (jardim, portfólio) herdam o caderno. O carimbo continua reservado para "aplicado"; usá-lo como enfeite tira o sentido dele.
+- O detector do Impeccable aponta o fundo creme e a Inter como escolhas comuns demais. São decisões do Samuel e ficam.

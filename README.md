@@ -1,8 +1,18 @@
 # Segundo Cérebro
 
-App pessoal e local para reunir três painéis: **Aprendizados** (banco de estudos), **Jardim** (registro visual) e **Portfólio** (carreira). Hoje a base: login, cadastro, barra lateral com as três seções vazias, **Ajustes** (nome, fuso, tema, sair) e a API de temas.
+App pessoal e local para reunir três painéis: **Aprendizados** (banco de estudos), **Jardim** (registro visual) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
 
-Roda só no computador por enquanto. Para o guia técnico (regras, mapa do código, cuidados), veja [CLAUDE.md](CLAUDE.md). Decisões ficam em [docs/DECISIONS.md](docs/DECISIONS.md).
+## O que já dá para fazer
+
+- **Registrar um aprendizado** só com a ideia e o tipo de fonte (aula, curso, livro, palestra, artigo), no celular ou no computador, e completar depois com a fonte, como aplicar e os temas.
+- **Ligar o aprendizado a projetos** e marcar **"Apliquei"**: o projeto recebe um carimbo com a data, que pode ser trocada ou desfeita.
+- **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
+- **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
+- **Ajustar** nome, fuso, aparência clara ou escura e os temas (criar, renomear, mudar a cor, apagar).
+
+Jardim e Portfólio ainda são telas vazias.
+
+Roda só no computador por enquanto. Para o guia técnico (regras, mapa do código, cuidados), veja [CLAUDE.md](CLAUDE.md). Decisões ficam em [docs/DECISIONS.md](docs/DECISIONS.md), o produto em [PRODUCT.md](PRODUCT.md) e o visual em [DESIGN.md](DESIGN.md).
 
 ## Requisitos
 
