@@ -3,11 +3,11 @@ import {
   Controller,
   Delete,
   Get,
-  Header,
   HttpCode,
   Param,
   Patch,
   Post,
+  Res,
   StreamableFile,
   UploadedFile,
   UseInterceptors,
@@ -36,6 +36,7 @@ import {
   type SuggestReferenceInput,
   type UpdateReferenceInput,
 } from '@segundo-cerebro/shared';
+import type { Response } from 'express';
 import { z } from 'zod';
 import { RateLimiter } from '../auth/rate-limiter';
 import { AppError } from '../common/app-error';
@@ -107,10 +108,13 @@ export class ReferencesController {
   @ApiOperation({ summary: 'A imagem de um print' })
   @ApiIdParam()
   @ApiProduces(...PRINT_MIME_TYPES)
-  // The image of a print never changes, but it is one person's.
-  @Header('Cache-Control', 'private, max-age=86400')
-  async image(@Param('id', IdPipe) id: string): Promise<StreamableFile> {
+  async image(
+    @Param('id', IdPipe) id: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
     const { data, mimeType } = await this.service.image(this.currentUser.id, id);
+    // The image never changes, but it is one person's. Set only now: an error must not be cached.
+    res.setHeader('Cache-Control', 'private, max-age=86400');
     return new StreamableFile(data, { type: mimeType, disposition: 'inline' });
   }
 

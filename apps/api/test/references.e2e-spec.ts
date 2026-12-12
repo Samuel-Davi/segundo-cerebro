@@ -180,7 +180,8 @@ describe('References (e2e)', () => {
       await agent.patch(`/references/${link.id}`).send({ url: null }).expect(400);
       await agent.patch(`/references/${link.id}`).send({ kind: 'PRINT' }).expect(400);
       await agent.post('/references').send({ url: link.url, kind: 'PRINT' }).expect(400);
-      await agent.get(`/references/${link.id}/image`).expect(404);
+      const missing = await agent.get(`/references/${link.id}/image`).expect(404);
+      expect(missing.headers['cache-control']).toBeUndefined();
     });
 
     it('is seen only by its owner, and the image goes with it', async () => {

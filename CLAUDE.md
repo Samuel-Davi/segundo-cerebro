@@ -2,7 +2,7 @@
 
 App pessoal local-first com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-Fase atual: **fase 2 (jardim digital)**, na primeira de três entregas (guardar e encontrar links; ADR-007). O portfólio ainda é uma tela vazia. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+Fase atual: **fase 2 (jardim digital)**, com duas de três entregas prontas (links, depois título automático, prints e sugestão da IA; ADR-007 e ADR-008). Falta o mapa por tema. O portfólio ainda é uma tela vazia. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -23,8 +23,9 @@ apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/themes      GET/POST /themes, PATCH/DELETE /themes/:id
   src/learnings   /learnings (filtros, /stats) e PUT/DELETE /learnings/:id/projects/:projectId (carimbo)
   src/projects    /projects e /projects/:id (com os aprendizados ligados)
-  src/references  /references: links do jardim (a busca é no navegador)
-  src/ai          LlmProvider, GeminiProvider, LlmClient (backoff/retry), prompts/*.md (sem uso ainda)
+  src/references  /references: links e prints do jardim (a busca é no navegador), /preview (título), /suggestion (IA), /:id/image
+  src/links       PageReader: lê a página de um link sem alcançar a rede interna
+  src/ai          LlmProvider, GeminiProvider, LlmClient (backoff/retry), prompts/*.md
   src/health      GET /health
 apps/web/src      Next.js 16 App Router
   app/(auth)      login e cadastro
@@ -78,6 +79,7 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 - O cookie de sessão sai da API (3101) e volta pelo proxy `/api/*` do web (3100): `API_INTERNAL_URL` aponta para a API, `NEXT_PUBLIC_API_URL` fica vazio.
 - O carimbo é uma data de calendário (`AAAA-MM-DD`, `@db.Date`) no fuso do usuário: não converta com `new Date(...)` na tela. O `number` do aprendizado nunca é reaproveitado.
 - Botão que some ao ser usado (ex.: "Apliquei") precisa devolver o foco (`useFocusLanding`); painel guardado no Redux fecha ao sair da tela (`useClosePanelOnLeave`). Formulário em painel usa `FormSheet` (um salvamento por vez, pergunta antes de descartar) e `useDraft` (o rascunho sobrevive ao "voltar"; ADR-006).
+- Toda página aberta a partir de um endereço digitado passa pelo `PageReader`; nunca um `fetch` direto na API (ADR-008).
 - Horários: fuso guardado no `User` (padrão `America/Manaus`); nomes de tema são únicos por usuário sem diferenciar maiúsculas ou espaços.
 - Foco visível (`focus-visible`, anel de foco) é intencional para teclado; não remover.
 - Copiado do Routinely: a base veio de lá (ADR-001). Não há mais dependência do repositório dele.
