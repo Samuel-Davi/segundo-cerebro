@@ -201,9 +201,9 @@ function ProjectLinks({
           {learning.projects.map((link) => (
             <li
               key={link.projectId}
-              className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-rule py-3"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-b border-rule py-3"
             >
-              <div className="min-w-0 flex-1 basis-48">
+              <div className="min-w-0">
                 <Link
                   href={`/projetos/${link.projectId}`}
                   className="text-body font-medium [overflow-wrap:anywhere] hover:underline"
@@ -216,34 +216,6 @@ function ProjectLinks({
                     : LINK_STATUS_LABEL.APPLIED}
                 </p>
               </div>
-              {link.status === 'APPLIED' && link.appliedAt ? (
-                <AppliedControls
-                  link={link}
-                  appliedAt={link.appliedAt}
-                  animate={justApplied === link.projectId}
-                  onUndo={() => {
-                    onApplied(null);
-                    void run(
-                      setLink.mutateAsync({
-                        learningId: learning.id,
-                        projectId: link.projectId,
-                        input: { status: 'PLANNED' },
-                      }),
-                      'Não foi possível desfazer.',
-                    );
-                  }}
-                  onChangeDate={(date) => apply(link, date)}
-                />
-              ) : (
-                <Button
-                  variant="primary"
-                  aria-label={`Apliquei em ${link.projectName}`}
-                  loading={setLink.isPending && setLink.variables?.projectId === link.projectId}
-                  onClick={() => void apply(link)}
-                >
-                  Apliquei
-                </Button>
-              )}
               <Button
                 variant="ghost"
                 aria-label={`Desligar de ${link.projectName}`}
@@ -256,6 +228,36 @@ function ProjectLinks({
               >
                 Desligar
               </Button>
+              <div className="col-span-2">
+                {link.status === 'APPLIED' && link.appliedAt ? (
+                  <AppliedControls
+                    link={link}
+                    appliedAt={link.appliedAt}
+                    animate={justApplied === link.projectId}
+                    onUndo={() => {
+                      onApplied(null);
+                      void run(
+                        setLink.mutateAsync({
+                          learningId: learning.id,
+                          projectId: link.projectId,
+                          input: { status: 'PLANNED' },
+                        }),
+                        'Não foi possível desfazer.',
+                      );
+                    }}
+                    onChangeDate={(date) => apply(link, date)}
+                  />
+                ) : (
+                  <Button
+                    variant="primary"
+                    aria-label={`Apliquei em ${link.projectName}`}
+                    loading={setLink.isPending && setLink.variables?.projectId === link.projectId}
+                    onClick={() => void apply(link)}
+                  >
+                    Apliquei
+                  </Button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -328,7 +330,7 @@ function AppliedControls({
           </Button>
         </>
       ) : (
-        <>
+        <div className="flex">
           <Button
             variant="ghost"
             aria-label={`Trocar data do carimbo de ${link.projectName}`}
@@ -346,7 +348,7 @@ function AppliedControls({
           >
             Desfazer
           </Button>
-        </>
+        </div>
       )}
     </div>
   );

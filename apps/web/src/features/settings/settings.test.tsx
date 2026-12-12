@@ -22,6 +22,7 @@ beforeEach(() => {
   router.replace.mockClear();
   server.use(
     http.get(`${API}/auth/me`, () => HttpResponse.json(user)),
+    http.get(`${API}/themes`, () => HttpResponse.json([])),
     http.patch(`${API}/users/me`, async ({ request }) => {
       const body = (await request.json()) as object;
       patches.push(body);

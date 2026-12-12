@@ -454,3 +454,8 @@
     border-color: var(--label);
   }
 }
+
+/* A screen with a floating action button (phones) lifts the toasts above it. */
+:root:has([data-fab]) {
+  --fab-height: 3.5rem;
+}
