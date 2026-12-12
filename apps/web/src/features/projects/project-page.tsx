@@ -5,14 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { BackLink, PageHeader } from '@/components/shell/app-shell';
-import {
-  Button,
-  ConfirmSheet,
-  ErrorState,
-  LoadingRegion,
-  Skeleton,
-  useToast,
-} from '@/components/ui';
+import { DetailSkeleton } from '@/components/shell/detail-skeleton';
+import { Button, ConfirmSheet, ErrorState, useToast } from '@/components/ui';
 import { CatalogNumber, catalogNumber } from '@/components/ui/catalog-number';
 import { Stamp } from '@/components/ui/stamp';
 import { useSetLink } from '@/features/learnings/api';
@@ -45,11 +39,12 @@ export function ProjectPage({ id }: { id: string }) {
       </>
     );
   }
+  return <ProjectPageSkeleton />;
+}
+
+export function ProjectPageSkeleton() {
   return (
-    <LoadingRegion label="Carregando projeto">
-      <Skeleton className="mb-4 h-10 w-64" />
-      <Skeleton className="h-40 max-w-3xl" />
-    </LoadingRegion>
+    <DetailSkeleton label="Carregando projeto" back={{ href: '/projetos', label: 'Projetos' }} />
   );
 }
 
