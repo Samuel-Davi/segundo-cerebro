@@ -92,15 +92,22 @@ export function pageInfoOf(html: string): PageInfo {
   };
 }
 
-/** The page's charset: the header wins, then the markup, then UTF-8. */
+/**
+ * The page's charset: the header wins, then the markup, then UTF-8. Old sites that declare none,
+ * or the wrong one, are read as Windows-1252 instead of losing their accents.
+ */
 export function decodePage(body: Buffer, contentType: string): string {
   const declared =
     /charset=["']?([\w-]+)/i.exec(contentType)?.[1] ??
     /<meta[^>]+charset=["']?([\w-]+)/i.exec(body.subarray(0, 4096).toString('latin1'))?.[1] ??
     'utf-8';
-  try {
-    return new TextDecoder(declared).decode(body);
-  } catch {
-    return new TextDecoder().decode(body); // a charset nobody knows
+  for (const charset of [declared, 'utf-8']) {
+    try {
+      // `stream` forgives a last character cut in half by the size cap.
+      return new TextDecoder(charset, { fatal: true }).decode(body, { stream: true });
+    } catch {
+      // unknown charset, or bytes that are not in it
+    }
   }
+  return new TextDecoder('windows-1252').decode(body);
 }

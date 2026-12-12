@@ -30,6 +30,7 @@ export function errorMessage(
 
 interface RequestOptions<TSchema extends z.ZodType | undefined> {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  /** Sent as JSON, except a `FormData` (files), which goes as it is. */
   body?: unknown;
   /** Response schema. Responses are validated, so callers get real types, not casts. */
   schema?: TSchema;
@@ -47,7 +48,7 @@ export function setSessionExpiredHandler(handler: (() => void) | null): void {
 }
 
 /** One refresh at a time: parallel 401s share it (the refresh token rotates, it can be used once). */
-function refreshSession(): Promise<boolean> {
+export function refreshSession(): Promise<boolean> {
   refreshInFlight ??= fetch(`${env.apiUrl}/auth/refresh`, {
     method: 'POST',
     credentials: 'include',
@@ -71,14 +72,16 @@ export async function apiRequest<TSchema extends z.ZodType | undefined = undefin
 ): Promise<Result<TSchema>> {
   const { method = 'GET', body, schema, signal } = options;
 
+  const isForm = body instanceof FormData;
   const send = () =>
     fetch(`${env.apiUrl}${path}`, {
       method,
       signal,
       // Same-origin by default; `include` also keeps a direct (cross-origin) API URL working.
       credentials: 'include',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      // A form's content type carries its boundary: only the browser knows it.
+      headers: body === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
 
   let response: Response;

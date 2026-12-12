@@ -86,7 +86,7 @@ export function GardenScreen() {
           <EmptyState
             icon="sprout"
             title="Nada guardado ainda"
-            description="Cole um link e anote por que ele vale a volta. Os temas são os mesmos dos aprendizados."
+            description="Cole um link ou um print e anote por que ele vale a volta. Os temas são os mesmos dos aprendizados."
             action={
               <Button id={KEEP_BUTTON_ID} variant="primary" icon="plus" onClick={() => openForm()}>
                 Guardar o primeiro

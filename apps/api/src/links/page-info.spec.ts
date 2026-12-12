@@ -43,4 +43,14 @@ describe('decodePage', () => {
     expect(decodePage(Buffer.from('Ação', 'latin1'), 'text/html; charset=ISO-8859-1')).toBe('Ação');
     expect(decodePage(Buffer.from('Ação'), 'text/html; charset=nada')).toBe('Ação');
   });
+
+  it('keeps the accents of old pages that declare no charset, or the wrong one', () => {
+    const body = Buffer.from('Constituição', 'latin1');
+    expect(decodePage(body, 'text/html')).toBe('Constituição');
+    expect(decodePage(body, 'text/html; charset=utf-8')).toBe('Constituição');
+  });
+
+  it('forgives a last character cut by the size cap', () => {
+    expect(decodePage(Buffer.from('Ação ç').subarray(0, -1), 'text/html')).toBe('Ação ');
+  });
 });

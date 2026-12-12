@@ -1,13 +1,19 @@
 'use client';
 
 import {
+  linkPreviewSchema,
   referenceSchema,
+  referenceSuggestionSchema,
+  suggestionStatusSchema,
+  type CreatePrintInput,
   type CreateReferenceInput,
+  type SuggestReferenceInput,
   type UpdateReferenceInput,
 } from '@segundo-cerebro/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest } from '@/lib/api-client';
+import { env } from '@/lib/env';
 import { queryKeys } from '@/lib/query-client';
 
 export function useReferences() {
@@ -31,6 +37,49 @@ export function useCreateReference() {
     onSuccess: refresh,
   });
 }
+
+export function useCreatePrint() {
+  const refresh = useRefreshReferences();
+  return useMutation({
+    mutationFn: ({ image, input }: { image: File; input: CreatePrintInput }) => {
+      const body = new FormData();
+      body.append('data', JSON.stringify(input));
+      body.append('image', image);
+      return apiRequest('/references/prints', { method: 'POST', body, schema: referenceSchema });
+    },
+    onSuccess: refresh,
+  });
+}
+
+export const printUrl = (id: string) => `${env.apiUrl}/references/${id}/image`;
+
+/** The page's title, or `null`: not finding it never gets in the way of saving. */
+export async function findLinkTitle(url: string, signal: AbortSignal): Promise<string | null> {
+  try {
+    const options = { method: 'POST', body: { url }, schema: linkPreviewSchema, signal } as const;
+    return (await apiRequest('/references/preview', options)).title;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether the AI is set up. It is decided when the API starts, so once is enough. */
+export function useSuggestionStatus() {
+  return useQuery({
+    queryKey: queryKeys.suggestionStatus,
+    queryFn: ({ signal }) =>
+      apiRequest('/references/suggestion', { schema: suggestionStatusSchema, signal }),
+    staleTime: Infinity,
+  });
+}
+
+export const suggestReference = (input: SuggestReferenceInput, signal: AbortSignal) =>
+  apiRequest('/references/suggestion', {
+    method: 'POST',
+    body: input,
+    schema: referenceSuggestionSchema,
+    signal,
+  });
 
 export function useUpdateReference() {
   const refresh = useRefreshReferences();

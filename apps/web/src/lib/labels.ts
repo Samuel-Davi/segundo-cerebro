@@ -14,6 +14,7 @@ export const REFERENCE_KIND_LABEL: Record<ReferenceKind, string> = {
   VIDEO: 'Vídeo',
   POST: 'Post',
   OTHER: 'Outro',
+  PRINT: 'Print',
 };
 
 export const LINK_STATUS_LABEL: Record<LinkStatus, string> = {

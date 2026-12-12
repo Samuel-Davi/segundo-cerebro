@@ -28,7 +28,8 @@ export function siteOf(url: string): string {
   }
 }
 
-/** Without a title, the address itself, minus what every address has. */
+/** Without a title, the address itself, minus what every address has. Only a print has neither. */
 export function titleOf({ title, url }: Pick<Reference, 'title' | 'url'>): string {
-  return title ?? url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  if (!title && !url) return 'Print sem título';
+  return title ?? (url ?? '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 }

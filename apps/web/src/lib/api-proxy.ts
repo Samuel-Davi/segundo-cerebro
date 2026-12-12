@@ -11,7 +11,12 @@
 /** Request headers worth forwarding. Everything else (host, connection, …) is hop-specific. */
 const FORWARDED_REQUEST_HEADERS = ['content-type', 'accept', 'accept-language', 'cookie'];
 /** Response headers worth returning (`set-cookie` is handled separately: it may repeat). */
-const FORWARDED_RESPONSE_HEADERS = ['content-type', 'cache-control', 'retry-after'];
+const FORWARDED_RESPONSE_HEADERS = [
+  'content-type',
+  'cache-control',
+  'retry-after',
+  'x-content-type-options',
+];
 
 const UNSAFE_SEGMENT = /^\.\.?$/;
 
