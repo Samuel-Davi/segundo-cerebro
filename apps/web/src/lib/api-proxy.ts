@@ -40,6 +40,7 @@ export async function forwardToApi(
   request: Request,
   base: string = apiBaseUrl(),
   doFetch: typeof fetch = fetch,
+  proxySecret: string | undefined = process.env.PROXY_SECRET,
 ): Promise<Response> {
   const target = targetUrl(request.url, base);
   if (!target) return Response.json({ message: 'Caminho inválido.' }, { status: 400 });
@@ -52,6 +53,14 @@ export async function forwardToApi(
   // The API rate limits per client IP: tell it who the browser is (`TRUST_PROXY=1` there).
   const forwardedFor = request.headers.get('x-forwarded-for');
   if (forwardedFor) headers.set('x-forwarded-for', forwardedFor);
+  // Online the host replaces that header between the two apps, and the API only answers to this
+  // one: the secret proves who is calling, and the visitor's address goes next to it. The last
+  // entry is the one our own host wrote; earlier ones come from the visitor and could be made up.
+  if (proxySecret) {
+    headers.set('x-proxy-secret', proxySecret);
+    const clientIp = forwardedFor?.split(',').at(-1)?.trim();
+    if (clientIp) headers.set('x-client-ip', clientIp);
+  }
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   let upstream: Response;

@@ -164,7 +164,7 @@ describe('References (e2e)', () => {
       const svg = await send(agent, {}, Buffer.from('<svg/>')).expect(400);
       expect(svg.body.code).toBe('INVALID_IMAGE');
       await agent.post('/references/prints').field('data', '{}').expect(400);
-      const big = Buffer.concat([PNG, Buffer.alloc(8 * 1024 * 1024)]);
+      const big = Buffer.concat([PNG, Buffer.alloc(4 * 1024 * 1024)]);
       expect((await send(agent, {}, big).expect(413)).body.code).toBe('TOO_LARGE');
       await send(agent, { url: 'javascript:alert(1)' }).expect(400);
       expect(await list(agent)).toHaveLength(1);

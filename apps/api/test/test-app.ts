@@ -23,9 +23,9 @@ export async function createTestApp(
   return { app, prisma: app.get(PrismaService) };
 }
 
-/** Empties every table (users cascade to their refresh tokens and everything they own). */
+/** Empties every table (users cascade to everything they own), attempt counts included. */
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "User" CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE TABLE "User", "RateLimit" CASCADE');
 }
 
 /** A signed access token for `userId`, as the login endpoint would issue. */

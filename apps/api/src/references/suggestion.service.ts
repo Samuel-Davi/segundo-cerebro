@@ -9,8 +9,8 @@ import { z } from 'zod';
 import { LlmClient } from '../ai/llm-client';
 import { isLlmError } from '../ai/llm-provider';
 import { loadPrompt, sanitizeForPrompt } from '../ai/prompt-loader';
-import { RateLimiter } from '../auth/rate-limiter';
 import { AppError } from '../common/app-error';
+import { RateLimiter } from '../common/rate-limiter';
 import { PageReader } from '../links/page-reader';
 import { ThemesService } from '../themes/themes.service';
 
@@ -27,13 +27,11 @@ const outputSchema = z.object({
 /** Type and themes for something being kept. It only suggests: nothing is stored here. */
 @Injectable()
 export class SuggestionService {
-  // In memory, so restarting the API resets the count: enough while it runs on one machine.
-  private readonly limiter = new RateLimiter(SUGGESTIONS_PER_DAY, DAY_MS);
-
   constructor(
     private readonly llm: LlmClient,
     private readonly pages: PageReader,
     private readonly themes: ThemesService,
+    private readonly limiter: RateLimiter,
   ) {}
 
   isAvailable(): boolean {
@@ -42,7 +40,7 @@ export class SuggestionService {
 
   async suggest(userId: string, input: SuggestReferenceInput): Promise<ReferenceSuggestion> {
     if (!this.isAvailable()) throw unavailable();
-    if (!this.limiter.allow(userId)) {
+    if (!(await this.limiter.allow(`suggestion:${userId}`, SUGGESTIONS_PER_DAY, DAY_MS))) {
       throw AppError.tooManyRequests(
         'Você já usou as sugestões de hoje. Escolha o tipo e os temas.',
       );

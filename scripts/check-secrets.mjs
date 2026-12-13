@@ -10,7 +10,13 @@ import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const GOOGLE_KEY = /AIza[0-9A-Za-z_-]{35}/;
-const SECRET_NAMES = ['GEMINI_API_KEY', 'ANTHROPIC_API_KEY', 'JWT_SECRET', 'POSTGRES_PASSWORD'];
+const SECRET_NAMES = [
+  'GEMINI_API_KEY',
+  'ANTHROPIC_API_KEY',
+  'JWT_SECRET',
+  'PROXY_SECRET',
+  'POSTGRES_PASSWORD',
+];
 
 function envFileValues() {
   const values = {};

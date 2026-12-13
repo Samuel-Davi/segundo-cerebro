@@ -49,11 +49,24 @@ pnpm build
 
 Nenhum teste chama um LLM de verdade.
 
+## Online
+
+Dois projetos na Vercel, do mesmo repositório, e um banco na Neon (**Postgres 16**, São Paulo). Só a `main` publica. Os segredos são digitados nos painéis, nunca no repositório (ADR-012).
+
+| Projeto | Pasta      | Variáveis (só em Production)                                                                                      |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| API     | `apps/api` | `DATABASE_URL` (endereço com pool), `DIRECT_URL` (endereço direto), `JWT_SECRET`, `PROXY_SECRET`, `TRUST_PROXY=1` |
+| Site    | `apps/web` | `API_INTERNAL_URL` (endereço da API), `PROXY_SECRET` (o mesmo da API)                                             |
+
+Cada segredo é um texto próprio, gerado com `openssl rand -base64 48`. O cadastro fica fechado; para abrir por um momento, `REGISTRATION_ENABLED=true` na API.
+
 ## Backup
 
 ```bash
 pnpm db:backup       # grava backups/segundo-cerebro-AAAA-MM-DD.sql
 ```
+
+O app online tem o seu: `pnpm db:backup:online` grava `backups/segundo-cerebro-online-AAAA-MM-DD.sql`. Antes, crie o arquivo `.env.online` na raiz (fora do git) com `ONLINE_DATABASE_URL=` e o endereço direto do banco na Neon.
 
 O comando precisa do container `segundo-cerebro-db` de pé (`pnpm db:up`). A pasta `backups/` fica fora do git.
 

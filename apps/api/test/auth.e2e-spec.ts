@@ -200,5 +200,67 @@ describe('Authentication rate limit (e2e)', () => {
       await attempt(`outro${index}@example.com`).expect(401);
     // ... until the IP itself is over the limit.
     await attempt('mais-um@example.com').expect(429);
+
+    // Nothing that identifies the person is kept, and the window frees the key when it ends.
+    const rows = await prisma.rateLimit.findMany();
+    expect(rows.every(({ key }) => /^[0-9a-f]{64}$/.test(key))).toBe(true);
+    await prisma.rateLimit.updateMany({ data: { expiresAt: new Date(0) } });
+    await attempt('mais-um@example.com').expect(401);
+    expect(await prisma.rateLimit.count()).toBe(2);
+  });
+
+  it('counts parallel attempts one by one', async () => {
+    await resetDatabase(prisma);
+    const statuses = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        http().post('/auth/login').send({ email: 'junto@example.com', password: 'errada-123456' }),
+      ),
+    );
+    expect(statuses.filter(({ status }) => status === 401)).toHaveLength(4);
+  });
+});
+
+describe('API behind the web app (e2e)', () => {
+  const PROXY_SECRET = 'segredo-de-teste-segredo-de-teste-123';
+  let app: INestApplication;
+  let prisma: PrismaService;
+
+  beforeAll(async () => {
+    ({ app, prisma } = await createTestApp((builder) =>
+      builder
+        .overrideProvider(APP_CONFIG)
+        .useValue({ ...loadEnv(), PROXY_SECRET, TRUST_PROXY: 1, AUTH_RATE_LIMIT_MAX: 2 }),
+    ));
+    await resetDatabase(prisma);
+  });
+  afterAll(() => app.close());
+
+  const login = (email: string, headers: Record<string, string>) =>
+    request(app.getHttpServer())
+      .post('/auth/login')
+      .set(headers)
+      .send({ email, password: 'errada-123456' });
+
+  it('answers only who knows the secret, except for the health check', async () => {
+    await request(app.getHttpServer()).get('/health').expect(200);
+    const refused = await login('a@example.com', {}).expect(403);
+    expect(refused.body.code).toBe('FORBIDDEN');
+    await login('a@example.com', { 'x-proxy-secret': 'errado' }).expect(403);
+    await login('a@example.com', { 'x-proxy-secret': PROXY_SECRET }).expect(401);
+  });
+
+  it('limits per visitor, whatever the address the host in front reports', async () => {
+    await resetDatabase(prisma);
+    const from = (ip: string, forwarded: string, email: string) =>
+      login(email, {
+        'x-proxy-secret': PROXY_SECRET,
+        'x-client-ip': ip,
+        'x-forwarded-for': forwarded,
+      });
+    // 4 per IP (twice the limit per e-mail).
+    for (let n = 0; n < 4; n += 1)
+      await from('203.0.113.1', `10.0.0.${n}`, `a${n}@x.com`).expect(401);
+    await from('203.0.113.1', '10.0.0.9', 'a9@x.com').expect(429);
+    await from('203.0.113.2', '10.0.0.0', 'b@x.com').expect(401);
   });
 });

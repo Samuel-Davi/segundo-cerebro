@@ -11,7 +11,7 @@ async function bootstrap(): Promise<void> {
   setupApp(app);
   const config = app.get<AppConfig>(APP_CONFIG);
   await app.listen(config.PORT, '0.0.0.0');
-  app.get(Logger).log(`Segundo Cérebro API listening on port ${config.PORT} (docs at /docs)`);
+  app.get(Logger).log(`Segundo Cérebro API listening on port ${config.PORT}`);
 }
 
 void bootstrap();

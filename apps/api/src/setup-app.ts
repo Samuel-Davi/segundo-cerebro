@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import type { Express } from 'express';
 import helmet from 'helmet';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
+import { proxyOnly } from './common/proxy-only';
 import { APP_CONFIG, type AppConfig } from './config/config.module';
 
 /** Cross-cutting setup shared by `main.ts` and the e2e tests. */
@@ -13,6 +14,7 @@ export function setupApp(app: INestApplication): void {
   // Client IP for the auth rate limit: only trust X-Forwarded-For from this many proxies.
   (app.getHttpAdapter().getInstance() as Express).set('trust proxy', config.TRUST_PROXY);
   app.use(helmet());
+  if (config.PROXY_SECRET) app.use(proxyOnly(config.PROXY_SECRET));
   app.use(cookieParser());
   app.enableCors({
     // An explicit allow-list (never "*"): cookies are only sent to these origins.
@@ -21,6 +23,9 @@ export function setupApp(app: INestApplication): void {
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
   app.enableShutdownHooks();
+
+  // The map of the API is for development.
+  if (config.NODE_ENV === 'production') return;
 
   const document = SwaggerModule.createDocument(
     app,

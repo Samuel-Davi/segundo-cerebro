@@ -8,7 +8,8 @@ export type LinkKind = (typeof LINK_KINDS)[number];
 export const REFERENCE_KINDS = [...LINK_KINDS, 'PRINT'] as const;
 export type ReferenceKind = (typeof REFERENCE_KINDS)[number];
 
-export const PRINT_MAX_BYTES = 8 * 1024 * 1024;
+/** What is stored. The host accepts 4.5 MB per request; the browser shrinks bigger images first. */
+export const PRINT_MAX_BYTES = 4 * 1024 * 1024;
 /** What browsers draw safely: SVG is out because it can carry scripts. */
 export const PRINT_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 export type PrintMimeType = (typeof PRINT_MIME_TYPES)[number];

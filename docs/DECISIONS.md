@@ -140,8 +140,8 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 - **Título:** o formulário pede o título à API (`POST /references/preview`) ao colar ou sair do campo, e espera por ele só se a pessoa salvar antes. Nunca troca um título escrito por ela. Página sem título não é erro.
 - **Endereços seguros:** `PageReader` só abre endereços da internet aberta. O IP é conferido na própria conexão e em cada redirecionamento, para ninguém usar a API para alcançar a máquina ou a rede de casa. Limites: 6 s, 1 MB, 30 por minuto. Para o YouTube, usa o endereço público de incorporação, porque a página esconde o título.
-- **Prints:** tipo `PRINT`, com a imagem no Postgres (`ReferenceImage`), e não em pasta: entra no `pnpm db:backup`, some junto com a referência e não pede configuração. PNG, JPEG ou WebP de até 8 MB, conferidos pelos bytes. SVG fica de fora porque pode conter script. Um print não vira link, e a imagem não é trocada: guarda-se outro.
-- **IA:** só roda quando a pessoa clica em "Sugerir", preenche o formulário e não salva nada. Recebe endereço sem a parte depois do `?`, título, descrição da página, porquê e nomes dos temas; nunca a imagem. Sem chave, o botão não aparece. Até 40 por dia e por pessoa, contados na memória, porque a cota é dividida com o Routinely.
+- **Prints:** tipo `PRINT`, com a imagem no Postgres (`ReferenceImage`), e não em pasta: entra no `pnpm db:backup`, some junto com a referência e não pede configuração. PNG, JPEG ou WebP de até 8 MB (hoje 4 MB: ADR-012), conferidos pelos bytes. SVG fica de fora porque pode conter script. Um print não vira link, e a imagem não é trocada: guarda-se outro.
+- **IA:** só roda quando a pessoa clica em "Sugerir", preenche o formulário e não salva nada. Recebe endereço sem a parte depois do `?`, título, descrição da página, porquê e nomes dos temas; nunca a imagem. Sem chave, o botão não aparece. Até 40 por dia e por pessoa, contados na memória (hoje no banco: ADR-012), porque a cota é dividida com o Routinely.
 
 **Consequências.**
 
@@ -206,3 +206,24 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 - A mesma ordem vale onde os projetos são escolhidos (filtros e formulários).
 - A ordem do portfólio continua sendo outra, escolhida lá.
+
+## ADR-012: app online na Vercel e na Neon
+
+**Status:** aceita em 2026-12-12. Código pronto; a publicação depende do OK do Samuel em cada passo.
+
+**Contexto.** O Samuel quer registrar pelo celular, sem depender do computador ligado e sem custo. Desenho completo em `docs/superpowers/specs/2026-12-12-fase-4-online-design.md`.
+
+**Decisão.**
+
+- Dois projetos na Vercel (`apps/web` e `apps/api`), em São Paulo, e Postgres na Neon. Só a `main` publica. O build da API gera o cliente do Prisma (o cache da Vercel guarda o antigo) e roda as migrations antes de entrar no ar.
+- **API fechada:** com `PROXY_SECRET`, a API recusa (403) quem não manda o segredo; só `/health` fica aberto. Em produção ele é obrigatório. O site manda o endereço do visitante em `X-Client-Ip`, aceito só junto do segredo, porque a Vercel troca o `X-Forwarded-For` entre os dois.
+- **Limites no banco** (`RateLimit`): login, títulos de link e sugestões da IA. Uma contagem por janela fixa, feita num comando só, com a chave guardada como resumo (HMAC) e apagada depois da janela.
+- **Prints:** acima de 1 MB, o navegador reduz antes de enviar (lado menor até 2000 px, 16 milhões de pixels no total). A API guarda até 4 MB.
+- Em produção não há Swagger. O site não pode ser aberto dentro de outro site nem entra nos buscadores.
+- `ONLINE_APP_URL` no `.env` local liga a faixa que diz que aquela é a cópia de desenvolvimento e cobra o backup depois de 7 dias.
+
+**Consequências.**
+
+- `JWT_SECRET` também protege as chaves dos limites: trocá-lo encerra as sessões e zera as contagens.
+- O banco da Neon precisa ser **Postgres 16**: o `pg_dump` do container não lê versões mais novas.
+- O Dockerfile da API continua no repositório, como reserva se a função não servir.

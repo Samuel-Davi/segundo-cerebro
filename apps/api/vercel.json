@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nestjs",
+  "regions": ["gru1"],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "buildCommand": "pnpm --filter @segundo-cerebro/shared build && pnpm exec prisma generate && pnpm build && pnpm exec prisma migrate deploy"
+}

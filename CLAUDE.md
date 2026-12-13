@@ -2,7 +2,7 @@
 
 App pessoal local-first com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-Fase atual: **fase 3 (portfólio para recrutadores)**, com escrever, ver a prévia e baixar a página prontos e a página no ar em https://samuel-davi.github.io (ADR-010). Atualizar o que está no ar só com o OK do Samuel. Faltam as imagens dos projetos. A fase 2 (jardim) está completa. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+Fase atual: **fase 3 (portfólio para recrutadores)**, com escrever, ver a prévia e baixar a página prontos e a página no ar em https://samuel-davi.github.io (ADR-010). Atualizar o que está no ar só com o OK do Samuel. Faltam as imagens dos projetos. A fase 2 (jardim) está completa. Na **fase 4 (online e no celular)**, o código para Vercel + Neon está pronto (ADR-012); criar o repositório, publicar e copiar dados são passos com o OK do Samuel, um a um. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -54,6 +54,7 @@ pnpm lint && pnpm typecheck && pnpm test
 pnpm test:e2e       # API com supertest, banco segundo_cerebro_test
 pnpm build
 pnpm db:backup      # pg_dump para backups/segundo-cerebro-AAAA-MM-DD.sql
+pnpm db:backup:online # o mesmo, do banco online (endereço em .env.online)
 pnpm check:secrets  # rodar depois de pnpm build
 ```
 
@@ -82,6 +83,7 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 - Botão que some ao ser usado (ex.: "Apliquei") precisa devolver o foco (`useFocusLanding`); painel guardado no Redux fecha ao sair da tela (`useClosePanelOnLeave`). Formulário em painel usa `FormSheet` (um salvamento por vez, pergunta antes de descartar) e `useDraft` (o rascunho sobrevive ao "voltar"; ADR-006).
 - Toda página aberta a partir de um endereço digitado passa pelo `PageReader`; nunca um `fetch` direto na API (ADR-008).
 - A página do portfólio (`features/portfolio/page.tsx`) vai para fora do app: sem script, sem pedir nada a outros sites, e só com o que a pessoa escolheu. Campo novo ali é informação pública. As cores são cópia de `globals.css` (há teste).
+- Online a API roda em várias cópias: nada de contagem ou estado em memória (use `common/rate-limiter.ts`), e corpo de requisição de até 4 MB. `PROXY_SECRET` fecha a API a quem não é o site (ADR-012).
 - Horários: fuso guardado no `User` (padrão `America/Manaus`); nomes de tema são únicos por usuário sem diferenciar maiúsculas ou espaços.
 - Foco visível (`focus-visible`, anel de foco) é intencional para teclado; não remover.
 - Copiado do Routinely: a base veio de lá (ADR-001). Não há mais dependência do repositório dele.
