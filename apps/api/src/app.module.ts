@@ -32,6 +32,7 @@ import { UsersModule } from './users/users.module';
             paths: [
               'req.headers.authorization',
               'req.headers.cookie',
+              'req.headers["x-proxy-secret"]',
               'req.headers["x-goog-api-key"]',
               'req.headers["x-api-key"]',
               '*.apiKey',

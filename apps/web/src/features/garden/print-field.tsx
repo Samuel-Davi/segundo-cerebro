@@ -1,15 +1,18 @@
 'use client';
 
-import { PRINT_MAX_BYTES, PRINT_MIME_TYPES } from '@segundo-cerebro/shared';
+import { PRINT_MIME_TYPES } from '@segundo-cerebro/shared';
 import { useEffect, useId, useRef } from 'react';
 import { Icon } from '@/components/ui';
 import { cn } from '@/lib/cn';
+
+/** Chosen files; bigger than what is sent, because they are shrunk first (`shrinkImage`). */
+const CHOSEN_MAX_BYTES = 30 * 1024 * 1024;
 
 /** Why a file cannot be a print, or `null` when it can. The API checks again, by the bytes. */
 export function printProblem(file: File): string | null {
   if (!PRINT_MIME_TYPES.some((type) => type === file.type))
     return 'Escolha uma imagem PNG, JPEG ou WebP';
-  return file.size > PRINT_MAX_BYTES ? 'A imagem passa de 8 MB' : null;
+  return file.size > CHOSEN_MAX_BYTES ? 'A imagem passa de 30 MB' : null;
 }
 
 /** The first image of a paste or a drop. */
@@ -68,7 +71,7 @@ export function PrintField({ image, onChoose, error, lostName }: PrintFieldProps
         {image ? null : (
           <span className="text-footnote text-label-secondary">
             <span className="hidden md:inline">Ou cole com Ctrl+V. </span>
-            PNG, JPEG ou WebP, até 8 MB.
+            PNG, JPEG ou WebP, até 30 MB.
           </span>
         )}
       </label>

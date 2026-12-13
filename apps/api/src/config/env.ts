@@ -49,6 +49,8 @@ const baseEnvSchema = z.object({
 
   /** Signs access tokens. Required in production (>= 32 chars); in dev a random one is used. */
   JWT_SECRET: optionalSecret,
+  /** Shared with the web app; when set, nobody else can call the API. Required in production. */
+  PROXY_SECRET: optionalSecret,
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).default(30),
   /** `Secure` cookies. Default: on in production only (plain-http dev servers would drop them). */
@@ -62,13 +64,19 @@ const baseEnvSchema = z.object({
 
 export const envSchema = baseEnvSchema
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === 'production' && (!env.JWT_SECRET || env.JWT_SECRET.length < 32)) {
+    if (env.NODE_ENV !== 'production') return;
+    for (const name of ['JWT_SECRET', 'PROXY_SECRET'] as const) {
+      if ((env[name]?.length ?? 0) >= 32) continue;
       ctx.addIssue({
         code: 'custom',
-        path: ['JWT_SECRET'],
+        path: [name],
         message:
           'is required in production and must have at least 32 characters (openssl rand -base64 48)',
       });
+    }
+    // `X-Client-Ip` becomes the one forwarded address: it must be believed, and only that hop.
+    if (env.TRUST_PROXY !== 1) {
+      ctx.addIssue({ code: 'custom', path: ['TRUST_PROXY'], message: 'must be 1 in production' });
     }
   })
   .transform((env) => ({

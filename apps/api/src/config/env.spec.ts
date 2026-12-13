@@ -66,10 +66,21 @@ describe('loadEnv', () => {
     }
   });
 
-  it('requires a strong JWT_SECRET in production', () => {
-    expect(() => loadEnv({ ...base, NODE_ENV: 'production' })).toThrow(/JWT_SECRET/);
-    expect(
-      loadEnv({ ...base, NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(32) }).JWT_SECRET,
-    ).toBe('x'.repeat(32));
+  it('requires strong secrets and the trusted proxy in production, with signup closed', () => {
+    const production = {
+      ...base,
+      NODE_ENV: 'production',
+      JWT_SECRET: 'x'.repeat(32),
+      PROXY_SECRET: 'y'.repeat(32),
+      TRUST_PROXY: '1',
+    };
+    expect(loadEnv(production)).toMatchObject({
+      JWT_SECRET: 'x'.repeat(32),
+      REGISTRATION_ENABLED: false,
+      COOKIE_SECURE: true,
+    });
+    expect(() => loadEnv({ ...production, JWT_SECRET: '' })).toThrow(/JWT_SECRET/);
+    expect(() => loadEnv({ ...production, PROXY_SECRET: 'curto' })).toThrow(/PROXY_SECRET/);
+    expect(() => loadEnv({ ...production, TRUST_PROXY: '0' })).toThrow(/TRUST_PROXY/);
   });
 });

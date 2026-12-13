@@ -55,6 +55,27 @@ describe('forwardToApi', () => {
     expect(new TextDecoder().decode(init.body as ArrayBuffer)).toBe('{"name":"x"}');
   });
 
+  it('proves who it is and names the visitor, only when there is a secret', async () => {
+    const request = () =>
+      new Request('https://web.test/api/auth/me', {
+        headers: {
+          'x-forwarded-for': '1.1.1.1, 203.0.113.9',
+          'x-proxy-secret': 'made-up',
+          'x-client-ip': '9.9.9.9',
+        },
+      });
+    const doFetch = vi.fn().mockImplementation(() => Promise.resolve(upstream()));
+    await forwardToApi(request(), BASE, doFetch, 'shared');
+    await forwardToApi(request(), BASE, doFetch, '');
+    const [withSecret, without] = (doFetch.mock.calls as [string, RequestInit][]).map(
+      ([, init]) => init.headers as Headers,
+    );
+    expect(withSecret!.get('x-proxy-secret')).toBe('shared');
+    expect(withSecret!.get('x-client-ip')).toBe('203.0.113.9');
+    expect(without!.get('x-proxy-secret')).toBeNull();
+    expect(without!.get('x-client-ip')).toBeNull();
+  });
+
   it('sends no body for GET and keeps several Set-Cookie headers separate', async () => {
     const doFetch = vi.fn().mockResolvedValue(
       upstream({

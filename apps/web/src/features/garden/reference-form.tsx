@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  PRINT_MAX_BYTES,
   completeUrl,
   createPrintSchema,
   createReferenceSchema,
@@ -37,6 +38,7 @@ import {
 import { draftKey, panelClosed, REFERENCE_FORM_PANEL, selectPanel } from '@/lib/store/ui-slice';
 import { useCreatePrint, useCreateReference, useUpdateReference } from './api';
 import { imageIn, PrintField, printProblem } from './print-field';
+import { shrinkImage } from './shrink-image';
 import { PrintImage } from './print-image';
 import { Suggestion } from './suggestion';
 import { useLinkTitle } from './use-link-title';
@@ -205,9 +207,13 @@ function ReferenceFormBody({
       const found = title || isPrint ? null : await linkTitle.waitFor(url);
       const input = { ...result.data, ...(found && { title: found }) };
       if (reference) await update.mutateAsync({ id: reference.id, input });
-      else if (isPrint && image)
-        await createPrint.mutateAsync({ image, input: result.data as CreatePrintInput });
-      else await create.mutateAsync(input as CreateReferenceInput); // parsed by createReferenceSchema above
+      else if (isPrint && image) {
+        const small = await shrinkImage(image).catch(() => null);
+        if (!small) return setErrors({ image: 'Não consegui abrir essa imagem. Escolha outra.' });
+        if (small.size > PRINT_MAX_BYTES)
+          return setErrors({ image: 'A imagem é grande demais. Escolha uma menor.' });
+        await createPrint.mutateAsync({ image: small, input: result.data as CreatePrintInput });
+      } else await create.mutateAsync(input as CreateReferenceInput); // parsed by createReferenceSchema above
       toast.success(
         reference ? 'Referência salva' : isPrint ? 'Print guardado' : 'Referência guardada',
       );

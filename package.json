@@ -17,6 +17,7 @@
     "prepare": "husky",
     "db:up": "docker compose up -d db",
     "db:backup": "node scripts/db-backup.mjs",
+    "db:backup:online": "node scripts/db-backup.mjs --online",
     "check:secrets": "node scripts/check-secrets.mjs"
   },
   "lint-staged": {

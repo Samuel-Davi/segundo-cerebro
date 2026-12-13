@@ -15,6 +15,7 @@ import {
 import type { Request, Response } from 'express';
 import { AppError } from '../common/app-error';
 import { CurrentUser } from '../common/current-user';
+import { RateLimiter } from '../common/rate-limiter';
 import { ApiZodBody, ApiZodResponse } from '../common/swagger';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { APP_CONFIG, type AppConfig } from '../config/config.module';
@@ -22,22 +23,16 @@ import { AuthService } from './auth.service';
 import { REFRESH_COOKIE, clearAuthCookies, setAuthCookies } from './cookies';
 import { Public } from './public.decorator';
 import { RegistrationEnabledGuard } from './registration-enabled.guard';
-import { RateLimiter } from './rate-limiter';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  private readonly perIp: RateLimiter;
-  private readonly perEmail: RateLimiter;
-
   constructor(
     private readonly service: AuthService,
     private readonly currentUser: CurrentUser,
+    private readonly limiter: RateLimiter,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
-  ) {
-    this.perIp = new RateLimiter(config.AUTH_RATE_LIMIT_MAX * 2, config.AUTH_RATE_LIMIT_TTL_MS);
-    this.perEmail = new RateLimiter(config.AUTH_RATE_LIMIT_MAX, config.AUTH_RATE_LIMIT_TTL_MS);
-  }
+  ) {}
 
   @Public()
   @Get('config')
@@ -60,7 +55,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthUser> {
-    this.limit(req, body.email);
+    await this.limit(req, body.email);
     const { user, tokens } = await this.service.register(body);
     setAuthCookies(res, tokens, this.config);
     return user;
@@ -77,10 +72,10 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthUser> {
-    this.limit(req, body.email);
+    await this.limit(req, body.email);
     const { user, tokens } = await this.service.login(body);
     setAuthCookies(res, tokens, this.config);
-    this.perEmail.reset(`email:${body.email}`);
+    await this.limiter.reset(`email:${body.email}`);
     return user;
   }
 
@@ -124,9 +119,11 @@ export class AuthController {
   }
 
   /** Per-IP and per-e-mail limits, so one address cannot be hammered from many IPs either. */
-  private limit(req: Request, email: string): void {
-    if (!this.perIp.allow(`ip:${req.ip}`) || !this.perEmail.allow(`email:${email}`)) {
-      throw AppError.tooManyRequests();
-    }
+  private async limit(req: Request, email: string): Promise<void> {
+    const { AUTH_RATE_LIMIT_MAX: max, AUTH_RATE_LIMIT_TTL_MS: windowMs } = this.config;
+    const allowed =
+      (await this.limiter.allow(`ip:${req.ip}`, max * 2, windowMs)) &&
+      (await this.limiter.allow(`email:${email}`, max, windowMs));
+    if (!allowed) throw AppError.tooManyRequests();
   }
 }

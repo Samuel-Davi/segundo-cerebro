@@ -38,10 +38,10 @@ import {
 } from '@segundo-cerebro/shared';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { RateLimiter } from '../auth/rate-limiter';
 import { AppError } from '../common/app-error';
 import { CurrentUser } from '../common/current-user';
 import { IdPipe } from '../common/id.pipe';
+import { RateLimiter } from '../common/rate-limiter';
 import { ApiIdParam, ApiZodBody, ApiZodResponse } from '../common/swagger';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { PageReader } from '../links/page-reader';
@@ -53,13 +53,11 @@ const MINUTE_MS = 60_000;
 @ApiTags('references')
 @Controller('references')
 export class ReferencesController {
-  /** Each preview makes this server open a page somewhere: nobody needs more than this by hand. */
-  private readonly previews = new RateLimiter(30, MINUTE_MS);
-
   constructor(
     private readonly service: ReferencesService,
     private readonly suggestions: SuggestionService,
     private readonly pages: PageReader,
+    private readonly limiter: RateLimiter,
     private readonly currentUser: CurrentUser,
   ) {}
 
@@ -84,7 +82,7 @@ export class ReferencesController {
   @UseInterceptors(
     FileInterceptor('image', { limits: { fileSize: PRINT_MAX_BYTES, files: 1, fields: 1 } }),
   )
-  @ApiOperation({ summary: 'Guarda um print (PNG, JPEG ou WebP de até 8 MB)' })
+  @ApiOperation({ summary: 'Guarda um print (PNG, JPEG ou WebP de até 4 MB)' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -126,7 +124,8 @@ export class ReferencesController {
   async preview(
     @Body(new ZodValidationPipe(linkPreviewInputSchema)) body: LinkPreviewInput,
   ): Promise<LinkPreview> {
-    if (!this.previews.allow(this.currentUser.id)) {
+    // Each preview makes this server open a page somewhere: nobody needs more than this by hand.
+    if (!(await this.limiter.allow(`preview:${this.currentUser.id}`, 30, MINUTE_MS))) {
       throw AppError.tooManyRequests('Muitos títulos em pouco tempo. Tente em um minuto.');
     }
     const { title } = await this.pages.read(body.url);

@@ -304,6 +304,18 @@ describe('prints', () => {
     expect(looked).toEqual([]);
   });
 
+  it('says so when a big image cannot be opened, and sends nothing', async () => {
+    vi.stubGlobal('createImageBitmap', () => Promise.reject(new Error('broken')));
+    const form = await openForm();
+    await userEvent.click(form.getByRole('radio', { name: 'Print' }));
+    const big = new File([new Uint8Array(1024 * 1024 + 1)], 'foto.jpg', { type: 'image/jpeg' });
+    await userEvent.upload(form.getByLabelText('Imagem'), big);
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    expect(await form.findByText(/Não consegui abrir essa imagem/)).toBeInTheDocument();
+    expect(sent).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+
   it('takes a pasted image from any field, but not a file that is no image', async () => {
     const form = await openForm();
     await userEvent.click(form.getByLabelText('Link'));

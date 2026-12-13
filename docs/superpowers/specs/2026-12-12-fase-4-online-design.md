@@ -1,6 +1,6 @@
 # Segundo Cérebro: fase 4 (online e no celular)
 
-Data: 2026-12-12. Situação: aguardando aprovação do Samuel.
+Data: 2026-12-12. Situação: aprovada pelo Samuel em 2026-12-12; passo 1 feito (ADR-012).
 
 ## Intenção
 
@@ -61,7 +61,7 @@ Dois projetos na Vercel, do mesmo repositório privado no GitHub. Só a `main` p
 
 ### Prints
 
-O limite por envio na Vercel é 4,5 MB. A imagem é reduzida no aparelho antes de enviar (até 2000 px no lado maior, WebP), e o limite da API cai de 8 MB para 4 MB. Assim, o espaço grátis da Neon (1 GB) rende milhares de prints.
+O limite por envio na Vercel é 4,5 MB. A imagem é reduzida no aparelho antes de enviar (até 2000 px no lado **menor**, para um print comprido continuar legível, em WebP), e o limite da API cai de 8 MB para 4 MB. Assim, o espaço grátis da Neon (1 GB) rende milhares de prints.
 
 ## Entregas
 

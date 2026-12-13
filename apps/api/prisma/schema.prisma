@@ -229,3 +229,13 @@ model PortfolioLearning {
   @@id([learningId, projectId])
   @@index([projectId])
 }
+
+// Attempts in the current window (login, signup, link titles, AI suggestions). In the database
+// because the API may run as several copies. The key is a keyed hash: no e-mail or IP is stored.
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+}
