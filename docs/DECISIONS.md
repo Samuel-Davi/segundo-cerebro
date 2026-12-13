@@ -209,7 +209,7 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 ## ADR-012: app online na Vercel e na Neon
 
-**Status:** aceita em 2026-12-12. Código pronto; a publicação depende do OK do Samuel em cada passo.
+**Status:** aceita em 2026-12-12. No ar desde 2026-12-13, com os dados do Samuel.
 
 **Contexto.** O Samuel quer registrar pelo celular, sem depender do computador ligado e sem custo. Desenho completo em `docs/superpowers/specs/2026-12-12-fase-4-online-design.md`.
 
@@ -227,3 +227,22 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 - `JWT_SECRET` também protege as chaves dos limites: trocá-lo encerra as sessões e zera as contagens.
 - O banco da Neon precisa ser **Postgres 16**: o `pg_dump` do container não lê versões mais novas.
 - O Dockerfile da API continua no repositório, como reserva se a função não servir.
+
+## ADR-013: app instalável, sem guardar dados no aparelho
+
+**Status:** aceita em 2026-12-13.
+
+**Contexto.** Aberto pelo ícone do celular, o app ainda mostrava a barra do navegador. É a entrega 2 da fase 4.
+
+**Decisão.**
+
+- `app/manifest.ts` e os ícones em PNG fazem o app abrir em janela própria. No iPhone, quem faz isso são as tags `apple-*` do `layout.tsx`.
+- `public/sw.js` guarda só `/offline.html` e `/theme.js`, e só responde quando a página não carrega. Nenhuma página ou resposta da API fica no aparelho. Mudou um dos dois arquivos? Troque a versão em `CACHE`.
+- Com o app aberto e sem conexão, uma faixa no topo avisa que não dá para salvar.
+- No Android, "Compartilhar" abre `/jardim?title=…&text=…&url=…`; o formulário é preenchido e o endereço é limpo em seguida. Nada é salvo sem a pessoa confirmar.
+- `theme.js` define a cor da barra do celular (`theme-color`), porque ela segue o tema escolhido no app, e não só o do sistema.
+
+**Consequências.**
+
+- O link compartilhado passa pelo endereço da página e pode aparecer nos registros de acesso da Vercel.
+- Imagens não podem ser compartilhadas direto para o jardim; o print continua sendo escolhido no formulário.

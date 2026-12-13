@@ -34,6 +34,9 @@ describe('page guard (proxy.ts)', () => {
       '/_next/image',
       '/favicon.ico',
       '/logo.png',
+      '/manifest.webmanifest',
+      '/sw.js',
+      '/offline.html',
     ]) {
       expect(pattern.test(path)).toBe(false);
     }

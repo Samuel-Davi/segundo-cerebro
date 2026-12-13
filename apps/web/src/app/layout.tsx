@@ -26,17 +26,15 @@ const piazzolla = localFont({
 export const metadata: Metadata = {
   title: { default: 'Segundo Cérebro', template: '%s · Segundo Cérebro' },
   description: 'Aprendizados, jardim digital e portfólio de carreira num só lugar.',
+  // The iPhone's version of the manifest: own window, short name under the icon.
+  appleWebApp: { capable: true, title: 'Cérebro', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    // The notebook's paper (--paper) in each theme.
-    { media: '(prefers-color-scheme: light)', color: '#f4ede1' },
-    { media: '(prefers-color-scheme: dark)', color: '#1d1712' },
-  ],
+  // theme-color is set by /theme.js: it follows the theme chosen in the app, not only the system's.
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

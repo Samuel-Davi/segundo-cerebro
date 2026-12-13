@@ -5,6 +5,8 @@ import type { LearningFilters, ReferenceKind } from '@segundo-cerebro/shared';
 export interface Panel {
   type: string;
   id?: string;
+  /** The form was filled by another app (Android's "Compartilhar"), not left half written. */
+  shared?: boolean;
 }
 
 /** The learning form's panel: `id` set means editing that learning. */
