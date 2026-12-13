@@ -2,7 +2,7 @@
 
 App pessoal local-first com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-Fase atual: **fase 3 (portfólio para recrutadores)**, com escrever, ver a prévia e baixar a página prontos e a página no ar em https://samuel-davi.github.io (ADR-010). Atualizar o que está no ar só com o OK do Samuel. Faltam as imagens dos projetos. A fase 2 (jardim) está completa. Na **fase 4 (online e no celular)**, o código para Vercel + Neon está pronto (ADR-012); criar o repositório, publicar e copiar dados são passos com o OK do Samuel, um a um. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+Fase atual: **fase 3 (portfólio para recrutadores)**, com escrever, ver a prévia e baixar a página prontos e a página no ar em https://samuel-davi.github.io (ADR-010). Atualizar o que está no ar só com o OK do Samuel. Faltam as imagens dos projetos. A fase 2 (jardim) está completa. Na **fase 4 (online e no celular)**, o app está no ar em https://segundo-cerebro-prco.vercel.app (ADR-012) com os dados do Samuel, e **é lá que vale o que ele registra**: o banco local virou cópia de trabalho. Só a `main` publica; push, publicação e qualquer escrita no banco online pedem o OK dele. Falta a entrega 2 (instalável no celular). Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 

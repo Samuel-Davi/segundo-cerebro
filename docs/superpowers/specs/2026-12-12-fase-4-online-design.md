@@ -1,6 +1,6 @@
 # Segundo Cérebro: fase 4 (online e no celular)
 
-Data: 2026-12-12. Situação: aprovada pelo Samuel em 2026-12-12; passo 1 feito (ADR-012).
+Data: 2026-12-12. Situação: aprovada pelo Samuel em 2026-12-12; passos 1 a 5 feitos em 2026-12-13 (ADR-012); falta o teste no celular.
 
 ## Intenção
 
