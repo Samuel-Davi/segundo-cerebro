@@ -18,6 +18,7 @@
     "db:up": "docker compose up -d db",
     "db:backup": "node scripts/db-backup.mjs",
     "db:backup:online": "node scripts/db-backup.mjs --online",
+    "password:reset": "node scripts/reset-password.mjs",
     "check:secrets": "node scripts/check-secrets.mjs"
   },
   "lint-staged": {
