@@ -66,7 +66,7 @@ Cada segredo é um texto próprio, gerado com `openssl rand -base64 48`. O cadas
 pnpm db:backup       # grava backups/segundo-cerebro-AAAA-MM-DD.sql
 ```
 
-O app online tem o seu: `pnpm db:backup:online` grava `backups/segundo-cerebro-online-AAAA-MM-DD.sql`. Antes, crie o arquivo `.env.online` na raiz (fora do git) com `ONLINE_DATABASE_URL=` e o endereço direto do banco na Neon.
+O app online tem o seu: `pnpm db:backup:online` grava `backups/segundo-cerebro-online-AAAA-MM-DD.sql`. Antes, crie o arquivo `.env.production` na raiz (fora do git) com `DIRECT_URL=` e o endereço direto do banco na Neon.
 
 O comando precisa do container `segundo-cerebro-db` de pé (`pnpm db:up`). A pasta `backups/` fica fora do git.
 

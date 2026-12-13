@@ -4,8 +4,8 @@
 //   pnpm db:backup:online   the online one, to backups/segundo-cerebro-online-YYYY-MM-DD.sql
 //
 // Runs pg_dump inside the project's own Postgres container (segundo-cerebro-db). Never touches
-// the Routinely container or its port. The online address is read from ONLINE_DATABASE_URL in
-// .env.online (git-ignored): the direct one, not the pooled one. It is never printed, and reaches
+// the Routinely container or its port. The online address is read from DIRECT_URL in
+// .env.production (git-ignored): the direct one, not the pooled one. It is never printed, and reaches
 // pg_dump through the environment, so it does not show in the list of processes.
 import { spawnSync } from 'node:child_process';
 import {
@@ -36,13 +36,13 @@ function fail(message) {
 
 /** What pg_dump reads from the environment to reach the online database. */
 function onlineConnection() {
-  const envFile = join(root, '.env.online');
+  const envFile = join(root, '.env.production');
   const line = existsSync(envFile)
-    ? /^ONLINE_DATABASE_URL=(.+)$/m.exec(readFileSync(envFile, 'utf8'))
+    ? /^DIRECT_URL=(.+)$/m.exec(readFileSync(envFile, 'utf8'))
     : null;
-  if (!line) fail('coloque ONLINE_DATABASE_URL=… no arquivo .env.online, na raiz do projeto.');
+  if (!line) fail('coloque DIRECT_URL=… no arquivo .env.production, na raiz do projeto.');
   const address = line[1].trim().replace(/^['"]|['"]$/g, '');
-  if (!URL.canParse(address)) fail('o endereço em ONLINE_DATABASE_URL não é válido.');
+  if (!URL.canParse(address)) fail('o endereço em DIRECT_URL não é válido.');
   const url = new URL(address);
   return {
     PGHOST: url.hostname,

@@ -19,6 +19,7 @@ import {
 import { useLogout, useMe } from '@/features/auth/api';
 import { errorMessage } from '@/lib/api-client';
 import { useUpdateMe } from './api';
+import { PasswordSection } from './password-section';
 import { Section } from './section';
 import { ThemesSection } from './themes-section';
 
@@ -60,6 +61,7 @@ export function SettingsScreen() {
           <ThemeSwitch className="max-w-xs" />
         </Section>
         <ThemesSection />
+        {me.data ? <PasswordSection email={me.data.email} /> : null}
         <LogoutSection />
       </div>
     </>
