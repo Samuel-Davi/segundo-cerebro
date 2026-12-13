@@ -13,7 +13,7 @@ import {
   type Reference,
   type ReferenceSuggestion,
 } from '@segundo-cerebro/shared';
-import { useState, type ClipboardEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ClipboardEvent, type FormEvent } from 'react';
 import {
   FormSheet,
   Input,
@@ -25,7 +25,7 @@ import {
   type FormSheetControls,
 } from '@/components/ui';
 import { useThemes } from '@/features/themes/api';
-import { stillThere, ThemePicker, type ThemeChoice } from '@/features/themes/theme-picker';
+import { stillThere, ThemePicker } from '@/features/themes/theme-picker';
 import { errorMessage } from '@/lib/api-client';
 import { REFERENCE_KIND_LABEL } from '@/lib/labels';
 import {
@@ -40,6 +40,7 @@ import { useCreatePrint, useCreateReference, useUpdateReference } from './api';
 import { imageIn, PrintField, printProblem } from './print-field';
 import { shrinkImage } from './shrink-image';
 import { PrintImage } from './print-image';
+import { newReferenceDraft, type ReferenceDraft } from './reference-draft';
 import { Suggestion } from './suggestion';
 import { useLinkTitle } from './use-link-title';
 
@@ -66,6 +67,7 @@ export function ReferenceFormPanel({ references }: { references: Reference[] }) 
       title={editing ? 'Editar referência' : 'Guardar referência'}
       formId={FORM_ID}
       dirty={draft.dirty}
+      recoveredNotice={panel?.shared ? 'Compartilhado de outro app.' : undefined}
       onDrop={draft.drop}
     >
       {(form) => <ReferenceFormBody reference={editing} form={form} draftKey={key} />}
@@ -85,16 +87,6 @@ const TITLE_HINT = {
   missing: 'A página não informou o título. Sem ele, a lista mostra o endereço.',
 };
 
-interface ReferenceDraft extends ThemeChoice {
-  what: (typeof WHAT)[number]['value'];
-  /** The file itself cannot be a draft; its name marks the form as changed. */
-  imageName: string;
-  url: string;
-  kind: LinkKind;
-  title: string;
-  whyKeep: string;
-}
-
 type FieldErrors = Partial<Record<'image' | 'url' | 'title' | 'whyKeep', string>>;
 
 function ReferenceFormBody({
@@ -113,14 +105,15 @@ function ReferenceFormBody({
   const update = useUpdateReference();
   const [image, setImage] = useState<File | null>(null);
   const [values, change] = useDraft<ReferenceDraft>(key, {
-    what: reference?.kind === 'PRINT' ? 'print' : 'link',
-    imageName: '',
-    url: reference?.url ?? '',
-    kind: !reference || reference.kind === 'PRINT' ? 'ARTICLE' : reference.kind,
-    title: reference?.title ?? '',
-    whyKeep: reference?.whyKeep ?? '',
-    themeIds: reference?.themes.map((theme) => theme.id) ?? [],
-    newTheme: '',
+    ...newReferenceDraft,
+    ...(reference && {
+      what: reference.kind === 'PRINT' ? 'print' : 'link',
+      url: reference.url ?? '',
+      kind: reference.kind === 'PRINT' ? 'ARTICLE' : reference.kind,
+      title: reference.title ?? '',
+      whyKeep: reference.whyKeep ?? '',
+      themeIds: reference.themes.map((theme) => theme.id),
+    }),
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useFocusFirstInvalid(errors);
@@ -132,6 +125,12 @@ function ReferenceFormBody({
   });
   /** A title the person wrote is theirs: nothing to look for, nothing to say about it. */
   const ownTitle = Boolean(values.title.trim()) && values.title !== linkTitle.found;
+
+  // A link shared from another app is already there when the form opens: nobody pastes it.
+  useEffect(() => {
+    if (!isPrint && values.url && !values.title.trim()) linkTitle.look(values.url);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only what the form opened with
+  }, []);
 
   const chooseImage = (file: File) => {
     const problem = printProblem(file);

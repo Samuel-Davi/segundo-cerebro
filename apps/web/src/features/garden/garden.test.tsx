@@ -7,6 +7,7 @@ import { renderWithProviders } from '@/test/render';
 import { API, server } from '@/test/server';
 import { GardenScreen } from './garden-screen';
 import { searchReferences, siteOf, titleOf } from './search';
+import { readShared } from './shared';
 
 const NOW = '2026-12-12T12:00:00.000Z';
 const dados: Theme = { id: uuid(20), name: 'Dados', color: 'teal', createdAt: NOW };
@@ -394,5 +395,49 @@ describe('suggestion of the AI', () => {
     );
     await userEvent.click(suggest);
     await waitFor(() => expect(form.getByLabelText('Novo tema')).toHaveValue('Tipografia'));
+  });
+});
+
+describe('sharing from another app (Android)', () => {
+  const shared = (params: Record<string, string>) =>
+    readShared(`?${new URLSearchParams(params).toString()}`);
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('finds the link wherever the other app put it', () => {
+    const link = 'https://example.com/a?b=1';
+    expect(shared({ url: link, title: 'Um artigo' })).toMatchObject({
+      url: link,
+      title: 'Um artigo',
+    });
+    expect(shared({ text: `Olha isso: ${link}.` })).toEqual({ url: link, title: '', whyKeep: '' });
+    expect(shared({ title: link, text: link })).toMatchObject({ url: link, title: '' });
+  });
+
+  it('keeps the words when there is no link, and never a dangerous address', () => {
+    expect(shared({ text: 'Uma frase boa' })).toEqual({
+      url: '',
+      title: '',
+      whyKeep: 'Uma frase boa',
+    });
+    expect(shared({ url: 'javascript:alert(1)' })?.url).toBe('');
+    expect(readShared('')).toBeNull();
+    expect(readShared('?outra=coisa')).toBeNull();
+  });
+
+  it('opens the form filled, looks for the title and cleans the address', async () => {
+    const link = 'https://example.com/novo';
+    titles[link] = 'Título da página';
+    window.history.replaceState(null, '', `/jardim?text=${encodeURIComponent(link)}`);
+    renderWithProviders(<GardenScreen />);
+    const form = within(await screen.findByRole('dialog', { name: 'Guardar referência' }));
+    expect(form.getByLabelText('Link')).toHaveValue(link);
+    expect(form.getByText('Compartilhado de outro app.')).toBeInTheDocument();
+    await waitFor(() => expect(form.getByLabelText(/^Título/)).toHaveValue('Título da página'));
+    expect(looked).toEqual([link]);
+    expect(window.location.search).toBe('');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toMatchObject({ url: link, title: 'Título da página' });
   });
 });

@@ -54,6 +54,11 @@
   --nav-height: 3.5rem;
   --sidebar-width: 15rem;
   --tabbar-height: 4rem;
+  /* Taken by the "no internet" bar at the top, while there is one. */
+  --offline-height: 0px;
+}
+:root:has([data-offline]) {
+  --offline-height: calc(2.25rem + env(safe-area-inset-top));
 }
 
 :root[data-theme='dark'] {

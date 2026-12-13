@@ -12,6 +12,8 @@ interface FormSheetProps {
   formId: string;
   /** Something was typed and not saved. Read on opening too: then it is a recovered draft. */
   dirty: boolean;
+  /** Said on opening a form that already has something in it. */
+  recoveredNotice?: string;
   /** Saved or discarded: forget what was typed. */
   onDrop: () => void;
   /** The form is not ready to be saved (still loading what it edits). */
@@ -33,6 +35,7 @@ export function FormSheet({
   title,
   formId,
   dirty,
+  recoveredNotice = 'Rascunho recuperado.',
   onDrop,
   disabled,
   children,
@@ -68,7 +71,7 @@ export function FormSheet({
       onClose={requestClose}
       placement="side"
       title={title}
-      description={recovered ? 'Rascunho recuperado.' : undefined}
+      description={recovered ? recoveredNotice : undefined}
       footer={
         asking ? (
           <>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sem internet · Segundo Cérebro</title>
+    <link rel="icon" href="data:," />
+    <script src="/theme.js"></script>
+    <style>
+      /* The notebook's colours, copied from src/app/globals.css: this page stands alone. */
+      :root {
+        color-scheme: light;
+        --paper: #f4ede1;
+        --ink: #2b2118;
+        --ink-muted: #6b5a4a;
+        --stamp: #a8442a;
+        --stamp-ink-on: #fffaf2;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --paper: #1d1712;
+        --ink: #efe5d4;
+        --ink-muted: #bcab95;
+        --stamp: #e58a66;
+        --stamp-ink-on: #1d1712;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-content: center;
+        justify-items: start;
+        box-sizing: border-box;
+        padding: 1.5rem;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      h1 {
+        margin: 0;
+        font:
+          600 1.75rem/1.2 Georgia,
+          'Times New Roman',
+          serif;
+      }
+      p {
+        margin: 0.5rem 0 1.5rem;
+        max-width: 20rem;
+        color: var(--ink-muted);
+      }
+      button {
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--stamp);
+        color: var(--stamp-ink-on);
+        font: inherit;
+        font-weight: 600;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--stamp);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sem internet</h1>
+    <p>O app precisa de conexão para abrir. Seus registros estão guardados.</p>
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
+    <script>
+      // Tries by itself: phones do not always say when the connection is back.
+      setInterval(() => {
+        fetch('/offline.html', { method: 'HEAD', cache: 'no-store' })
+          .then(() => location.reload())
+          .catch(() => undefined);
+      }, 5000);
+    </script>
+  </body>
+</html>

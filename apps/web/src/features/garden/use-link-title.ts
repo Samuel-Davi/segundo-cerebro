@@ -24,7 +24,13 @@ export function useLinkTitle(
   const [found, setFound] = useState('');
   const foundRef = useRef('');
   const last = useRef<Lookup | null>(null);
-  useEffect(() => () => last.current?.controller.abort(), []);
+  useEffect(
+    () => () => {
+      last.current?.controller.abort();
+      last.current = null;
+    },
+    [],
+  );
 
   const look = (typed: string): Lookup | null => {
     const url = completeUrl(typed);

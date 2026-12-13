@@ -26,6 +26,7 @@ import { GardenViews } from './garden-views';
 import { ReferenceFormPanel } from './reference-form';
 import { ReferenceItem, referenceRowId } from './reference-item';
 import { searchReferences, titleOf } from './search';
+import { useSharedReference } from './shared';
 
 const KEEP_BUTTON_ID = 'guardar-referencia';
 
@@ -38,6 +39,8 @@ export function GardenScreen() {
   const [deleting, setDeleting] = useState<Reference | null>(null);
   /** Where the keyboard goes once a deleted line, and the button that deleted it, are gone. */
   const [landing, setLanding] = useState<{ id: string } | null>(null);
+
+  useSharedReference();
 
   useEffect(() => {
     if (landing)

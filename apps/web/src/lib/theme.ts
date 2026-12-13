@@ -7,6 +7,8 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'segundo-cerebro:theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
+/** The phone's bar above the installed app: --paper in each theme, as public/theme.js has it. */
+const PAPER = { light: '#f4ede1', dark: '#1d1712' };
 const listeners = new Set<() => void>();
 
 function readChoice(): ThemeChoice {
@@ -21,7 +23,9 @@ function readChoice(): ThemeChoice {
 /** Puts the resolved theme on <html> (the same rule public/theme.js applies before paint). */
 export function applyTheme(choice: ThemeChoice): void {
   const dark = choice === 'dark' || (choice === 'system' && window.matchMedia(DARK_QUERY).matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', PAPER[theme]);
 }
 
 function subscribe(listener: () => void) {

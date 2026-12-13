@@ -19,7 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Pular para o conteúdo
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-(--sidebar-width) flex-col border-r border-shell-edge bg-shell md:flex">
+      <aside className="fixed top-(--offline-height) bottom-0 left-0 z-40 hidden w-(--sidebar-width) flex-col border-r border-shell-edge bg-shell md:flex">
         <div className="flex h-(--nav-height) items-center px-4">
           <Wordmark />
         </div>
@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="material sticky top-0 z-40 border-b border-separator md:hidden">
+      <header className="material sticky top-(--offline-height) z-40 border-b border-separator pt-[env(safe-area-inset-top)] md:hidden">
         <div className="flex h-(--nav-height) items-center gap-2 px-4">
           <Wordmark />
           <div className="ml-auto flex items-center gap-1">
