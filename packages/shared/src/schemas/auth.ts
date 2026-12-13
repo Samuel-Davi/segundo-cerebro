@@ -52,6 +52,18 @@ export const loginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
+/** The current one is not checked for strength: it may be older than the rules. */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Informe a senha atual').max(PASSWORD_MAX_LENGTH),
+    newPassword: passwordSchema,
+  })
+  .refine((input) => input.newPassword !== input.currentPassword, {
+    path: ['newPassword'],
+    message: 'A nova senha precisa ser diferente da atual',
+  });
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
 export const authUserSchema = z.object({
   id: idSchema,
   email: z.string(),

@@ -76,6 +76,53 @@ describe('SettingsScreen', () => {
     expect(patches).toEqual([]);
   });
 
+  describe('password', () => {
+    const fill = async (current: string, next: string, again = next) => {
+      await userEvent.type(await screen.findByLabelText('Senha atual'), current);
+      await userEvent.type(screen.getByLabelText('Nova senha'), next);
+      await userEvent.type(screen.getByLabelText('Repita a nova senha'), again);
+      await userEvent.click(screen.getByRole('button', { name: 'Trocar senha' }));
+    };
+
+    it('changes it and clears the fields', async () => {
+      const bodies: unknown[] = [];
+      server.use(
+        http.put(`${API}/auth/password`, async ({ request }) => {
+          bodies.push(await request.json());
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+      renderWithProviders(<SettingsScreen />);
+      await fill('antiga-12345', 'nova-frase-67890');
+      expect(await screen.findByText('Senha trocada')).toBeInTheDocument();
+      expect(bodies).toEqual([
+        { currentPassword: 'antiga-12345', newPassword: 'nova-frase-67890' },
+      ]);
+      expect(screen.getByLabelText('Senha atual')).toHaveValue('');
+    });
+
+    it('catches a typo before sending', async () => {
+      renderWithProviders(<SettingsScreen />);
+      await fill('antiga-12345', 'nova-frase-67890', 'nova-frase-67891');
+      expect(await screen.findByText('As duas senhas estão diferentes')).toBeInTheDocument();
+    });
+
+    it('says when the current one is wrong', async () => {
+      server.use(
+        http.put(`${API}/auth/password`, () =>
+          HttpResponse.json(
+            { statusCode: 400, code: 'WRONG_PASSWORD', message: 'A senha atual não confere.' },
+            { status: 400 },
+          ),
+        ),
+      );
+      renderWithProviders(<SettingsScreen />);
+      await fill('errada-12345', 'nova-frase-67890');
+      expect(await screen.findByText('A senha atual não confere.')).toBeInTheDocument();
+      expect(screen.getByLabelText('Senha atual')).toHaveFocus();
+    });
+  });
+
   it('signs out with "Sair" and goes to the login', async () => {
     let loggedOut = false;
     server.use(

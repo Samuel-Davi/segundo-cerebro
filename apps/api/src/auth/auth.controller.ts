@@ -1,13 +1,26 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Post,
+  Put,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   authConfigSchema,
   authUserSchema,
+  changePasswordSchema,
   loginSchema,
   registerSchema,
   userSchema,
   type AuthConfig,
   type AuthUser,
+  type ChangePasswordInput,
   type LoginInput,
   type RegisterInput,
   type User,
@@ -105,6 +118,21 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
     await this.service.logout(this.cookie(req, REFRESH_COOKIE));
     clearAuthCookies(res, this.config);
+  }
+
+  @Put('password')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Troca a senha e encerra a sessão nos outros aparelhos' })
+  @ApiZodBody(changePasswordSchema)
+  async changePassword(
+    @Body(new ZodValidationPipe(changePasswordSchema)) body: ChangePasswordInput,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const { AUTH_RATE_LIMIT_MAX: max, AUTH_RATE_LIMIT_TTL_MS: windowMs } = this.config;
+    const key = `password:${this.currentUser.id}`;
+    if (!(await this.limiter.allow(key, max, windowMs))) throw AppError.tooManyRequests();
+    setAuthCookies(res, await this.service.changePassword(this.currentUser.id, body), this.config);
+    await this.limiter.reset(key);
   }
 
   @Get('me')

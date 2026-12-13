@@ -46,6 +46,17 @@ export class AuthRepository {
     });
   }
 
+  /** The new password and the end of every session that the old one opened, together. */
+  async changePassword(userId: string, passwordHash: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+  }
+
   async deleteExpired(now: Date): Promise<void> {
     await this.prisma.refreshToken.deleteMany({ where: { expiresAt: { lt: now } } });
   }

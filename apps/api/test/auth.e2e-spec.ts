@@ -3,7 +3,7 @@ import request from 'supertest';
 import { APP_CONFIG } from '../src/config/config.module';
 import { loadEnv } from '../src/config/env';
 import type { PrismaService } from '../src/prisma/prisma.service';
-import { createTestApp, resetDatabase } from './test-app';
+import { agentFor, createTestApp, resetDatabase } from './test-app';
 
 const credentials = { email: 'ana@example.com', password: 'cavalo-azul-42' };
 
@@ -217,6 +217,57 @@ describe('Authentication rate limit (e2e)', () => {
       ),
     );
     expect(statuses.filter(({ status }) => status === 401)).toHaveLength(4);
+  });
+});
+
+describe('Changing the password (e2e)', () => {
+  const OLD = 'cavalo-azul-42';
+  const NEW = 'uma-frase-bem-longa-77';
+  const email = 'troca@example.com';
+  let app: INestApplication;
+  let prisma: PrismaService;
+
+  beforeAll(async () => {
+    ({ app, prisma } = await createTestApp((builder) =>
+      builder.overrideProvider(APP_CONFIG).useValue({ ...loadEnv(), AUTH_RATE_LIMIT_MAX: 4 }),
+    ));
+  });
+  beforeEach(() => resetDatabase(prisma));
+  afterAll(() => app.close());
+
+  const change = (agent: ReturnType<typeof agentFor>, currentPassword: string, newPassword = NEW) =>
+    agent.put('/auth/password').send({ currentPassword, newPassword });
+
+  it('keeps this device in, signs the others out, and only the new one opens the app', async () => {
+    const here = agentFor(app);
+    const there = agentFor(app);
+    const stranger = agentFor(app);
+    await here.post('/auth/register').send({ email, password: OLD }).expect(201);
+    await there.post('/auth/login').send({ email, password: OLD }).expect(200);
+    await stranger
+      .post('/auth/register')
+      .send({ email: 'outra@example.com', password: OLD })
+      .expect(201);
+
+    await change(here, OLD).expect(204);
+    await here.post('/auth/refresh').expect(200);
+    await there.post('/auth/refresh').expect(401);
+    await stranger.post('/auth/refresh').expect(200);
+    await agentFor(app).post('/auth/login').send({ email, password: OLD }).expect(401);
+    await agentFor(app).post('/auth/login').send({ email, password: NEW }).expect(200);
+  });
+
+  it('refuses without a session, a wrong current password, a weak or an equal new one', async () => {
+    await change(agentFor(app), OLD).expect(401);
+    const agent = agentFor(app);
+    await agent.post('/auth/register').send({ email, password: OLD }).expect(201);
+    expect((await change(agent, OLD, 'curta1').expect(400)).body.code).toBe('VALIDATION_ERROR');
+    expect((await change(agent, OLD, OLD).expect(400)).body.code).toBe('VALIDATION_ERROR');
+    for (let n = 0; n < 4; n += 1) {
+      expect((await change(agent, 'errada-123456').expect(400)).body.code).toBe('WRONG_PASSWORD');
+    }
+    await change(agent, OLD).expect(429);
+    await agentFor(app).post('/auth/login').send({ email, password: OLD }).expect(200);
   });
 });
 

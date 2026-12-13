@@ -5,6 +5,7 @@ import { hash, verify, type Algorithm } from '@node-rs/argon2';
 import type {
   AuthConfig,
   AuthUser,
+  ChangePasswordInput,
   LoginInput,
   RegisterInput,
   User,
@@ -110,6 +111,19 @@ export class AuthService {
     if (!refreshToken) return;
     const stored = await this.repository.findRefreshToken(sha256(refreshToken));
     if (stored) await this.repository.revokeFamily(stored.familyId);
+  }
+
+  /** Every other device is signed out; the one that asked gets a new session. */
+  async changePassword(userId: string, input: ChangePasswordInput): Promise<SessionTokens> {
+    const user = await this.repository.findUserById(userId);
+    if (!user) throw AppError.unauthenticated();
+    const ok =
+      !!user.passwordHash &&
+      (await verify(user.passwordHash, input.currentPassword).catch(() => false));
+    // Not a 401: the session is fine, so the app must not try to renew it.
+    if (!ok) throw new AppError('WRONG_PASSWORD', 'A senha atual não confere.');
+    await this.repository.changePassword(userId, await hashPassword(input.newPassword));
+    return this.issue(userId, randomUUID());
   }
 
   async me(userId: string): Promise<User> {

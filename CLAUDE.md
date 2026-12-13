@@ -19,7 +19,7 @@ Fase atual: **fase 3 (portfólio para recrutadores)**, com escrever, ver a prév
 packages/shared   schemas zod (auth, usuário, erros, temas, aprendizados, projetos, referências), cores de tema, week.ts (hoje e semana no fuso)
 apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/auth        cookies first-party, refresh token com rotação, rate limit, guarda de cadastro
-  src/users       PATCH /users/me (nome, fuso, senha)
+  src/users       PATCH /users/me (nome e fuso); a senha é PUT /auth/password, que encerra as outras sessões
   src/themes      GET/POST /themes, PATCH/DELETE /themes/:id
   src/learnings   /learnings (filtros, /stats) e PUT/DELETE /learnings/:id/projects/:projectId (carimbo)
   src/projects    /projects (fixados e ordem, /order) e /projects/:id (com os aprendizados ligados)
@@ -54,7 +54,7 @@ pnpm lint && pnpm typecheck && pnpm test
 pnpm test:e2e       # API com supertest, banco segundo_cerebro_test
 pnpm build
 pnpm db:backup      # pg_dump para backups/segundo-cerebro-AAAA-MM-DD.sql
-pnpm db:backup:online # o mesmo, do banco online (endereço em .env.online)
+pnpm db:backup:online # o mesmo, do banco online (DIRECT_URL em .env.production)
 pnpm check:secrets  # rodar depois de pnpm build
 ```
 

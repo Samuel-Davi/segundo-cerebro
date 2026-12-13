@@ -39,6 +39,8 @@ interface RequestOptions<TSchema extends z.ZodType | undefined> {
 
 type Result<TSchema> = TSchema extends z.ZodType ? z.output<TSchema> : void;
 
+const SESSION_AUTH_PATHS = ['/auth/me', '/auth/password'];
+
 let refreshInFlight: Promise<boolean> | null = null;
 let onSessionExpired: (() => void) | null = null;
 
@@ -88,8 +90,9 @@ export async function apiRequest<TSchema extends z.ZodType | undefined = undefin
   try {
     response = await send();
     // The access token lasts minutes: on 401, rotate the session once and replay the request.
-    // (A 401 from /auth/login means "wrong password", not "expired"; /auth/me is a normal read.)
-    if (response.status === 401 && (path === '/auth/me' || !path.startsWith('/auth/'))) {
+    // (A 401 from /auth/login means "wrong password", not "expired"; these two need a session.)
+    const needsSession = !path.startsWith('/auth/') || SESSION_AUTH_PATHS.includes(path);
+    if (response.status === 401 && needsSession) {
       if (await refreshSession()) response = await send();
       if (response.status === 401) onSessionExpired?.();
     }
