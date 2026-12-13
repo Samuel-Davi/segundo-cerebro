@@ -44,6 +44,7 @@ describe('Projects (e2e)', () => {
       name: 'Routinely',
       description: 'Rotinas',
       url: 'https://github.com/x/routinely',
+      pinned: false,
       plannedCount: 0,
       appliedCount: 0,
       createdAt: expect.any(String),
@@ -67,6 +68,50 @@ describe('Projects (e2e)', () => {
     for (const name of ['Zeta', 'beta', 'Álbum']) await createProject(agent, { name });
     const names = (await agent.get('/projects').expect(200)).body.map((p: Project) => p.name);
     expect(names).toEqual(['Álbum', 'beta', 'Zeta']);
+  });
+
+  it('keeps the chosen order, with pinned projects first and new ones last', async () => {
+    const agent = await signedIn();
+    const [a, b, c] = [
+      await createProject(agent, { name: 'A' }),
+      await createProject(agent, { name: 'B' }),
+      await createProject(agent, { name: 'C' }),
+    ];
+    const names = async () =>
+      ((await agent.get('/projects').expect(200)).body as Project[]).map(({ name }) => name);
+
+    const moved = await agent
+      .put('/projects/order')
+      .send({ projectIds: [c.id, a.id, b.id] })
+      .expect(200);
+    expect((moved.body as Project[]).map(({ name }) => name)).toEqual(['C', 'A', 'B']);
+    await createProject(agent, { name: 'AA' });
+    expect(await names()).toEqual(['C', 'A', 'B', 'AA']);
+
+    const pinned = await agent.patch(`/projects/${b.id}`).send({ pinned: true }).expect(200);
+    expect(pinned.body.pinned).toBe(true);
+    expect(await names()).toEqual(['B', 'C', 'A', 'AA']);
+    // Unpinned, it goes back to its place.
+    await agent.patch(`/projects/${b.id}`).send({ pinned: false }).expect(200);
+    expect(await names()).toEqual(['C', 'A', 'B', 'AA']);
+  });
+
+  it("rejects an order that is not exactly the user's projects", async () => {
+    const owner = await signedIn();
+    const intruder = await signedIn();
+    const a = await createProject(owner, { name: 'A' });
+    const b = await createProject(owner, { name: 'B' });
+    const order = (agent: Agent, projectIds: string[]) =>
+      agent.put('/projects/order').send({ projectIds });
+    expect((await order(owner, [b.id]).expect(409)).body.code).toBe('PROJECTS_CHANGED');
+    await order(owner, [a.id, a.id]).expect(400);
+    await order(intruder, [b.id, a.id]).expect(409);
+    await intruder.patch(`/projects/${b.id}`).send({ pinned: true }).expect(404);
+    const list = (await owner.get('/projects').expect(200)).body as Project[];
+    expect(list.map(({ name, pinned }) => [name, pinned])).toEqual([
+      ['A', false],
+      ['B', false],
+    ]);
   });
 
   it('edits and clears description and url', async () => {

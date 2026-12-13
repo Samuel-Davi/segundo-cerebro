@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, isoDateTimeSchema, webUrlSchema } from './common';
+import { idSchema, isoDateTimeSchema, uniqueIds, webUrlSchema } from './common';
 import { learningLinkSchema, learningSchema } from './learning';
 
 const projectNameSchema = z
@@ -26,10 +26,17 @@ export const updateProjectSchema = createProjectSchema
   .extend({
     description: descriptionSchema.nullable(),
     url: projectUrlSchema.nullable(),
+    pinned: z.boolean(),
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, 'Informe ao menos um campo');
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
+
+/** Every project of the user, in the new order. Pinned ones stay first whatever the order says. */
+export const projectOrderSchema = z.object({
+  projectIds: uniqueIds(500, 'Máximo de 500 projetos'),
+});
+export type ProjectOrderInput = z.infer<typeof projectOrderSchema>;
 
 const countSchema = z.number().int().nonnegative();
 
@@ -38,6 +45,7 @@ export const projectSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   url: z.string().nullable(),
+  pinned: z.boolean(),
   plannedCount: countSchema,
   appliedCount: countSchema,
   createdAt: isoDateTimeSchema,

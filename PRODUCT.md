@@ -30,7 +30,7 @@ O aprendizado não para numa anotação: ele aponta para os **projetos** onde va
 - Fase 0 pronta: login com conta, barra lateral (Aprendizados, Jardim, Portfólio, Ajustes), temas compartilhados (API), Ajustes (nome, fuso, tema claro/escuro).
 - Fase 1 pronta: aprendizados com fonte, ideia, como aplicar, temas e projetos ligados; projetos com página própria; status por ligação "quero aplicar" / "apliquei em [data]"; contadores (total, temas, aplicados, % aplicado, desta semana).
 - Fase 2 pronta: jardim digital. Guardar links e prints com o porquê, temas e busca; título automático; sugestão de tipo e temas pela IA; mapa por tema, que junta aprendizados, jardim e projetos.
-- Fase 3 (em andamento): portfólio para **recrutadores**, e o objetivo é que entrem em contato. Pronto: apresentação, até 5 projetos com história e aprendizados aplicados, prévia e download da página. Falta: imagens e publicação.
+- Fase 3 (em andamento): portfólio para **recrutadores**, e o objetivo é que entrem em contato. Pronto: apresentação, até 5 projetos com história e aprendizados aplicados, prévia, download e página publicada em https://samuel-davi.github.io. Falta: imagens e publicar pelo próprio app.
 - Adiado: revisão semanal com IA (resumo + 3 itens para aplicar).
 - IA: Gemini com cota diária dividida com o Routinely; sempre com alternativa sem IA.
 - UI em pt-BR.

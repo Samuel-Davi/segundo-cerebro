@@ -18,6 +18,7 @@ const routinely: Project = {
   name: 'Routinely',
   description: 'Rotina e hábitos',
   url: 'https://github.com/x/routinely',
+  pinned: false,
   plannedCount: 3,
   appliedCount: 5,
   createdAt: NOW,
@@ -44,6 +45,7 @@ let posts: unknown[];
 let patches: unknown[];
 let puts: unknown[];
 let deletes: number;
+let orders: string[][];
 
 beforeEach(() => {
   router.replace.mockClear();
@@ -61,6 +63,7 @@ beforeEach(() => {
   patches = [];
   puts = [];
   deletes = 0;
+  orders = [];
   server.use(
     http.get(`${API}/projects`, () => HttpResponse.json(projects)),
     http.get(`${API}/projects/${routinely.id}`, () => HttpResponse.json(detail)),
@@ -94,6 +97,12 @@ beforeEach(() => {
       patches.push(body);
       detail = { ...detail, ...body };
       return HttpResponse.json({ ...routinely, ...body });
+    }),
+    http.put(`${API}/projects/order`, async ({ request }) => {
+      const { projectIds } = (await request.json()) as { projectIds: string[] };
+      orders.push(projectIds);
+      projects = projectIds.map((id) => projects.find((project) => project.id === id)!);
+      return HttpResponse.json(projects);
     }),
     http.delete(`${API}/projects/${routinely.id}`, () => {
       deletes += 1;
@@ -159,6 +168,70 @@ describe('ProjectsScreen', () => {
       await within(dialog).findByText('Você já tem um projeto com esse nome.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+});
+
+describe('order of the projects', () => {
+  const fluxo: Project = { ...routinely, id: uuid(32), name: 'Fluxo' };
+  const jarvis: Project = { ...routinely, id: uuid(33), name: 'Jarvis', pinned: true };
+  const names = () =>
+    screen
+      .getAllByRole('listitem')
+      .map((row) => /Routinely|Fluxo|Jarvis/.exec(row.textContent)?.[0]);
+
+  it('pins a project to the top and says so', async () => {
+    projects = [fluxo, routinely];
+    server.use(
+      http.patch(`${API}/projects/${routinely.id}`, async ({ request }) => {
+        patches.push(await request.json());
+        projects = [{ ...routinely, pinned: true }, fluxo];
+        return HttpResponse.json(projects[0]);
+      }),
+    );
+    renderWithProviders(<ProjectsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Fixar Routinely no topo' }));
+    expect(await screen.findByText('Routinely fixado no topo.')).toBeInTheDocument();
+    expect(patches).toEqual([{ pinned: true }]);
+    expect(names()).toEqual(['Routinely', 'Fluxo']);
+    expect(screen.getByRole('button', { name: 'Desafixar Routinely' })).toHaveFocus();
+  });
+
+  it('moves with the arrows, saving every project, and keeps pinned ones first', async () => {
+    projects = [jarvis, fluxo, routinely];
+    renderWithProviders(<ProjectsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mudar ordem' }));
+    // The first unpinned project cannot go above the pinned ones.
+    await userEvent.click(screen.getByRole('button', { name: 'Subir Fluxo' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Subir Routinely' }));
+    await waitFor(() => expect(orders).toEqual([[jarvis.id, routinely.id, fluxo.id]]));
+    expect(screen.getByText('Routinely: posição 1 de 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Subir Routinely' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Concluir' }));
+    await waitFor(() => expect(names()).toEqual(['Jarvis', 'Routinely', 'Fluxo']));
+  });
+
+  it('leaves the arranging mode with the real list when the order cannot be saved', async () => {
+    projects = [fluxo, routinely];
+    server.use(
+      http.put(`${API}/projects/order`, () =>
+        HttpResponse.json(
+          { statusCode: 409, code: 'PROJECTS_CHANGED', message: 'A lista de projetos mudou.' },
+          { status: 409 },
+        ),
+      ),
+    );
+    renderWithProviders(<ProjectsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mudar ordem' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Subir Routinely' }));
+    expect(await screen.findByText('A lista de projetos mudou.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Mudar ordem' })).toBeInTheDocument();
+    expect(names()).toEqual(['Fluxo', 'Routinely']);
+  });
+
+  it('offers no ordering for a single project', async () => {
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /Routinely/ });
+    expect(screen.queryByRole('button', { name: 'Mudar ordem' })).not.toBeInTheDocument();
   });
 });
 

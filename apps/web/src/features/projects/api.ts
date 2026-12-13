@@ -48,6 +48,22 @@ export function useUpdateProject() {
   });
 }
 
+/** `scope` sends quick moves one at a time, so the last one made is the last one saved. */
+export function useReorderProjects() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: 'project-order' },
+    mutationFn: (projectIds: string[]) =>
+      apiRequest('/projects/order', {
+        method: 'PUT',
+        body: { projectIds },
+        schema: z.array(projectSchema),
+      }),
+    onSuccess: (projects) => queryClient.setQueryData(queryKeys.projects.list, projects),
+    onError: () => queryClient.invalidateQueries({ queryKey: queryKeys.projects.list }),
+  });
+}
+
 export function useDeleteProject() {
   const queryClient = useQueryClient();
   return useMutation({

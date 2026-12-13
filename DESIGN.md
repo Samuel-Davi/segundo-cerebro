@@ -428,6 +428,10 @@ Na página do projeto, a linha carimbada fica onde foi tocada durante aquela vis
 
 Uma linha do Jardim: tipo e site em texto secundário; o título como link sublinhado, peso 500, com o ícone de abrir em outra aba; o porquê inteiro, em 34rem; os temas. Editar e apagar ficam à direita e, no celular, abaixo. Sem título, aparece o endereço sem `https://`. Num print, a miniatura (128 × 80 px, 96 no celular, cortada a partir do topo) fica à esquerda e abre a imagem, como o título; o site de origem, se houver, é um link ao lado do tipo. Não usa número de catálogo nem carimbo.
 
+### Ordem dos projetos
+
+Na lista, só um alfinete por linha, cheio quando fixado. "Mudar ordem" troca as linhas por versões curtas, com alça de arrastar à esquerda e setas à direita; a linha arrastada sobe com a sombra "raised". Fixados formam um grupo separado por um espaço.
+
 ### Mapa do jardim
 
 Um mapa mental desenhado a fio, como num caderno: o centro é um pedaço de papel solto e os ramos saem dele por linhas de 1 px em fio forte, com canto arredondado. A cor do tema continua só no ponto ao lado do nome, nunca na linha.

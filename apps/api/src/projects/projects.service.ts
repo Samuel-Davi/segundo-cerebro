@@ -4,6 +4,7 @@ import type {
   CreateProjectInput,
   Project,
   ProjectDetail,
+  ProjectOrderInput,
   UpdateProjectInput,
 } from '@segundo-cerebro/shared';
 import { AppError } from '../common/app-error';
@@ -14,10 +15,21 @@ import { ProjectsRepository } from './projects.repository';
 export class ProjectsService {
   constructor(private readonly repository: ProjectsRepository) {}
 
-  /** Sorted here: the alpine Postgres has no pt-BR collation. */
+  /**
+   * Pinned first, then the person's order; projects never arranged go last, by name.
+   * Sorted here: the alpine Postgres has no pt-BR collation.
+   */
   async list(userId: string): Promise<Project[]> {
     const rows = await this.repository.findAll(userId);
-    return rows.map(toProject).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    const place = (row: { position: number | null }) => row.position ?? Number.MAX_SAFE_INTEGER;
+    return rows
+      .sort(
+        (a, b) =>
+          Number(b.pinned) - Number(a.pinned) ||
+          place(a) - place(b) ||
+          a.name.localeCompare(b.name, 'pt-BR'),
+      )
+      .map(toProject);
   }
 
   async get(userId: string, id: string): Promise<ProjectDetail> {
@@ -32,6 +44,16 @@ export class ProjectsService {
 
   async update(userId: string, id: string, input: UpdateProjectInput): Promise<Project> {
     return toProject(await this.repository.update(userId, id, input).catch(translate));
+  }
+
+  async reorder(userId: string, { projectIds }: ProjectOrderInput): Promise<Project[]> {
+    if (!(await this.repository.reorder(userId, projectIds))) {
+      throw AppError.conflict(
+        'PROJECTS_CHANGED',
+        'A lista de projetos mudou. Confira e tente de novo.',
+      );
+    }
+    return this.list(userId);
   }
 
   async remove(userId: string, id: string): Promise<void> {

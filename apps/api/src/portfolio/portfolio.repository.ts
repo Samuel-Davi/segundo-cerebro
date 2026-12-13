@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
 import type { SetPortfolioProjectInput, UpdatePortfolioInput } from '@segundo-cerebro/shared';
+import { lockUser } from '../prisma/lock-user';
 import { PrismaService } from '../prisma/prisma.service';
-
-type Tx = Prisma.TransactionClient;
 
 /** Every read and write is scoped by `userId`: another user's project does not exist. */
 @Injectable()
@@ -99,9 +97,4 @@ export class PortfolioRepository {
       return true;
     });
   }
-}
-
-/** One change to the chosen set at a time, so the limit and the order hold. */
-async function lockUser(tx: Tx, userId: string): Promise<void> {
-  await tx.$queryRaw`SELECT 1 FROM "User" WHERE id = ${userId}::uuid FOR UPDATE`;
 }

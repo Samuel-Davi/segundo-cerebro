@@ -163,6 +163,7 @@ describe('the app screens', () => {
     name: `Projeto ${seed}`,
     description: null,
     url: null,
+    pinned: false,
     plannedCount: 0,
     appliedCount: 0,
     createdAt: '2026-12-12T12:00:00.000Z',

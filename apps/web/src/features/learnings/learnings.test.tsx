@@ -80,6 +80,7 @@ beforeEach(() => {
           ...p,
           description: null,
           url: null,
+          pinned: false,
           plannedCount: 0,
           appliedCount: 0,
           createdAt: NOW,
