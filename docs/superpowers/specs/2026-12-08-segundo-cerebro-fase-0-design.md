@@ -1,6 +1,6 @@
 # Segundo Cérebro: fase 0 (base do repositório)
 
-Data: 2026-12-08. Parte B do `PLANO.md`.
+Data: 2026-12-08.
 
 ## Intenção
 
@@ -13,7 +13,7 @@ que as três vão usar. Ela existe para que a fase 1 (banco de aprendizados) com
 
 ## Metas
 
-- Repositório em `~/Desktop/myarchives/studies/github/segundo-cerebro`, com a mesma stack e as mesmas regras do Routinely, para o Samuel não manter dois jeitos
+- Repositório próprio (`segundo-cerebro`), com a mesma stack e as mesmas regras do Routinely, para o Samuel não manter dois jeitos
   de trabalhar.
 - Roda **no computador do Samuel** (decisão dele, 2026-12-08). Nada online ainda.
 - `pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm build` passando desde o primeiro commit.
@@ -44,7 +44,7 @@ que as três vão usar. Ela existe para que a fase 1 (banco de aprendizados) com
   aditivas; um commit por fase em Conventional Commits; UI em pt-BR, código e commits em inglês.
 - Não pode conflitar com o Routinely rodando ao mesmo tempo: **portas 3100 (web) e 3101 (API)**, **Postgres na 5433**.
 - A chave do Gemini, quando usada, é a mesma do Routinely; a cota diária é dividida.
-- Máquina: 14 GB de RAM, disco com ~21 GB livres. Tudo ligado deve ficar perto de 1 GB.
+- Tudo ligado deve ficar perto de 1 GB de memória.
 
 ## Abordagens consideradas
 

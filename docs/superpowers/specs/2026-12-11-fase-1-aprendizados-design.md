@@ -1,6 +1,6 @@
 # Segundo Cérebro: fase 1 (aprendizados e projetos)
 
-Data: 2026-12-11. Parte B do plano (`ideias-claude/PLANO.md`, item 5), sobre a base da fase 0.
+Data: 2026-12-11. Construída sobre a base da fase 0.
 
 ## Intenção
 

@@ -7,7 +7,7 @@
 **Goal:** um monorepo `segundo-cerebro` que sobe localmente com login, barra lateral com três seções vazias, Ajustes e a
 API de temas, copiado da base do Routinely sem nada específico dele.
 
-**Architecture:** cópia seletiva do Routinely (`~/Desktop/myarchives/studies/github/routinely`, só leitura): pnpm
+**Architecture:** cópia seletiva do Routinely (`routinely`, só leitura): pnpm
 monorepo com `packages/shared` (zod), `apps/api` (NestJS 11 + Prisma 6, Postgres local na 5433) e `apps/web` (Next.js
 16 App Router). Cada tarefa copia os arquivos do Routinely, remove o que é de rotina e ajusta nomes, portas e textos.
 
@@ -15,12 +15,12 @@ monorepo com `packages/shared` (zod), `apps/api` (NestJS 11 + Prisma 6, Postgres
 Prisma 6, Postgres 16 (Docker), Next.js 16, React 19, Tailwind 4, TanStack Query, Redux Toolkit, Jest + supertest,
 Vitest + MSW.
 
-**Spec:** `~/Desktop/myarchives/studies/github/ideias-claude/specs/2026-12-08-segundo-cerebro-fase-0-design.md`
+**Spec:** `2026-12-08-segundo-cerebro-fase-0-design.md`
 (a Tarefa 1 copia spec e plano para `docs/superpowers/` do repositório novo).
 
 ## Global Constraints
 
-- Repositório: `~/Desktop/myarchives/studies/github/segundo-cerebro`. Pacotes `@segundo-cerebro/shared`, `@segundo-cerebro/api`, `@segundo-cerebro/web`.
+- Repositório: `segundo-cerebro`. Pacotes `@segundo-cerebro/shared`, `@segundo-cerebro/api`, `@segundo-cerebro/web`.
 - Portas: web **3100**, API **3101**, Postgres **5433** (`docker compose` próprio, volume `segundo-cerebro-db`). Nenhum padrão pode cair em 3000, 3001 ou 5432.
 - Bancos: `segundo_cerebro` (dev) e `segundo_cerebro_test` (e2e), usuário/senha `segundo`/`segundo`.
 - **Nunca** ler, copiar ou usar `routinely/.env`, nem conectar em Supabase. **Nunca** alterar nada dentro de `routinely/`. **Nunca** `docker compose down -v`. Não mexer no container `routinely-db-1`.
@@ -50,7 +50,7 @@ Vitest + MSW.
 - Create: `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `eslint.config.mjs`, `.prettierrc*`/`.prettierignore` (os que o Routinely tiver), `.gitignore` (inclui `.env`, `backups/`, `node_modules`, `dist`, `.next`), `.husky/pre-commit`, `scripts/check-secrets.mjs`, `.env.example`, `docker-compose.yml`, `.github/workflows/ci.yml`
 - Create: `packages/shared/{package.json,tsconfig*.json,vitest.config.*}`, `packages/shared/src/{index.ts,time.ts,schemas/auth.ts,schemas/common.ts,schemas/user.ts,schemas/theme.ts}`
 - Test: `packages/shared/src/schemas/theme.test.ts`, `packages/shared/src/time.test.ts` (só as funções mantidas)
-- Create: `docs/superpowers/specs/2026-12-08-segundo-cerebro-fase-0-design.md` e `docs/superpowers/plans/2026-12-08-segundo-cerebro-fase-0.md` (cópias de `ideias-claude/`)
+- Create: `docs/superpowers/specs/2026-12-08-segundo-cerebro-fase-0-design.md` e `docs/superpowers/plans/2026-12-08-segundo-cerebro-fase-0.md`
 
 **Interfaces:**
 - Produces (shared):
