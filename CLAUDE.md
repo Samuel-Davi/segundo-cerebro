@@ -1,8 +1,8 @@
 # Segundo Cérebro — guia para agentes
 
-App pessoal local-first com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
+App pessoal com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-Fase atual: **fase 3 (portfólio para recrutadores)**, com escrever, ver a prévia e baixar a página prontos e a página no ar em https://samuel-davi.github.io (ADR-010). Atualizar o que está no ar só com o OK do Samuel. Faltam as imagens dos projetos. A fase 2 (jardim) está completa. Na **fase 4 (online e no celular)**, o app está no ar em https://segundo-cerebro-prco.vercel.app (ADR-012) com os dados do Samuel, e **é lá que vale o que ele registra**: o banco local virou cópia de trabalho. Só a `main` publica; push, publicação e qualquer escrita no banco online pedem o OK dele. Ele é instalável no celular (ADR-013). Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+As quatro fases estão prontas: aprendizados e projetos, jardim, portfólio (página em https://samuel-davi.github.io, ADR-010; faltam as imagens dos projetos) e o app online, instalável no celular (ADR-012 e ADR-013). Online está o que vale: o banco local é só cópia de trabalho. Só a `main` publica; push, publicação, qualquer escrita no banco online e qualquer mudança na página do portfólio pedem o OK do Samuel, um a um. O repositório é público: nada pessoal em código, documentação, testes ou commits. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -64,7 +64,7 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 ## Fluxo de git
 
 - Trabalho em `feat/<nome>`, `fix/<nome>` ou `chore/<nome>` saído de `dev`; merge em `dev` é feito por quem coordena, nunca pelo agente.
-- Sem remoto até o Samuel pedir. Nada de push sem pedido.
+- Nada de push sem pedido.
 
 ## Visual
 

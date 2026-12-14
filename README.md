@@ -1,6 +1,8 @@
 # Segundo Cérebro
 
-App pessoal e local para reunir três painéis: **Aprendizados** (banco de estudos), **Jardim** (links e prints guardados) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
+App pessoal que junta três painéis: **Aprendizados** (banco de estudos), **Jardim** (links e prints guardados) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
+
+Funciona no computador e no celular. O meu está online com cadastro fechado, porque guarda dados pessoais; para experimentar, [rode no seu computador](#como-subir). A página que a seção Portfólio gera está em [samuel-davi.github.io](https://samuel-davi.github.io).
 
 ## O que já dá para fazer
 
@@ -16,11 +18,29 @@ App pessoal e local para reunir três painéis: **Aprendizados** (banco de estud
 
 O Portfólio monta uma página para recrutadores, num arquivo `index.html` que você baixa. Publicar é um passo à parte.
 
-Roda só no computador por enquanto. Para o guia técnico (regras, mapa do código, cuidados), veja [CLAUDE.md](CLAUDE.md). Decisões ficam em [docs/DECISIONS.md](docs/DECISIONS.md), o produto em [PRODUCT.md](PRODUCT.md) e o visual em [DESIGN.md](DESIGN.md).
+No celular, dá para **instalar como aplicativo**. No Android, "Compartilhar" de outro app abre o Jardim com o link preenchido.
+
+## Como é feito
+
+Monorepo em TypeScript, com os mesmos schemas zod validando a API, os formulários e a saída da IA.
+
+| Parte             | Com o quê                                                                       |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `apps/web`        | Next.js 16, React 19, Tailwind 4, TanStack Query (dados) e Redux (estado de UI) |
+| `apps/api`        | NestJS 11, Prisma 6, PostgreSQL 16                                              |
+| `packages/shared` | Schemas zod, cores dos temas e contas de data no fuso da pessoa                 |
+| Testes            | Vitest, Testing Library e MSW na web; Jest e Supertest, com banco real, na API  |
+| Online            | Vercel e Neon, em São Paulo; testes no GitHub Actions                           |
+
+Algumas escolhas que valem a leitura: [como a API busca o título de um link sem alcançar a rede interna](docs/DECISIONS.md#adr-008-título-prints-e-sugestão-da-ia-no-jardim), [limites de tentativa que funcionam com várias cópias da API](docs/DECISIONS.md#adr-012-app-online-na-vercel-e-na-neon) e [app instalável que não guarda dados no aparelho](docs/DECISIONS.md#adr-013-app-instalável-sem-guardar-dados-no-aparelho).
+
+O código foi escrito com o Claude Code; as decisões de produto e de visual são minhas, e os desenhos de cada fase estão em [docs/superpowers](docs/superpowers).
+
+Para o guia técnico (regras, mapa do código, cuidados), veja [CLAUDE.md](CLAUDE.md). Decisões ficam em [docs/DECISIONS.md](docs/DECISIONS.md), o produto em [PRODUCT.md](PRODUCT.md) e o visual em [DESIGN.md](DESIGN.md).
 
 ## Requisitos
 
-- Node 22 (`.nvmrc`)
+- Node 24 (`.nvmrc`)
 - pnpm (versão do campo `packageManager` do `package.json`)
 - Docker, para o Postgres local
 
@@ -35,7 +55,7 @@ pnpm dev                 # shared em watch + API (3101) + web (3100)
 
 Abra <http://localhost:3100>, crie uma conta e entre. A documentação da API fica em <http://localhost:3101/docs>.
 
-O Postgres deste projeto usa a porta **5433** e seu próprio volume, então convive com o Routinely (5432) sem misturar dados.
+O Postgres usa a porta **5433**, aberta só para o próprio computador, e um volume próprio.
 
 ## Como testar
 
@@ -79,3 +99,7 @@ cp backups/segundo-cerebro-*.sql /caminho/do/disco-externo/
 Para restaurar um arquivo em um banco vazio: `docker compose exec -T db psql -U segundo -d segundo_cerebro < backups/<arquivo>.sql`.
 
 **Nunca** rode `docker compose down -v`: ele apaga o volume com os dados.
+
+## Licença
+
+[MIT](LICENSE). As fontes Inter e Piazzolla seguem a SIL Open Font License; os textos estão em [apps/web/src/app/fonts](apps/web/src/app/fonts).

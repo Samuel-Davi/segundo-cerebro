@@ -11,7 +11,8 @@ services:
       POSTGRES_PASSWORD: segundo
       POSTGRES_DB: segundo_cerebro
     ports:
-      - '5433:5432'
+      # This computer only: the password above is public, so nobody else on the network may connect.
+      - '127.0.0.1:5433:5432'
     volumes:
       - segundo-cerebro-db:/var/lib/postgresql/data
     healthcheck:
