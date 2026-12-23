@@ -107,6 +107,9 @@ export class ProjectsRepository {
 
   /** Links go with the project (onDelete: Cascade); the learnings stay. */
   delete(userId: string, id: string) {
-    return this.prisma.project.deleteMany({ where: { id, userId } });
+    return this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
+      return tx.project.deleteMany({ where: { id, userId } });
+    });
   }
 }
