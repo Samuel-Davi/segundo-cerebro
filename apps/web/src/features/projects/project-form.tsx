@@ -55,6 +55,43 @@ export function ProjectFormPanel({ project }: { project?: Project }) {
   );
 }
 
+interface ProjectValues {
+  name: string;
+  stage: ProjectStage | '';
+  goal: string;
+  dueOn: string;
+  important: boolean;
+  description: string;
+  url: string;
+}
+
+const valuesOf = (project?: Project): ProjectValues => ({
+  name: project?.name ?? '',
+  stage: project ? (project.stage ?? '') : 'ACTIVE',
+  goal: project?.goal ?? '',
+  dueOn: project?.dueOn ?? '',
+  important: project?.important ?? false,
+  description: project?.description ?? '',
+  url: project?.url ?? '',
+});
+
+/** What an edit sends: only what differs from `opened`, so it undoes nothing saved elsewhere. */
+function changesFrom(opened: ProjectValues, values: ProjectValues): Record<string, unknown> {
+  const toInput = (from: ProjectValues) => ({
+    name: from.name.trim(),
+    stage: from.stage || undefined,
+    goal: from.goal.trim() || null,
+    dueOn: from.dueOn || null,
+    important: from.important,
+    description: from.description.trim() || null,
+    url: from.url.trim() || null,
+  });
+  const before: Record<string, unknown> = toInput(opened);
+  return Object.fromEntries(
+    Object.entries(toInput(values)).filter(([field, value]) => value !== before[field]),
+  );
+}
+
 const CHECKED_FIELDS = ['name', 'goal', 'dueOn', 'description', 'url'] as const;
 type FieldErrors = Partial<Record<(typeof CHECKED_FIELDS)[number], string>>;
 
@@ -70,16 +107,12 @@ function ProjectFormBody({
   const toast = useToast();
   const create = useCreateProject();
   const update = useUpdateProject();
-  const initialStage: ProjectStage | '' = project ? (project.stage ?? '') : 'ACTIVE';
-  const [{ name, stage, goal, dueOn, important, description, url }, change] = useDraft(key, {
-    name: project?.name ?? '',
-    stage: initialStage,
-    goal: project?.goal ?? '',
-    dueOn: project?.dueOn ?? '',
-    important: project?.important ?? false,
-    description: project?.description ?? '',
-    url: project?.url ?? '',
+  // `opened` goes with the draft: a recovered one is compared with what the person saw back then.
+  const [{ opened, ...values }, change] = useDraft(key, {
+    ...valuesOf(project),
+    opened: valuesOf(project),
   });
+  const { name, stage, goal, dueOn, important, description, url } = values;
   const dueRef = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useFocusFirstInvalid(errors);
@@ -91,16 +124,13 @@ function ProjectFormBody({
     const about = description.trim();
     const link = url.trim();
     const target = goal.trim();
+    const changes = changesFrom(opened, values);
+    if (project && Object.keys(changes).length === 0) {
+      toast.success('Projeto salvo');
+      return form.done();
+    }
     const result = project
-      ? updateProjectSchema.safeParse({
-          name,
-          description: about || null,
-          url: link || null,
-          goal: target || null,
-          dueOn: dueOn || null,
-          important,
-          ...(stage && { stage }),
-        })
+      ? updateProjectSchema.safeParse(changes)
       : createProjectSchema.safeParse({
           name,
           stage,
@@ -155,7 +185,7 @@ function ProjectFormBody({
         value={stage}
         onChange={(event) => change({ stage: event.target.value as ProjectStage | '' })}
       >
-        {initialStage === '' ? <option value="">A classificar</option> : null}
+        {opened.stage === '' ? <option value="">A classificar</option> : null}
         {PROJECT_STAGES.map((option) => (
           <option key={option} value={option}>
             {PROJECT_STAGE_LABEL[option]}

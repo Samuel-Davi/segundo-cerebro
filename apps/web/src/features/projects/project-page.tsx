@@ -20,6 +20,7 @@ import { errorMessage, isApiError } from '@/lib/api-client';
 import { shortDate } from '@/lib/dates';
 import { useFocusLanding } from '@/lib/focus-landing';
 import { PROJECT_STAGE_LABEL } from '@/lib/labels';
+import { useNow } from '@/lib/now';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import {
   PROJECT_FORM_PANEL,
@@ -63,11 +64,11 @@ function deletionWarning(stamps: number): string {
 }
 
 /** "Ativo · Importante · Prazo: 30/12/2026 (vence em 7 dias)". */
-function statusLine(project: ProjectDetail, timeZone: string): string {
+function statusLine(project: ProjectDetail, timeZone: string, now: Date): string {
   const parts = [project.stage ? PROJECT_STAGE_LABEL[project.stage] : 'A classificar'];
   if (project.important) parts.push('Importante');
   if (project.dueOn) {
-    const attention = projectAttention(project, timeZone, new Date());
+    const attention = projectAttention(project, timeZone, now);
     const urgent = attention.reason === 'OVERDUE' || attention.reason === 'DUE_SOON';
     const text = urgent ? attentionText(attention) : null;
     const note = text ? ` (${text.charAt(0).toLowerCase()}${text.slice(1)})` : '';
@@ -90,6 +91,7 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
   const [order] = useState(() => project.items.map((item) => item.learning.id));
   const landFocus = useFocusLanding();
   const timeZone = useAttentionZone();
+  const now = useNow(timeZone);
 
   const setStatus = async ({ learning }: Item, status: LinkStatus) => {
     const number = catalogNumber(learning.number);
@@ -154,7 +156,7 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
       <div className="flex max-w-3xl flex-col gap-10">
         <div className="-mt-4">
           <p className="text-body text-label-secondary tabular-nums">
-            {statusLine(project, timeZone)}
+            {statusLine(project, timeZone, now)}
           </p>
           {project.goal ? (
             <p className="mt-1 max-w-[34rem] text-pretty text-body [overflow-wrap:anywhere]">

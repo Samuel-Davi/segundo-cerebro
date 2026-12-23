@@ -5,7 +5,7 @@ import {
   type ProjectDetail,
   type ProjectStep,
 } from '@segundo-cerebro/shared';
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Button,
   ConfirmSheet,
@@ -27,6 +27,7 @@ const DONE_SHOWN = 5;
 
 /** The line takes focus after an action, not a button in it: a second Enter must do nothing. */
 const stepRowId = (id: string) => `passo-${id}`;
+const unsavedRowId = (key: number) => `nao-salvo-${key}`;
 
 /** Whether the person is still at the line, and not somewhere else by the time an answer arrives. */
 const stillAt = (rowId: string) => {
@@ -73,28 +74,33 @@ export function ProjectSteps({ project }: { project: ProjectDetail }) {
   };
 
   /**
-   * For when `step` leaves the open list. Asked before the request, so whoever has moved on by the
-   * time it is answered keeps their focus.
+   * For when `step` leaves the open list. Asked once the change is in: a failure moves nothing, and
+   * whoever has moved on by then keeps their focus.
    */
   const landAfter = (step: ProjectStep) => {
+    if (!stillAt(stepRowId(step.id))) return;
     const following = open.slice(open.indexOf(step) + 1);
     landFocus(...following.map(({ id }) => stepRowId(id)), TITLE_ID);
   };
 
   const complete = (step: ProjectStep) => {
-    landAfter(step);
     void send(
       step,
-      () => update.mutateAsync({ stepId: step.id, input: { done: true } }),
+      async () => {
+        await update.mutateAsync({ stepId: step.id, input: { done: true } });
+        landAfter(step);
+      },
       'Não foi possível concluir o passo.',
     );
   };
 
   const reopen = (step: ProjectStep) => {
-    landFocus(stepRowId(step.id));
     void send(
       step,
-      () => update.mutateAsync({ stepId: step.id, input: { done: false } }),
+      async () => {
+        await update.mutateAsync({ stepId: step.id, input: { done: false } });
+        if (stillAt(stepRowId(step.id))) landFocus(stepRowId(step.id));
+      },
       'Não foi possível reabrir o passo.',
     );
   };
@@ -126,7 +132,7 @@ export function ProjectSteps({ project }: { project: ProjectDetail }) {
       step,
       async () => {
         await remove.mutateAsync(step.id);
-        if (stillAt(stepRowId(step.id))) landAfter(step);
+        landAfter(step);
       },
       'Não foi possível apagar o passo.',
     );
@@ -214,7 +220,7 @@ export function ProjectSteps({ project }: { project: ProjectDetail }) {
   );
 }
 
-/** "Feito" and "Reabrir": the line leaves when they work, and the next one takes its place. */
+/** "Feito", "Reabrir" and the like: the line leaves when they work, and the next one moves up. */
 function StepButton({
   label,
   saving,
@@ -302,22 +308,22 @@ function OpenStep({
               };
               return (
                 <>
-                  <MenuItem icon="edit" onSelect={item(() => setEditing(true))}>
+                  <MenuItem icon="edit" disabled={saving} onSelect={item(() => setEditing(true))}>
                     Editar
                   </MenuItem>
-                  <MenuItem disabled={isFirst} onSelect={item(() => onMove('first'))}>
+                  <MenuItem disabled={saving || isFirst} onSelect={item(() => onMove('first'))}>
                     Fazer primeiro
                   </MenuItem>
                   <MenuItem
                     icon="chevron-up"
-                    disabled={isFirst}
+                    disabled={saving || isFirst}
                     onSelect={item(() => onMove('up'))}
                   >
                     Subir
                   </MenuItem>
                   <MenuItem
                     icon="chevron-down"
-                    disabled={isLast}
+                    disabled={saving || isLast}
                     onSelect={item(() => onMove('down'))}
                   >
                     Descer
@@ -392,23 +398,94 @@ function StepEditor({
   );
 }
 
+/** A text on its way to the API, or that did not get there. */
+interface TypedStep {
+  key: number;
+  text: string;
+  /** `queued`: behind another change, or waiting for the connection. None after a failure. */
+  request: 'queued' | 'sending' | null;
+  /** Whether its line shows: once the connection dropped before it was sent, or once it failed. */
+  unsaved: false | 'waiting' | 'failed';
+}
+
 function NewStep({ projectId }: { projectId: string }) {
   const toast = useToast();
   const create = useCreateStep(projectId);
+  const landFocus = useFocusLanding();
   const [text, setText] = useState('');
+  /** In typing order. A text leaves when it is saved or discarded. */
+  const [typed, setTyped] = useState<readonly TypedStep[]>([]);
+  const nextKey = useRef(1);
+  const discarded = useRef(new Set<number>());
+  const unsaved = typed.filter((step) => step.unsaved);
 
-  const add = async () => {
-    const typed = text.trim();
-    if (!typed) return;
+  useEffect(() => {
+    // Whatever was not sent yet now waits for the connection, for as long as it takes.
+    const onOffline = () =>
+      setTyped((steps) =>
+        steps.map((step) =>
+          step.request === 'queued' && !step.unsaved ? { ...step, unsaved: 'waiting' } : step,
+        ),
+      );
+    window.addEventListener('offline', onOffline);
+    return () => window.removeEventListener('offline', onOffline);
+  }, []);
+
+  const patch = (key: number, change: Partial<TypedStep>) =>
+    setTyped((steps) => steps.map((step) => (step.key === key ? { ...step, ...change } : step)));
+
+  const remove = (key: number) => {
+    const row = document.getElementById(unsavedRowId(key));
+    // Not `stillAt`: a line that leaves by itself must not call whoever is only reading.
+    if (row?.contains(document.activeElement)) {
+      const neighbour = row.nextElementSibling ?? row.previousElementSibling;
+      landFocus(...(neighbour ? [neighbour.id] : []), NEW_STEP_ID);
+    }
+    setTyped((steps) => steps.filter((step) => step.key !== key));
+  };
+
+  const send = async (key: number, typedText: string) => {
+    try {
+      await create.mutateAsync(() => {
+        if (discarded.current.has(key)) throw new Error('Discarded before it was sent');
+        patch(key, { request: 'sending' });
+        return typedText;
+      });
+      remove(key);
+    } catch (error) {
+      if (discarded.current.has(key)) return;
+      toast.error(errorMessage(error, 'Não foi possível adicionar o passo.'));
+      patch(key, { request: null, unsaved: 'failed' });
+    }
+  };
+
+  /** Without internet the request would wait out of sight, so nothing is sent. */
+  const isOffline = () => {
+    if (navigator.onLine) return false;
+    toast.error('Sem internet: o passo não foi salvo.');
+    return true;
+  };
+
+  const add = () => {
+    const newText = text.trim();
+    if (!newText || isOffline()) return;
     // The field is ready for the next step at once; the requests wait for one another.
     setText('');
     document.getElementById(NEW_STEP_ID)?.focus();
-    try {
-      await create.mutateAsync(typed);
-    } catch (error) {
-      toast.error(errorMessage(error, 'Não foi possível adicionar o passo.'));
-      setText((current) => current || typed);
-    }
+    const key = nextKey.current++;
+    setTyped((steps) => [...steps, { key, text: newText, request: 'queued', unsaved: false }]);
+    void send(key, newText);
+  };
+
+  const retry = (step: TypedStep) => {
+    if (isOffline()) return;
+    patch(step.key, { request: 'queued' });
+    void send(step.key, step.text);
+  };
+
+  const discard = (key: number) => {
+    discarded.current.add(key);
+    remove(key);
   };
 
   return (
@@ -419,10 +496,47 @@ function NewStep({ projectId }: { projectId: string }) {
         action="Adicionar"
         value={text}
         onChange={setText}
-        onCreate={() => void add()}
-        busy={create.isPending}
+        onCreate={add}
+        busy={typed.length > unsaved.length}
         maxLength={STEP_MAX_LENGTH}
       />
+      {unsaved.length > 0 ? (
+        <ul className="mt-4 border-t border-rule">
+          {unsaved.map((step) => (
+            <li
+              key={step.key}
+              id={unsavedRowId(step.key)}
+              tabIndex={-1}
+              className="flex flex-col gap-2 border-b border-rule py-3 sm:flex-row sm:items-center md:px-2"
+            >
+              <p className="min-w-0 flex-1 text-body [overflow-wrap:anywhere]">
+                {step.text}
+                <span className="block text-footnote font-medium text-danger">Não salvo</span>
+              </p>
+              <div className="flex gap-2">
+                {step.unsaved === 'failed' ? (
+                  <StepButton
+                    label={`Tentar de novo: ${step.text}`}
+                    saving={step.request !== null}
+                    onPress={() => retry(step)}
+                  >
+                    Tentar de novo
+                  </StepButton>
+                ) : null}
+                <StepButton
+                  variant="ghost"
+                  label={`Descartar: ${step.text}`}
+                  // Too late to take it back once it is on its way.
+                  saving={step.request === 'sending'}
+                  onPress={() => discard(step.key)}
+                >
+                  Descartar
+                </StepButton>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

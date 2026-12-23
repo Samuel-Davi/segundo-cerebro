@@ -109,11 +109,12 @@ function useStepMutation<Input>(
   });
 }
 
+/** Asks for the text only when its turn comes: until then nothing was sent, and it may be given up. */
 export function useCreateStep(projectId: string) {
-  return useStepMutation(projectId, (text: string) =>
+  return useStepMutation(projectId, (takeText: () => string) =>
     apiRequest(`/projects/${projectId}/steps`, {
       method: 'POST',
-      body: { text },
+      body: { text: takeText() },
       schema: projectDetailSchema,
     }),
   );

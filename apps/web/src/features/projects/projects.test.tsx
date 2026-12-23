@@ -1,8 +1,9 @@
 import type { Project, ProjectDetail } from '@segundo-cerebro/shared';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { projectFixture, uuid } from '@/test/fixtures';
+import { queryKeys } from '@/lib/query-client';
 import { renderWithProviders } from '@/test/render';
 import { API, server } from '@/test/server';
 import { ProjectPage } from './project-page';
@@ -274,6 +275,25 @@ describe('projects by stage', () => {
     );
   });
 
+  it('follows the day when the app comes back the next morning', async () => {
+    projects = [
+      { ...bakery, important: true },
+      { ...running, dueOn: '2026-12-18' },
+      { ...project(49, 'Agenda'), dueOn: '2026-12-10' },
+    ];
+    const { queryClient } = renderWithProviders(<ProjectsScreen />);
+    expect(await screen.findByText('Vence hoje')).toBeInTheDocument();
+    // The account arriving late would render the list again, whatever the day.
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    const order = () => screen.getAllByRole('link').map((link) => link.id);
+    // Eight days ahead is not near yet: the important one comes first.
+    expect(order()).toEqual([49, 43, 44].map((seed) => `projeto-${uuid(seed)}`));
+    vi.setSystemTime(new Date('2026-12-11T12:00:00.000Z'));
+    act(() => void document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+    expect(await screen.findByText('Venceu há 1 dia')).toBeInTheDocument();
+    expect(order()).toEqual([49, 44, 43].map((seed) => `projeto-${uuid(seed)}`));
+  });
+
   it('colours the reason by how pressing it is', async () => {
     projects = [
       { ...bakery, dueOn: '2026-12-11' },
@@ -314,7 +334,7 @@ describe('projects by stage', () => {
       'Horta0 para aplicar · 1 aplicado',
     );
     expect(rowLink('Blog').textContent).toBe('Blog antigo2 para aplicar · 0 aplicados');
-    expect(screen.getByRole('button', { name: 'Fixar Horta no topo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fixar Horta' })).toBeInTheDocument();
   });
 
   it('offers the three stages, and no pin, to a project still to classify', async () => {
@@ -362,10 +382,23 @@ describe('projects by stage', () => {
     await waitFor(() => expect(within(done).getByRole('link')).toHaveFocus());
   });
 
+  it.each([
+    ['middle', 'the one below', 'Jogo da velha', 'Mural'],
+    ['bottom', 'an earlier one', 'Mural', 'App de receitas'],
+  ])('after the %s one, lands on %s', async (_, __, name, next) => {
+    projects = [recipes, game, project(47, 'Mural', { stage: null, progressAt: null })];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    await userEvent.click(classify(name, 'Ativo'));
+    await group('A classificar (2)');
+    await waitFor(() => expect(rowLink(next)).toHaveFocus());
+  });
+
   it('leaves the focus of someone who has moved on', async () => {
     projects = [recipes, game];
     savesStages();
-    renderWithProviders(<ProjectsScreen />);
+    const { queryClient } = renderWithProviders(<ProjectsScreen />);
     await screen.findByRole('link', { name: /receitas/ });
     fireEvent.click(classify('App de receitas', 'Ativo'));
     const elsewhere = screen.getByRole('button', { name: 'Novo projeto' });
@@ -373,6 +406,12 @@ describe('projects by stage', () => {
     await screen.findByText('App de receitas agora está em Ativos.');
     await group('Ativos (1)');
     expect(elsewhere).toHaveFocus();
+    // Leaving that button later must not send the page to a row either.
+    act(() => elsewhere.blur());
+    const refreshed = projects.map((item) => ({ ...item, name: `${item.name} 2` }));
+    act(() => void queryClient.setQueryData(queryKeys.projects.list, refreshed));
+    await screen.findByRole('link', { name: /receitas 2/ });
+    expect(document.body).toHaveFocus();
   });
 
   it('sends one classification at a time for a project', async () => {
@@ -428,7 +467,7 @@ describe('order of the projects', () => {
       .getAllByRole('listitem')
       .map((row) => /Routinely|Fluxo|Jarvis/.exec(row.textContent)?.[0]);
 
-  it('pins a project to the top and says so', async () => {
+  it('pins a project and says so', async () => {
     projects = [fluxo, routinely];
     server.use(
       http.patch(`${API}/projects/${routinely.id}`, async ({ request }) => {
@@ -438,8 +477,8 @@ describe('order of the projects', () => {
       }),
     );
     renderWithProviders(<ProjectsScreen />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Fixar Routinely no topo' }));
-    expect(await screen.findByText('Routinely fixado no topo.')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Fixar Routinely' }));
+    expect(await screen.findByText('Routinely fixado.')).toBeInTheDocument();
     expect(patches).toEqual([{ pinned: true }]);
     expect(names()).toEqual(['Routinely', 'Fluxo']);
     expect(screen.getByRole('button', { name: 'Desafixar Routinely' })).toHaveFocus();
@@ -597,19 +636,46 @@ describe('ProjectPage', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.clear(within(dialog).getByLabelText('Descrição'));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
-    await waitFor(() =>
-      expect(patches).toEqual([
-        {
-          name: 'Routinely',
-          description: null,
-          url: routinely.url,
-          stage: 'ACTIVE',
-          goal: null,
-          dueOn: null,
-          important: false,
-        },
-      ]),
-    );
+    await waitFor(() => expect(patches).toEqual([{ description: null }]));
+  });
+
+  it('sends only what was changed, so a rename keeps what another device saved', async () => {
+    detail = { ...detail, goal: 'Publicar', dueOn: '2026-12-30' };
+    const { queryClient } = renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    const elsewhere = { ...detail, goal: 'Divulgar', dueOn: null, stage: 'PAUSED' as const };
+    act(() => void queryClient.setQueryData(queryKeys.projects.detail(routinely.id), elsewhere));
+    await userEvent.type(form.getByLabelText('Nome'), ' 2');
+    await userEvent.type(form.getByLabelText('Meta'), ' '); // nothing changed for the API
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches).toEqual([{ name: 'Routinely 2' }]));
+  });
+
+  it('sends only what was changed in a recovered draft, whatever was saved meanwhile', async () => {
+    detail = { ...detail, stage: null, progressAt: null };
+    const { store, unmount } = renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    await userEvent.type(within(await screen.findByRole('dialog')).getByLabelText('Nome'), ' 2');
+    unmount(); // the browser's back button
+
+    detail = { ...detail, stage: 'PAUSED', goal: 'Divulgar', dueOn: '2026-12-30', important: true };
+    renderWithProviders(<ProjectPage id={routinely.id} />, { store });
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    expect(form.getByLabelText('Nome')).toHaveValue('Routinely 2');
+    expect(form.getByLabelText('Situação')).toHaveDisplayValue('A classificar');
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches).toEqual([{ name: 'Routinely 2' }]));
+  });
+
+  it('closes without a request when nothing was changed', async () => {
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(patches).toEqual([]);
   });
 
   it('edits the stage, and clears the goal and the due date with null', async () => {
@@ -623,11 +689,7 @@ describe('ProjectPage', () => {
     await userEvent.clear(form.getByLabelText('Meta'));
     await userEvent.clear(form.getByLabelText('Prazo'));
     await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
-    await waitFor(() =>
-      expect(patches).toEqual([
-        expect.objectContaining({ stage: 'PAUSED', goal: null, dueOn: null, important: true }),
-      ]),
-    );
+    await waitFor(() => expect(patches).toEqual([{ stage: 'PAUSED', goal: null, dueOn: null }]));
   });
 
   it('does not take a half-typed due date for an empty one', async () => {
@@ -650,16 +712,16 @@ describe('ProjectPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
     let form = within(await screen.findByRole('dialog'));
     expect(form.getByLabelText('Situação')).toHaveDisplayValue('A classificar');
+    await userEvent.type(form.getByLabelText('Meta'), 'Publicar');
     await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
-    await waitFor(() => expect(patches).toHaveLength(1));
-    expect(patches[0]).not.toHaveProperty('stage');
+    await waitFor(() => expect(patches).toEqual([{ goal: 'Publicar' }]));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
     await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
     form = within(await screen.findByRole('dialog'));
     await userEvent.selectOptions(form.getByLabelText('Situação'), 'Concluído');
     await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
-    await waitFor(() => expect(patches[1]).toHaveProperty('stage', 'DONE'));
+    await waitFor(() => expect(patches[1]).toEqual({ stage: 'DONE' }));
   });
 
   it('confirms the deletion saying how many stamps go with it', async () => {

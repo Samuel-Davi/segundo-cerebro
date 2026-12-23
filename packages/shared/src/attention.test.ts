@@ -32,6 +32,8 @@ describe('projectAttention', () => {
   it('calls a project stale after more than 10 days without progress', () => {
     expect(of({ progressAt: '2026-12-13T12:00:00Z' }).reason).toBe('NONE');
     expect(of({ progressAt: '2026-12-12T12:00:00Z' })).toEqual({ reason: 'STALE', days: 11 });
+    // Already the 13th in UTC, still the 12th in Manaus.
+    expect(of({ progressAt: '2026-12-13T02:00:00Z' })).toEqual({ reason: 'STALE', days: 11 });
   });
 
   it('only looks at active projects', () => {

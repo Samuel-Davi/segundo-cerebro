@@ -46,53 +46,71 @@ const answer = (steps: ProjectStep[]) => {
 };
 const failure = (status: number, code: string, message: string) =>
   HttpResponse.json({ statusCode: status, code, message }, { status });
+const refusesNewSteps = () =>
+  server.use(
+    http.post(`${PROJECT_URL}/steps`, async ({ request }) => {
+      sent.push(['POST', '', await request.json()]);
+      await hold;
+      return failure(500, 'INTERNAL_ERROR', 'Algo deu errado.');
+    }),
+  );
+const setOnline = (online: boolean) => {
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(online);
+  act(() => void window.dispatchEvent(new Event(online ? 'online' : 'offline')));
+};
+
+const handlers = () => [
+  http.get(`${API}/auth/me`, () => HttpResponse.json(ME)),
+  http.get(PROJECT_URL, () => HttpResponse.json(project)),
+  http.post(`${PROJECT_URL}/steps`, async ({ request }) => {
+    const body = (await request.json()) as { text: string };
+    sent.push(['POST', '', body]);
+    await hold;
+    return answer([...project.steps, open(60 + sent.length, body.text)]);
+  }),
+  http.put(`${PROJECT_URL}/steps/order`, async ({ request }) => {
+    const body = (await request.json()) as { stepIds: string[] };
+    sent.push(['PUT', 'order', body]);
+    await hold;
+    return answer([
+      ...body.stepIds.map((id) => project.steps.find((step) => step.id === id)!),
+      ...project.steps.filter((step) => step.doneOn),
+    ]);
+  }),
+  http.patch(`${PROJECT_URL}/steps/:id`, async ({ request, params }) => {
+    const body = (await request.json()) as { text?: string; done?: boolean };
+    const id = String(params.id);
+    sent.push(['PATCH', id, body]);
+    await hold;
+    const step = project.steps.find((item) => item.id === id)!;
+    const others = project.steps.filter((item) => item !== step);
+    if (body.done === undefined) {
+      return answer(
+        project.steps.map((item) => (item === step ? { ...item, text: body.text! } : item)),
+      );
+    }
+    return answer([{ ...step, doneOn: body.done ? '2026-12-23' : null }, ...others]);
+  }),
+  http.delete(`${PROJECT_URL}/steps/:id`, async ({ params }) => {
+    sent.push(['DELETE', String(params.id), null]);
+    await hold;
+    return answer(project.steps.filter((step) => step.id !== params.id));
+  }),
+];
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-23T15:00:00.000Z') });
   project = { ...bakery, steps: [form, photos, menuPage], items: [] };
   sent = [];
   hold = undefined;
-  server.use(
-    http.get(`${API}/auth/me`, () => HttpResponse.json(ME)),
-    http.get(PROJECT_URL, () => HttpResponse.json(project)),
-    http.post(`${PROJECT_URL}/steps`, async ({ request }) => {
-      const body = (await request.json()) as { text: string };
-      sent.push(['POST', '', body]);
-      await hold;
-      return answer([...project.steps, open(60 + sent.length, body.text)]);
-    }),
-    http.put(`${PROJECT_URL}/steps/order`, async ({ request }) => {
-      const body = (await request.json()) as { stepIds: string[] };
-      sent.push(['PUT', 'order', body]);
-      await hold;
-      return answer([
-        ...body.stepIds.map((id) => project.steps.find((step) => step.id === id)!),
-        ...project.steps.filter((step) => step.doneOn),
-      ]);
-    }),
-    http.patch(`${PROJECT_URL}/steps/:id`, async ({ request, params }) => {
-      const body = (await request.json()) as { text?: string; done?: boolean };
-      const id = String(params.id);
-      sent.push(['PATCH', id, body]);
-      await hold;
-      const step = project.steps.find((item) => item.id === id)!;
-      const others = project.steps.filter((item) => item !== step);
-      if (body.done === undefined) {
-        return answer(
-          project.steps.map((item) => (item === step ? { ...item, text: body.text! } : item)),
-        );
-      }
-      return answer([{ ...step, doneOn: body.done ? '2026-12-23' : null }, ...others]);
-    }),
-    http.delete(`${PROJECT_URL}/steps/:id`, async ({ params }) => {
-      sent.push(['DELETE', String(params.id), null]);
-      await hold;
-      return answer(project.steps.filter((step) => step.id !== params.id));
-    }),
-  );
+  server.use(...handlers());
 });
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  setOnline(true); // TanStack Query remembers it from one test to the next
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 const renderPage = async () => {
   const view = renderWithProviders(<ProjectPage id={bakery.id} />);
@@ -103,6 +121,8 @@ const section = (name: string | RegExp) =>
   screen.getByRole('heading', { level: 2, name }).closest('section')!;
 const rows = (name: string | RegExp) => within(section(name)).queryAllByRole('listitem');
 const texts = () => rows('O que falta').map((row) => row.querySelector('p')?.textContent);
+/** The lines under the field with a text that was not saved. */
+const unsaved = () => screen.queryAllByText('Não salvo').map((mark) => mark.closest('li')!);
 const rowOf = (step: ProjectStep) => screen.getByText(step.text).closest('li')!;
 const openMenu = async (step: ProjectStep) => {
   await userEvent.click(screen.getByRole('button', { name: `Mais ações: ${step.text}` }));
@@ -137,6 +157,19 @@ describe('header of the project', () => {
     await renderPage();
     expect(
       await screen.findByText('Ativo · Prazo: 30/12/2026 (vence em 6 dias)'),
+    ).toBeInTheDocument();
+  });
+
+  it('follows the day when the app comes back the next morning', async () => {
+    project = { ...project, dueOn: '2026-12-23' };
+    const { queryClient } = await renderPage();
+    expect(await screen.findByText(/vence hoje/)).toBeInTheDocument();
+    // The account arriving late would render the page again, whatever the day.
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    vi.setSystemTime(new Date('2026-12-24T12:00:00.000Z'));
+    act(() => void document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+    expect(
+      await screen.findByText('Ativo · Prazo: 23/12/2026 (venceu há 1 dia)'),
     ).toBeInTheDocument();
   });
 
@@ -263,6 +296,29 @@ describe('what is left to do', () => {
     await userEvent.click(button);
     await waitFor(() => expect(rows('O que falta')).toHaveLength(2));
   });
+
+  it.each([
+    ['Feito', 'Testar no celular'],
+    ['Reabrir', 'Montar a página inicial'],
+  ])('a failed "%s" never moves the keyboard', async (action, text) => {
+    setSteps([form, photos, done(51, 'Montar a página inicial')]);
+    server.use(
+      http.patch(`${PROJECT_URL}/steps/:id`, () =>
+        failure(500, 'INTERNAL_ERROR', 'Algo deu errado.'),
+      ),
+    );
+    const { queryClient } = await renderPage();
+    const button = screen.getByRole('button', { name: `${action}: ${text}` });
+    await userEvent.click(button);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Algo deu errado.');
+    expect(button).toHaveFocus();
+    // Leaving the button later must not send the page to a line either.
+    act(() => button.blur());
+    const refreshed = { ...project, goal: 'Abrir em janeiro' };
+    act(() => void queryClient.setQueryData(queryKeys.projects.detail(bakery.id), refreshed));
+    await screen.findByText('Meta: Abrir em janeiro');
+    expect(document.body).toHaveFocus();
+  });
 });
 
 describe('new step', () => {
@@ -297,32 +353,126 @@ describe('new step', () => {
     expect(field).toHaveValue('Passo B');
   });
 
-  it('gives the text back when it cannot be saved', async () => {
-    server.use(
-      http.post(`${PROJECT_URL}/steps`, () => failure(500, 'INTERNAL_ERROR', 'Algo deu errado.')),
-    );
+  it('keeps every text that cannot be saved, in typing order, and the field free', async () => {
+    const release = slowly();
+    refusesNewSteps();
     await renderPage();
     const field = screen.getByLabelText('Novo passo');
-    await userEvent.type(field, 'Passo A{Enter}');
-    expect(await screen.findByRole('alert')).toHaveTextContent('Algo deu errado.');
-    expect(field).toHaveValue('Passo A');
+    await userEvent.type(field, 'Passo A{Enter}Passo B{Enter}Passo C{Enter}Passo D');
+    expect(unsaved()).toHaveLength(0); // still on the way
+    release();
+    await waitFor(() => expect(unsaved()).toHaveLength(3));
+    ['Passo A', 'Passo B', 'Passo C'].forEach((text, index) =>
+      expect(unsaved()[index]).toHaveTextContent(text),
+    );
+    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Algo deu errado.');
+    expect(field).toHaveValue('Passo D');
+    expect(field).toHaveFocus();
   });
 
-  it('does not write a refused text over what is being typed', async () => {
-    const release = slowly();
-    server.use(
-      http.post(`${PROJECT_URL}/steps`, async () => {
-        await hold;
-        return failure(500, 'INTERNAL_ERROR', 'Algo deu errado.');
-      }),
-    );
+  it('sends a kept text again, once, and removes its line', async () => {
+    refusesNewSteps();
     await renderPage();
+    await userEvent.type(screen.getByLabelText('Novo passo'), 'Passo A{Enter}Passo B{Enter}');
+    await waitFor(() => expect(unsaved()).toHaveLength(2));
+    server.resetHandlers();
+    server.use(...handlers());
+    sent = [];
+    const release = slowly();
+    const retry = screen.getByRole('button', { name: 'Tentar de novo: Passo A' });
+    await userEvent.dblClick(retry);
+    await userEvent.click(retry);
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Descartar: Passo A' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    release();
+    await waitFor(() => expect(unsaved()).toHaveLength(1));
+    expect(sent).toEqual([['POST', '', { text: 'Passo A' }]]);
+    expect(texts()).toContain('Passo A');
+    expect(unsaved()[0]).toHaveTextContent('Passo B');
+    expect(unsaved()[0]).toHaveFocus();
+  });
+
+  it('forgets a kept text on "Descartar" and does not lose the keyboard', async () => {
+    refusesNewSteps();
+    await renderPage();
+    await userEvent.type(screen.getByLabelText('Novo passo'), 'Passo A{Enter}Passo B{Enter}');
+    await waitFor(() => expect(unsaved()).toHaveLength(2));
+    await userEvent.click(screen.getByRole('button', { name: 'Descartar: Passo A' }));
+    expect(unsaved()).toHaveLength(1);
+    expect(unsaved()[0]).toHaveTextContent('Passo B');
+    expect(unsaved()[0]).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Descartar: Passo B' }));
+    expect(unsaved()).toHaveLength(0);
+    expect(screen.getByLabelText('Novo passo')).toHaveFocus();
+    expect(sent).toHaveLength(2);
+  });
+
+  it('sends nothing without internet and leaves the text in the field', async () => {
+    await renderPage();
+    setOnline(false);
     const field = screen.getByLabelText('Novo passo');
     await userEvent.type(field, 'Passo A{Enter}');
-    await userEvent.type(field, 'Passo B');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Sem internet: o passo não foi salvo.',
+    );
+    expect(field).toHaveValue('Passo A');
+    setOnline(true);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(sent).toEqual([]);
+    expect(unsaved()).toHaveLength(0);
+  });
+
+  it('does not try a kept text again without internet', async () => {
+    refusesNewSteps();
+    await renderPage();
+    await userEvent.type(screen.getByLabelText('Novo passo'), 'Passo A{Enter}');
+    await waitFor(() => expect(unsaved()).toHaveLength(1));
+    setOnline(false);
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo: Passo A' }));
+    expect(await screen.findByText('Sem internet: o passo não foi salvo.')).toBeInTheDocument();
+    setOnline(true);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(sent).toHaveLength(1);
+    expect(unsaved()).toHaveLength(1);
+  });
+
+  it('shows what waits for the connection, and creates it once when it returns', async () => {
+    const release = slowly();
+    await renderPage();
+    await userEvent.type(screen.getByLabelText('Novo passo'), 'Passo A{Enter}Passo B{Enter}');
+    expect(unsaved()).toHaveLength(0);
+    setOnline(false);
     release();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Algo deu errado.');
-    expect(field).toHaveValue('Passo B');
+    await waitFor(() => expect(texts()).toContain('Passo A'));
+    expect(unsaved()).toHaveLength(1);
+    expect(unsaved()[0]).toHaveTextContent('Passo B');
+    expect(screen.queryByRole('button', { name: /^Tentar de novo/ })).not.toBeInTheDocument();
+    act(() => screen.getByLabelText('Novo passo').blur());
+    setOnline(true);
+    await waitFor(() => expect(unsaved()).toHaveLength(0));
+    expect(texts().filter((text) => text === 'Passo B')).toHaveLength(1);
+    expect(sent.map(([, , body]) => body)).toEqual([{ text: 'Passo A' }, { text: 'Passo B' }]);
+    // Nobody was at the line: it leaves without calling the keyboard.
+    expect(document.body).toHaveFocus();
+  });
+
+  it('never creates a text discarded while it waited for the connection', async () => {
+    const release = slowly();
+    await renderPage();
+    const field = screen.getByLabelText('Novo passo');
+    await userEvent.type(field, 'Passo A{Enter}Passo B{Enter}Passo C{Enter}');
+    setOnline(false);
+    release();
+    await waitFor(() => expect(texts()).toContain('Passo A'));
+    await userEvent.click(screen.getByRole('button', { name: 'Descartar: Passo B' }));
+    setOnline(true);
+    await waitFor(() => expect(texts()).toContain('Passo C'));
+    expect(sent.map(([, , body]) => body)).toEqual([{ text: 'Passo A' }, { text: 'Passo C' }]);
+    expect(unsaved()).toHaveLength(0);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
 
@@ -341,6 +491,21 @@ describe('menu of a step', () => {
       screen.getByText(`${step.text}: posição ${order.indexOf(step) + 1} de 3`),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: `Mais ações: ${step.text}` })).toHaveFocus();
+  });
+
+  it('offers nothing while the step is saving', async () => {
+    slowly();
+    await renderPage();
+    await userEvent.click(screen.getByRole('button', { name: `Feito: ${photos.text}` }));
+    const items = (await openMenu(photos)).getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Editar',
+      'Fazer primeiro',
+      'Subir',
+      'Descer',
+      'Apagar',
+    ]);
+    for (const item of items) expect(item).toBeDisabled();
   });
 
   it('counts quick moves from the order the previous one left', async () => {

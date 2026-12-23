@@ -15,6 +15,7 @@ import { errorMessage } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { useFocusLanding } from '@/lib/focus-landing';
 import { PROJECT_STAGE_LABEL } from '@/lib/labels';
+import { useNow } from '@/lib/now';
 import { useAttentionZone, useUpdateProject } from './api';
 
 const GROUP_TITLE: Record<ProjectStage, string> = {
@@ -38,10 +39,11 @@ export function ProjectGroups({ projects }: { projects: Project[] }) {
   const toast = useToast();
   const update = useUpdateProject();
   const timeZone = useAttentionZone();
+  const now = useNow(timeZone);
   const landFocus = useFocusLanding();
   /** Projects with a classification on the way. */
   const [saving, setSaving] = useState<readonly string[]>([]);
-  /** Just classified, until the list shows it in its new group. */
+  /** Just classified, until the list shows it in its new group; `following` says who is next. */
   const arrival = useRef<{ id: string; following: string[] } | null>(null);
   const [, render] = useReducer((count: number) => count + 1, 0);
 
@@ -64,7 +66,8 @@ export function ProjectGroups({ projects }: { projects: Project[] }) {
     try {
       await update.mutateAsync({ id, input: { stage } });
       toast.success(`${name} agora está em ${GROUP_TITLE[stage]}.`);
-      arrival.current = { id, following: ids.slice(ids.indexOf(id) + 1) };
+      const index = ids.indexOf(id);
+      arrival.current = { id, following: [...ids.slice(index + 1), ...ids.slice(0, index)] };
       render();
     } catch (error) {
       toast.error(errorMessage(error, 'Não foi possível mudar a situação.'));
@@ -101,8 +104,8 @@ export function ProjectGroups({ projects }: { projects: Project[] }) {
                 : null
             }
           >
-            {(active ? sortByAttention(inStage, timeZone, new Date()) : inStage).map((project) => (
-              <ProjectRow key={project.id} project={project} timeZone={timeZone} />
+            {(active ? sortByAttention(inStage, timeZone, now) : inStage).map((project) => (
+              <ProjectRow key={project.id} project={project} timeZone={timeZone} now={now} />
             ))}
           </Group>
         );
@@ -199,12 +202,12 @@ function stepCounts({ openSteps, doneSteps }: Project): string | null {
   return `${doneSteps} de ${total} ${total === 1 ? 'passo feito' : 'passos feitos'}`;
 }
 
-function ProjectRow({ project, timeZone }: { project: Project; timeZone: string }) {
+function ProjectRow({ project, timeZone, now }: { project: Project; timeZone: string; now: Date }) {
   const toast = useToast();
   const update = useUpdateProject();
   const { id, name, pinned, stage, nextStep } = project;
   const active = stage === 'ACTIVE';
-  const attention = projectAttention(project, timeZone, new Date());
+  const attention = projectAttention(project, timeZone, now);
   const reason = attentionText(attention);
   const counts = [active ? stepCounts(project) : null, projectCounts(project)];
 
@@ -212,7 +215,7 @@ function ProjectRow({ project, timeZone }: { project: Project; timeZone: string 
     if (update.isPending) return;
     try {
       await update.mutateAsync({ id, input: { pinned: !pinned } });
-      toast.success(pinned ? `${name} não está mais fixado.` : `${name} fixado no topo.`);
+      toast.success(pinned ? `${name} não está mais fixado.` : `${name} fixado.`);
     } catch (error) {
       toast.error(errorMessage(error, 'Não foi possível fixar.'));
     }
@@ -242,7 +245,7 @@ function ProjectRow({ project, timeZone }: { project: Project; timeZone: string 
       </RowLink>
       <IconButton
         icon="pin"
-        label={pinned ? `Desafixar ${name}` : `Fixar ${name} no topo`}
+        label={pinned ? `Desafixar ${name}` : `Fixar ${name}`}
         className={pinned ? 'text-label [&_svg]:fill-current' : undefined}
         onClick={() => void togglePin()}
       />

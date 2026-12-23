@@ -142,7 +142,10 @@ export function Sheet({
                   {title}
                 </h2>
                 {description ? (
-                  <p id={descriptionId} className="mt-0.5 text-footnote text-label-secondary">
+                  <p
+                    id={descriptionId}
+                    className="mt-0.5 text-footnote text-label-secondary [overflow-wrap:anywhere]"
+                  >
                     {description}
                   </p>
                 ) : null}
