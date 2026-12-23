@@ -30,6 +30,8 @@ interface InlineCreateProps {
   onCreate: () => void;
   busy: boolean;
   maxLength: number;
+  /** For screens that move focus to the field. */
+  inputId?: string;
 }
 
 /** Creates something a form needs without leaving it; Enter creates, it does not submit the form. */
@@ -41,10 +43,12 @@ export function InlineCreate({
   onCreate,
   busy,
   maxLength,
+  inputId,
 }: InlineCreateProps) {
   return (
     <div className="flex items-end gap-2">
       <Input
+        id={inputId}
         label={label}
         containerClassName="min-w-0 flex-1"
         maxLength={maxLength}

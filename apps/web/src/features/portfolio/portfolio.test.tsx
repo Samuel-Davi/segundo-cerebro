@@ -3,7 +3,7 @@ import type { Portfolio, PortfolioProject, ProjectDetail } from '@segundo-cerebr
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { uuid } from '@/test/fixtures';
+import { projectFixture, uuid } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 import { API, server } from '@/test/server';
 import { PAGE_COLORS } from './page-css';
@@ -158,16 +158,7 @@ describe('the app screens', () => {
       sourceTitle: null,
     },
   });
-  const listed = (seed: number) => ({
-    id: uuid(seed),
-    name: `Projeto ${seed}`,
-    description: null,
-    url: null,
-    pinned: false,
-    plannedCount: 0,
-    appliedCount: 0,
-    createdAt: '2026-12-12T12:00:00.000Z',
-  });
+  const listed = (seed: number) => projectFixture({ id: uuid(seed), name: `Projeto ${seed}` });
 
   beforeEach(() => {
     portfolio = ready;
@@ -181,6 +172,7 @@ describe('the app screens', () => {
       http.get(`${API}/projects/:id`, () =>
         HttpResponse.json({
           ...listed(1),
+          steps: [],
           items: [51, 52, 53, 54].map((seed) => item(seed, 'APPLIED')).concat(item(55, 'PLANNED')),
         }),
       ),

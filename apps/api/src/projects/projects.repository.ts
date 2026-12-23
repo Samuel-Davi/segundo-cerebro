@@ -1,15 +1,26 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import {
   normalizeName,
   type CreateProjectInput,
   type UpdateProjectInput,
 } from '@segundo-cerebro/shared';
+import { fromLocalDate, toLocalDate } from '../learnings/learnings.mapper';
 import { lockUser } from '../prisma/lock-user';
 import { PrismaService } from '../prisma/prisma.service';
 
-const withStatuses = { learnings: { select: { status: true } } } as const;
+const stepsInOrder = {
+  select: { id: true, text: true, doneOn: true, createdAt: true },
+  orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+} satisfies Prisma.Project$stepsArgs;
+
+const withStatuses = {
+  learnings: { select: { status: true } },
+  steps: stepsInOrder,
+} satisfies Prisma.ProjectInclude;
 
 const withItems = {
+  steps: stepsInOrder,
   learnings: {
     select: {
       status: true,
@@ -21,6 +32,9 @@ const withItems = {
     },
   },
 } as const;
+
+/** `undefined` leaves the column alone, `null` clears it. */
+const dateColumn = (date: string | null | undefined) => date && fromLocalDate(date);
 
 /** Every read and write is scoped by `userId`: another user's project does not exist. */
 @Injectable()
@@ -35,19 +49,43 @@ export class ProjectsRepository {
     return this.prisma.project.findFirst({ where: { id, userId }, include: withItems });
   }
 
-  create(userId: string, input: CreateProjectInput) {
+  create(userId: string, input: CreateProjectInput, now: Date) {
     return this.prisma.project.create({
-      data: { ...input, userId, nameKey: normalizeName(input.name) },
+      data: {
+        ...input,
+        dueOn: dateColumn(input.dueOn),
+        progressAt: input.stage ? now : null,
+        userId,
+        nameKey: normalizeName(input.name),
+      },
       include: withStatuses,
     });
   }
 
-  update(userId: string, id: string, input: UpdateProjectInput) {
+  /** Stamps `progressAt` only when stage, goal, due date or importance really change. */
+  update(userId: string, id: string, input: UpdateProjectInput, now: Date) {
     const nameKey = input.name === undefined ? undefined : normalizeName(input.name);
-    return this.prisma.project.update({
-      where: { id, userId },
-      data: { ...input, nameKey },
-      include: withStatuses,
+    return this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
+      const current = await tx.project.findUniqueOrThrow({ where: { id, userId } });
+      const differs = <T>(next: T | undefined, value: T) => next !== undefined && next !== value;
+      const changed =
+        differs(input.stage, current.stage) ||
+        differs(input.goal, current.goal) ||
+        differs(input.dueOn, current.dueOn && toLocalDate(current.dueOn)) ||
+        differs(input.important, current.important);
+      // A project still to be classified has no progress to date.
+      const classified = Boolean(input.stage ?? current.stage);
+      return tx.project.update({
+        where: { id, userId },
+        data: {
+          ...input,
+          dueOn: dateColumn(input.dueOn),
+          progressAt: changed && classified ? now : undefined,
+          nameKey,
+        },
+        include: withStatuses,
+      });
     });
   }
 
@@ -69,6 +107,9 @@ export class ProjectsRepository {
 
   /** Links go with the project (onDelete: Cascade); the learnings stay. */
   delete(userId: string, id: string) {
-    return this.prisma.project.deleteMany({ where: { id, userId } });
+    return this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
+      return tx.project.deleteMany({ where: { id, userId } });
+    });
   }
 }

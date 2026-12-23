@@ -1,4 +1,10 @@
-import type { Project, ProjectDetail, SourceKind } from '@segundo-cerebro/shared';
+import type {
+  Project,
+  ProjectDetail,
+  ProjectStage,
+  ProjectStep,
+  SourceKind,
+} from '@segundo-cerebro/shared';
 import { toLocalDate } from '../learnings/learnings.mapper';
 
 interface ProjectRow {
@@ -8,7 +14,21 @@ interface ProjectRow {
   url: string | null;
   pinned: boolean;
   createdAt: Date;
+  stage: ProjectStage | null;
+  goal: string | null;
+  dueOn: Date | null;
+  important: boolean;
+  progressAt: Date | null;
+  /** By position, then creation. */
+  steps: StepRow[];
   learnings: { status: 'PLANNED' | 'APPLIED' }[];
+}
+
+interface StepRow {
+  id: string;
+  text: string;
+  doneOn: Date | null;
+  createdAt: Date;
 }
 
 interface ProjectDetailRow extends ProjectRow {
@@ -26,10 +46,20 @@ interface ProjectDetailRow extends ProjectRow {
   }[];
 }
 
-/** Database row (with its links' statuses) → public `Project`. */
+const byNewest = (a: Date, b: Date) => b.getTime() - a.getTime();
+
+const toStep = (step: StepRow): ProjectStep => ({
+  id: step.id,
+  text: step.text,
+  doneOn: step.doneOn ? toLocalDate(step.doneOn) : null,
+});
+
+/** Database row (with its steps and its links' statuses) → public `Project`. */
 export function toProject(row: ProjectRow): Project {
   const count = (status: 'PLANNED' | 'APPLIED') =>
     row.learnings.filter((link) => link.status === status).length;
+  const open = row.steps.filter((step) => !step.doneOn);
+  const next = open[0];
   return {
     id: row.id,
     name: row.name,
@@ -39,12 +69,27 @@ export function toProject(row: ProjectRow): Project {
     plannedCount: count('PLANNED'),
     appliedCount: count('APPLIED'),
     createdAt: row.createdAt.toISOString(),
+    stage: row.stage,
+    goal: row.goal,
+    dueOn: row.dueOn ? toLocalDate(row.dueOn) : null,
+    important: row.important,
+    progressAt: row.progressAt?.toISOString() ?? null,
+    nextStep: next ? { id: next.id, text: next.text } : null,
+    openSteps: open.length,
+    doneSteps: row.steps.length - open.length,
   };
 }
 
 /** Planned first (newest link first), then applied (newest stamp first). */
 export function toProjectDetail(row: ProjectDetailRow): ProjectDetail {
-  const byNewest = (a: Date, b: Date) => b.getTime() - a.getTime();
+  const open = row.steps.filter((step) => !step.doneOn);
+  const done = row.steps
+    .filter((step) => step.doneOn)
+    .sort(
+      (a, b) =>
+        byNewest(a.doneOn ?? a.createdAt, b.doneOn ?? b.createdAt) ||
+        byNewest(a.createdAt, b.createdAt),
+    );
   const planned = row.learnings
     .filter((link) => link.status === 'PLANNED')
     .sort((a, b) => byNewest(a.createdAt, b.createdAt));
@@ -57,6 +102,7 @@ export function toProjectDetail(row: ProjectDetailRow): ProjectDetail {
     );
   return {
     ...toProject(row),
+    steps: [...open, ...done].map(toStep),
     items: [...planned, ...applied].map((link) => ({
       status: link.status,
       appliedAt: link.appliedAt ? toLocalDate(link.appliedAt) : null,

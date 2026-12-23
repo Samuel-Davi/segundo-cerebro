@@ -14,6 +14,12 @@ interface MenuProps {
   className?: string;
 }
 
+/** The items that can take focus: visible and enabled. */
+const itemsOf = (root: HTMLElement | null) =>
+  [...(root?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])].filter(
+    (item) => item.offsetParent !== null,
+  );
+
 /**
  * Disclosure menu for secondary actions, so a screen has one primary action and one place for
  * the rest. Keyboard: Enter/Space opens, arrows move, Escape closes and returns focus.
@@ -22,21 +28,22 @@ export function Menu({ label, icon = 'more', indicator, children, className }: M
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const id = useId();
 
   const close = () => setOpen(false);
   const wasOpen = useRef(false);
 
   useEffect(() => {
-    // Closing returns focus to the trigger (unless a click elsewhere moved it on purpose).
-    if (!open && wasOpen.current && rootRef.current?.contains(document.activeElement ?? null)) {
-      triggerRef.current?.focus();
-    }
+    // Closing returns focus to the trigger (unless a click elsewhere moved it on purpose). The
+    // item that had it is gone by now, so there is no asking where focus was.
+    if (!open && wasOpen.current) triggerRef.current?.focus();
     wasOpen.current = open;
     if (!open) return undefined;
     // Focus the first item as soon as the menu opens.
-    const first = [...(rootRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
-    first.find((item) => item.offsetParent !== null)?.focus();
+    itemsOf(rootRef.current)[0]?.focus();
+    // Opened from a low row, it would stay behind the tab bar (the menu's scroll margin clears it).
+    menuRef.current?.scrollIntoView({ block: 'nearest' });
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
         wasOpen.current = false; // the user went elsewhere: do not steal focus back
@@ -54,9 +61,7 @@ export function Menu({ label, icon = 'more', indicator, children, className }: M
       return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    const items = [
-      ...(rootRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []),
-    ].filter((item) => item.offsetParent !== null);
+    const items = itemsOf(rootRef.current);
     if (items.length === 0) return;
     event.preventDefault();
     const index = items.indexOf(document.activeElement as HTMLElement);
@@ -87,10 +92,11 @@ export function Menu({ label, icon = 'more', indicator, children, className }: M
       </button>
       {open ? (
         <div
+          ref={menuRef}
           id={id}
           role="menu"
           aria-label={label}
-          className="absolute right-0 top-full z-40 mt-2 w-64 rounded-card bg-surface-raised p-1.5 shadow-float"
+          className="absolute right-0 top-full z-40 mt-2 w-64 scroll-mb-[calc(var(--tabbar-height)+0.5rem+env(safe-area-inset-bottom))] rounded-card bg-surface-raised p-1.5 shadow-float md:scroll-mb-4"
         >
           {children(close)}
         </div>

@@ -1,6 +1,11 @@
 'use client';
 
-import type { LinkStatus, ProjectDetail } from '@segundo-cerebro/shared';
+import {
+  attentionText,
+  projectAttention,
+  type LinkStatus,
+  type ProjectDetail,
+} from '@segundo-cerebro/shared';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -12,7 +17,10 @@ import { Stamp } from '@/components/ui/stamp';
 import { useSetLink } from '@/features/learnings/api';
 import { InlineNumber, sourceLine } from '@/features/learnings/learning-item';
 import { errorMessage, isApiError } from '@/lib/api-client';
+import { shortDate } from '@/lib/dates';
 import { useFocusLanding } from '@/lib/focus-landing';
+import { PROJECT_STAGE_LABEL } from '@/lib/labels';
+import { useNow } from '@/lib/now';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import {
   PROJECT_FORM_PANEL,
@@ -20,8 +28,9 @@ import {
   panelOpened,
   selectLearningFilters,
 } from '@/lib/store/ui-slice';
-import { useDeleteProject, useProject } from './api';
+import { useAttentionZone, useDeleteProject, useProject } from './api';
 import { ProjectFormPanel } from './project-form';
+import { ProjectSteps } from './project-steps';
 
 export function ProjectPage({ id }: { id: string }) {
   const project = useProject(id);
@@ -54,6 +63,20 @@ function deletionWarning(stamps: number): string {
   return `${lost} Os aprendizados continuam.`;
 }
 
+/** "Ativo · Importante · Prazo: 30/12/2026 (vence em 7 dias)". */
+function statusLine(project: ProjectDetail, timeZone: string, now: Date): string {
+  const parts = [project.stage ? PROJECT_STAGE_LABEL[project.stage] : 'A classificar'];
+  if (project.important) parts.push('Importante');
+  if (project.dueOn) {
+    const attention = projectAttention(project, timeZone, now);
+    const urgent = attention.reason === 'OVERDUE' || attention.reason === 'DUE_SOON';
+    const text = urgent ? attentionText(attention) : null;
+    const note = text ? ` (${text.charAt(0).toLowerCase()}${text.slice(1)})` : '';
+    parts.push(`Prazo: ${shortDate(project.dueOn)}${note}`);
+  }
+  return parts.join(' · ');
+}
+
 function ProjectBody({ project }: { project: ProjectDetail }) {
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -67,6 +90,8 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
   /** The API lists applied links last; the order seen on arrival keeps a stamped line in place. */
   const [order] = useState(() => project.items.map((item) => item.learning.id));
   const landFocus = useFocusLanding();
+  const timeZone = useAttentionZone();
+  const now = useNow(timeZone);
 
   const setStatus = async ({ learning }: Item, status: LinkStatus) => {
     const number = catalogNumber(learning.number);
@@ -129,25 +154,32 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
         }
       />
       <div className="flex max-w-3xl flex-col gap-10">
-        {project.description || project.url ? (
-          <div className="-mt-4">
-            {project.description ? (
-              <p className="max-w-[34rem] text-pretty text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
-                {project.description}
-              </p>
-            ) : null}
-            {project.url ? (
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center text-footnote text-accent-text underline underline-offset-4 [overflow-wrap:anywhere]"
-              >
-                {project.url}
-              </a>
-            ) : null}
-          </div>
-        ) : null}
+        <div className="-mt-4">
+          <p className="text-body text-label-secondary tabular-nums">
+            {statusLine(project, timeZone, now)}
+          </p>
+          {project.goal ? (
+            <p className="mt-1 max-w-[34rem] text-pretty text-body [overflow-wrap:anywhere]">
+              Meta: {project.goal}
+            </p>
+          ) : null}
+          {project.description ? (
+            <p className="mt-4 max-w-[34rem] text-pretty text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+              {project.description}
+            </p>
+          ) : null}
+          {project.url ? (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center text-footnote text-accent-text underline underline-offset-4 [overflow-wrap:anywhere]"
+            >
+              {project.url}
+            </a>
+          ) : null}
+        </div>
+        <ProjectSteps project={project} />
         <Items
           title="Quero aplicar"
           empty={

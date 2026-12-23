@@ -1,8 +1,9 @@
 import type { Project, ProjectDetail } from '@segundo-cerebro/shared';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { uuid } from '@/test/fixtures';
+import { projectFixture, uuid } from '@/test/fixtures';
+import { queryKeys } from '@/lib/query-client';
 import { renderWithProviders } from '@/test/render';
 import { API, server } from '@/test/server';
 import { ProjectPage } from './project-page';
@@ -12,17 +13,14 @@ const router = { replace: vi.fn(), push: vi.fn(), refresh: vi.fn() };
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/projetos' }));
 
 const NOW = '2026-12-10T12:00:00.000Z';
+const ME = { id: uuid(1), email: 'ana@example.com', name: 'Ana', timezone: 'America/Manaus' };
 
-const routinely: Project = {
-  id: uuid(30),
-  name: 'Routinely',
+const routinely = projectFixture({
   description: 'Rotina e hábitos',
   url: 'https://github.com/x/routinely',
-  pinned: false,
   plannedCount: 3,
   appliedCount: 5,
-  createdAt: NOW,
-};
+});
 
 const planned = {
   id: uuid(11),
@@ -52,6 +50,7 @@ beforeEach(() => {
   projects = [routinely];
   detail = {
     ...routinely,
+    steps: [],
     plannedCount: 1,
     appliedCount: 1,
     items: [
@@ -65,6 +64,7 @@ beforeEach(() => {
   deletes = 0;
   orders = [];
   server.use(
+    http.get(`${API}/auth/me`, () => HttpResponse.json(ME)),
     http.get(`${API}/projects`, () => HttpResponse.json(projects)),
     http.get(`${API}/projects/${routinely.id}`, () => HttpResponse.json(detail)),
     http.post(`${API}/projects`, async ({ request }) => {
@@ -144,7 +144,7 @@ describe('ProjectsScreen', () => {
     const link = await screen.findByRole('link', { name: /Routinely/ });
     expect(link).toHaveAttribute('href', `/projetos/${routinely.id}`);
     expect(link).toHaveTextContent('3 para aplicar · 5 aplicados');
-    expect(link).toHaveTextContent('Rotina e hábitos');
+    expect(link).not.toHaveTextContent('Rotina e hábitos');
   });
 
   it('creates a project from "Novo projeto", sending only what was filled', async () => {
@@ -153,9 +153,33 @@ describe('ProjectsScreen', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText('Nome'), 'Faculdade');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
-    await waitFor(() => expect(posts).toEqual([{ name: 'Faculdade' }]));
+    await waitFor(() => expect(posts).toEqual([{ name: 'Faculdade', stage: 'ACTIVE' }]));
     expect(await screen.findByRole('link', { name: /Faculdade/ })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('creates a project with its goal, due date and importance', async () => {
+    renderWithProviders(<ProjectsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo projeto' }));
+    const form = within(await screen.findByRole('dialog'));
+    expect(form.getByLabelText('Situação')).toHaveDisplayValue('Ativo');
+    expect(form.queryByRole('option', { name: 'A classificar' })).not.toBeInTheDocument();
+    await userEvent.type(form.getByLabelText('Nome'), 'Faculdade');
+    await userEvent.type(form.getByLabelText('Meta'), 'Entregar o trabalho final');
+    await userEvent.type(form.getByLabelText('Prazo'), '2026-12-30');
+    await userEvent.click(form.getByRole('checkbox', { name: 'Importante' }));
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() =>
+      expect(posts).toEqual([
+        {
+          name: 'Faculdade',
+          stage: 'ACTIVE',
+          goal: 'Entregar o trabalho final',
+          dueOn: '2026-12-30',
+          important: true,
+        },
+      ]),
+    );
   });
 
   it('says so when the name is already taken and keeps the form open', async () => {
@@ -171,6 +195,270 @@ describe('ProjectsScreen', () => {
   });
 });
 
+describe('projects by stage', () => {
+  const project = (seed: number, name: string, overrides: Partial<Project> = {}) =>
+    projectFixture({ id: uuid(seed), name, ...overrides });
+  const recipes = project(41, 'App de receitas', {
+    stage: null,
+    progressAt: null,
+    description: 'Cardápio da semana',
+  });
+  const game = project(42, 'Jogo da velha', { stage: null, progressAt: null });
+  const bakery = project(43, 'Site da padaria');
+  const running = project(44, 'App de treinos');
+  const garden = project(45, 'Horta', {
+    stage: 'PAUSED',
+    description: 'Sensores',
+    dueOn: '2026-12-01',
+    nextStep: { id: uuid(71), text: 'Comprar terra' },
+    openSteps: 1,
+    appliedCount: 1,
+  });
+  const blog = project(46, 'Blog antigo', { stage: 'DONE', doneSteps: 2, plannedCount: 2 });
+
+  const headings = () =>
+    screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
+  const group = async (name: string) =>
+    (await screen.findByRole('heading', { level: 2, name })).closest('section')!;
+  const rowLink = (name: string) => screen.getByRole('link', { name: new RegExp(name) });
+  const classify = (name: string, stage: string) =>
+    screen.getByRole('button', { name: `Marcar ${name} como ${stage}` });
+
+  /** The API saves the change, and the next read of the list brings it. */
+  const savesStages = () =>
+    server.use(
+      http.patch(`${API}/projects/:id`, async ({ request, params }) => {
+        const body = (await request.json()) as Partial<Project>;
+        patches.push(body);
+        projects = projects.map((item) => (item.id === params.id ? { ...item, ...body } : item));
+        return HttpResponse.json(projects.find((item) => item.id === params.id));
+      }),
+    );
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(NOW));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('groups the projects by stage', async () => {
+    projects = [blog, bakery, garden, recipes, running];
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /Horta/ });
+    expect(headings()).toEqual([
+      'A classificar (1)',
+      'Ativos (2)',
+      'Pausados (1)',
+      'Concluídos (1)',
+    ]);
+    expect(rowLink('Horta')).toHaveAttribute('id', `projeto-${garden.id}`);
+  });
+
+  it('shows no empty group', async () => {
+    projects = [bakery];
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /padaria/ });
+    expect(headings()).toEqual(['Ativos (1)']);
+  });
+
+  it('orders active projects by urgency and says why', async () => {
+    const late = { ...running, dueOn: '2026-12-07' };
+    projects = [{ ...bakery, pinned: true }, late];
+    renderWithProviders(<ProjectsScreen />);
+    const rows = within(await group('Ativos (2)')).getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent('App de treinos');
+    expect(within(rows[0]!).getByText('Venceu há 3 dias')).toHaveClass('text-danger');
+    expect(rowLink('padaria').textContent).toBe(
+      'Site da padariaSem próximo passo0 para aplicar · 0 aplicados',
+    );
+  });
+
+  it('follows the day when the app comes back the next morning', async () => {
+    projects = [
+      { ...bakery, important: true },
+      { ...running, dueOn: '2026-12-18' },
+      { ...project(49, 'Agenda'), dueOn: '2026-12-10' },
+    ];
+    const { queryClient } = renderWithProviders(<ProjectsScreen />);
+    expect(await screen.findByText('Vence hoje')).toBeInTheDocument();
+    // The account arriving late would render the list again, whatever the day.
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    const order = () => screen.getAllByRole('link').map((link) => link.id);
+    // Eight days ahead is not near yet: the important one comes first.
+    expect(order()).toEqual([49, 43, 44].map((seed) => `projeto-${uuid(seed)}`));
+    vi.setSystemTime(new Date('2026-12-11T12:00:00.000Z'));
+    act(() => void document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+    expect(await screen.findByText('Venceu há 1 dia')).toBeInTheDocument();
+    expect(order()).toEqual([49, 44, 43].map((seed) => `projeto-${uuid(seed)}`));
+  });
+
+  it('colours the reason by how pressing it is', async () => {
+    projects = [
+      { ...bakery, dueOn: '2026-12-11' },
+      { ...running, important: true },
+    ];
+    renderWithProviders(<ProjectsScreen />);
+    expect(await screen.findByText('Vence amanhã')).toHaveClass('text-warning');
+    expect(screen.getByText('Importante')).toHaveClass('text-label-secondary');
+  });
+
+  it('shows the next step and the progress of each active project', async () => {
+    projects = [
+      {
+        ...bakery,
+        nextStep: { id: uuid(72), text: 'Testar no celular' },
+        openSteps: 2,
+        doneSteps: 3,
+        plannedCount: 2,
+        appliedCount: 1,
+      },
+      { ...running, doneSteps: 5 },
+      project(47, 'Planilha', { nextStep: { id: uuid(73), text: 'Somar' }, openSteps: 1 }),
+      project(48, 'Agenda', { doneSteps: 1 }),
+    ];
+    renderWithProviders(<ProjectsScreen />);
+    const full = await screen.findByRole('link', { name: /padaria/ });
+    expect(full).toHaveTextContent('Próximo: Testar no celular');
+    expect(full).toHaveTextContent('3 de 5 passos feitos · 2 para aplicar · 1 aplicado');
+    expect(rowLink('treinos')).toHaveTextContent('Sem próximo passo5 de 5 passos feitos');
+    expect(rowLink('Planilha')).toHaveTextContent('0 de 1 passo feito');
+    expect(rowLink('Agenda')).toHaveTextContent('1 de 1 passo feito');
+  });
+
+  it('shows only name and learnings for paused and done projects', async () => {
+    projects = [garden, blog];
+    renderWithProviders(<ProjectsScreen />);
+    expect((await screen.findByRole('link', { name: /Horta/ })).textContent).toBe(
+      'Horta0 para aplicar · 1 aplicado',
+    );
+    expect(rowLink('Blog').textContent).toBe('Blog antigo2 para aplicar · 0 aplicados');
+    expect(screen.getByRole('button', { name: 'Fixar Horta' })).toBeInTheDocument();
+  });
+
+  it('offers the three stages, and no pin, to a project still to classify', async () => {
+    projects = [recipes];
+    renderWithProviders(<ProjectsScreen />);
+    const row = within(await group('A classificar (1)')).getByRole('listitem');
+    expect(row).toHaveTextContent('App de receitas');
+    expect(row).toHaveTextContent('Cardápio da semana');
+    expect(
+      within(row)
+        .getAllByRole('button')
+        .map((button) => [button.textContent, button.getAttribute('aria-label')]),
+    ).toEqual([
+      ['Ativo', 'Marcar App de receitas como Ativo'],
+      ['Pausado', 'Marcar App de receitas como Pausado'],
+      ['Concluído', 'Marcar App de receitas como Concluído'],
+    ]);
+  });
+
+  it('classifies with one tap', async () => {
+    projects = [recipes, game];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    await userEvent.click(classify('App de receitas', 'Ativo'));
+    expect(await screen.findByText('App de receitas agora está em Ativos.')).toBeInTheDocument();
+    expect(patches).toEqual([{ stage: 'ACTIVE' }]);
+    await waitFor(() => expect(rowLink('Jogo')).toHaveFocus());
+
+    await userEvent.click(classify('Jogo da velha', 'Pausado'));
+    expect(await screen.findByText('Jogo da velha agora está em Pausados.')).toBeInTheDocument();
+    const paused = await group('Pausados (1)');
+    await waitFor(() => expect(within(paused).getByRole('link')).toHaveFocus());
+    expect(headings()).toEqual(['Ativos (1)', 'Pausados (1)']);
+  });
+
+  // A tap does not focus the button in every browser (Safari), so nothing holds the focus there.
+  it('lands on the new row of the last one even when the button never had focus', async () => {
+    projects = [recipes];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    fireEvent.click(classify('App de receitas', 'Concluído'));
+    const done = await group('Concluídos (1)');
+    await waitFor(() => expect(within(done).getByRole('link')).toHaveFocus());
+  });
+
+  it.each([
+    ['middle', 'the one below', 'Jogo da velha', 'Mural'],
+    ['bottom', 'an earlier one', 'Mural', 'App de receitas'],
+  ])('after the %s one, lands on %s', async (_, __, name, next) => {
+    projects = [recipes, game, project(47, 'Mural', { stage: null, progressAt: null })];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    await userEvent.click(classify(name, 'Ativo'));
+    await group('A classificar (2)');
+    await waitFor(() => expect(rowLink(next)).toHaveFocus());
+  });
+
+  it('leaves the focus of someone who has moved on', async () => {
+    projects = [recipes, game];
+    savesStages();
+    const { queryClient } = renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    fireEvent.click(classify('App de receitas', 'Ativo'));
+    const elsewhere = screen.getByRole('button', { name: 'Novo projeto' });
+    elsewhere.focus();
+    await screen.findByText('App de receitas agora está em Ativos.');
+    await group('Ativos (1)');
+    expect(elsewhere).toHaveFocus();
+    // Leaving that button later must not send the page to a row either.
+    act(() => elsewhere.blur());
+    const refreshed = projects.map((item) => ({ ...item, name: `${item.name} 2` }));
+    act(() => void queryClient.setQueryData(queryKeys.projects.list, refreshed));
+    await screen.findByRole('link', { name: /receitas 2/ });
+    expect(document.body).toHaveFocus();
+  });
+
+  it('sends one classification at a time for a project', async () => {
+    projects = [recipes];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    fireEvent.click(classify('App de receitas', 'Ativo'));
+    fireEvent.click(classify('App de receitas', 'Ativo'));
+    fireEvent.click(classify('App de receitas', 'Pausado'));
+    expect(classify('App de receitas', 'Concluído')).toHaveAttribute('aria-disabled', 'true');
+    await group('Ativos (1)');
+    expect(patches).toEqual([{ stage: 'ACTIVE' }]);
+  });
+
+  it('keeps the focus and says why when the classification fails', async () => {
+    projects = [recipes, game];
+    server.use(
+      http.patch(`${API}/projects/${recipes.id}`, () =>
+        HttpResponse.json(
+          { statusCode: 500, code: 'INTERNAL', message: 'Algo deu errado no servidor.' },
+          { status: 500 },
+        ),
+      ),
+    );
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    await userEvent.click(classify('App de receitas', 'Ativo'));
+    expect(await screen.findByText('Algo deu errado no servidor.')).toBeInTheDocument();
+    const button = classify('App de receitas', 'Ativo');
+    expect(button).toHaveFocus();
+    expect(button).not.toHaveAttribute('aria-disabled');
+  });
+
+  it.each([
+    [4, true],
+    [3, false],
+  ])('with %i active projects, hints at finishing: %s', async (count, hinted) => {
+    projects = Array.from({ length: count }, (_, index) => project(50 + index, `P${index}`));
+    renderWithProviders(<ProjectsScreen />);
+    await group(`Ativos (${count})`);
+    const hint = screen.queryByText(/Com até 3, fica mais fácil terminar\./);
+    if (hinted) expect(hint).toHaveTextContent('4 ativos. Com até 3, fica mais fácil terminar.');
+    else expect(hint).not.toBeInTheDocument();
+  });
+});
+
 describe('order of the projects', () => {
   const fluxo: Project = { ...routinely, id: uuid(32), name: 'Fluxo' };
   const jarvis: Project = { ...routinely, id: uuid(33), name: 'Jarvis', pinned: true };
@@ -179,7 +467,7 @@ describe('order of the projects', () => {
       .getAllByRole('listitem')
       .map((row) => /Routinely|Fluxo|Jarvis/.exec(row.textContent)?.[0]);
 
-  it('pins a project to the top and says so', async () => {
+  it('pins a project and says so', async () => {
     projects = [fluxo, routinely];
     server.use(
       http.patch(`${API}/projects/${routinely.id}`, async ({ request }) => {
@@ -189,8 +477,8 @@ describe('order of the projects', () => {
       }),
     );
     renderWithProviders(<ProjectsScreen />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Fixar Routinely no topo' }));
-    expect(await screen.findByText('Routinely fixado no topo.')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Fixar Routinely' }));
+    expect(await screen.findByText('Routinely fixado.')).toBeInTheDocument();
     expect(patches).toEqual([{ pinned: true }]);
     expect(names()).toEqual(['Routinely', 'Fluxo']);
     expect(screen.getByRole('button', { name: 'Desafixar Routinely' })).toHaveFocus();
@@ -348,9 +636,92 @@ describe('ProjectPage', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.clear(within(dialog).getByLabelText('Descrição'));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
-    await waitFor(() =>
-      expect(patches).toEqual([{ name: 'Routinely', description: null, url: routinely.url }]),
-    );
+    await waitFor(() => expect(patches).toEqual([{ description: null }]));
+  });
+
+  it('sends only what was changed, so a rename keeps what another device saved', async () => {
+    detail = { ...detail, goal: 'Publicar', dueOn: '2026-12-30' };
+    const { queryClient } = renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    const elsewhere = { ...detail, goal: 'Divulgar', dueOn: null, stage: 'PAUSED' as const };
+    act(() => void queryClient.setQueryData(queryKeys.projects.detail(routinely.id), elsewhere));
+    await userEvent.type(form.getByLabelText('Nome'), ' 2');
+    await userEvent.type(form.getByLabelText('Meta'), ' '); // nothing changed for the API
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches).toEqual([{ name: 'Routinely 2' }]));
+  });
+
+  it('sends only what was changed in a recovered draft, whatever was saved meanwhile', async () => {
+    detail = { ...detail, stage: null, progressAt: null };
+    const { store, unmount } = renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    await userEvent.type(within(await screen.findByRole('dialog')).getByLabelText('Nome'), ' 2');
+    unmount(); // the browser's back button
+
+    detail = { ...detail, stage: 'PAUSED', goal: 'Divulgar', dueOn: '2026-12-30', important: true };
+    renderWithProviders(<ProjectPage id={routinely.id} />, { store });
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    expect(form.getByLabelText('Nome')).toHaveValue('Routinely 2');
+    expect(form.getByLabelText('Situação')).toHaveDisplayValue('A classificar');
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches).toEqual([{ name: 'Routinely 2' }]));
+  });
+
+  it('closes without a request when nothing was changed', async () => {
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(patches).toEqual([]);
+  });
+
+  it('edits the stage, and clears the goal and the due date with null', async () => {
+    detail = { ...detail, goal: 'Publicar', dueOn: '2026-12-30', important: true };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    expect(form.getByLabelText('Prazo')).toHaveValue('2026-12-30');
+    expect(form.queryByRole('option', { name: 'A classificar' })).not.toBeInTheDocument();
+    await userEvent.selectOptions(form.getByLabelText('Situação'), 'Pausado');
+    await userEvent.clear(form.getByLabelText('Meta'));
+    await userEvent.clear(form.getByLabelText('Prazo'));
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches).toEqual([{ stage: 'PAUSED', goal: null, dueOn: null }]));
+  });
+
+  it('does not take a half-typed due date for an empty one', async () => {
+    detail = { ...detail, dueOn: '2026-12-30' };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    const due = form.getByLabelText('Prazo');
+    await userEvent.clear(due);
+    // What a browser reports for "31/02/____"; jsdom has no such state.
+    Object.defineProperty(due, 'validity', { value: { badInput: true } });
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    expect(await form.findByText('Data inválida')).toBeInTheDocument();
+    expect(patches).toEqual([]);
+  });
+
+  it('leaves a project without a stage as it is until one is chosen', async () => {
+    detail = { ...detail, stage: null, progressAt: null };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    let form = within(await screen.findByRole('dialog'));
+    expect(form.getByLabelText('Situação')).toHaveDisplayValue('A classificar');
+    await userEvent.type(form.getByLabelText('Meta'), 'Publicar');
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches).toEqual([{ goal: 'Publicar' }]));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    form = within(await screen.findByRole('dialog'));
+    await userEvent.selectOptions(form.getByLabelText('Situação'), 'Concluído');
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches[1]).toEqual({ stage: 'DONE' }));
   });
 
   it('confirms the deletion saying how many stamps go with it', async () => {
