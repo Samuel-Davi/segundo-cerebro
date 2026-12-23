@@ -4,12 +4,21 @@ import {
   projectDetailSchema,
   projectSchema,
   type CreateProjectInput,
+  type ProjectDetail,
   type UpdateProjectInput,
+  type UpdateProjectStepInput,
 } from '@segundo-cerebro/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
+import { useMe } from '@/features/auth/api';
 import { apiRequest } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-client';
+
+/** The zone that decides what "today" is for due dates: the account's, or the browser's until it arrives. */
+export function useAttentionZone(): string {
+  const me = useMe();
+  return me.data?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
 
 export function useProjects() {
   return useQuery({
@@ -76,4 +85,74 @@ export function useDeleteProject() {
       ]);
     },
   });
+}
+
+/** Every change to the steps answers the whole project. `scope` sends them one at a time. */
+function useStepMutation<Input>(
+  projectId: string,
+  mutationFn: (input: Input) => Promise<ProjectDetail>,
+) {
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.projects.detail(projectId);
+  return useMutation({
+    scope: { id: 'project-steps' },
+    mutationFn,
+    onSuccess: async (project) => {
+      // A read started before the change must not bring the old steps back.
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData(queryKey, project);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.projects.list });
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey });
+    },
+  });
+}
+
+export function useCreateStep(projectId: string) {
+  return useStepMutation(projectId, (text: string) =>
+    apiRequest(`/projects/${projectId}/steps`, {
+      method: 'POST',
+      body: { text },
+      schema: projectDetailSchema,
+    }),
+  );
+}
+
+export function useUpdateStep(projectId: string) {
+  return useStepMutation(
+    projectId,
+    ({ stepId, input }: { stepId: string; input: UpdateProjectStepInput }) =>
+      apiRequest(`/projects/${projectId}/steps/${stepId}`, {
+        method: 'PATCH',
+        body: input,
+        schema: projectDetailSchema,
+      }),
+  );
+}
+
+/**
+ * Takes the move, not the resulting order: `arrange` gets the open steps when its turn comes, so
+ * quick moves add up instead of undoing one another.
+ */
+export function useReorderSteps(projectId: string) {
+  const queryClient = useQueryClient();
+  return useStepMutation(projectId, (arrange: (stepIds: string[]) => string[]) => {
+    const project = queryClient.getQueryData<ProjectDetail>(queryKeys.projects.detail(projectId));
+    const open = project?.steps.filter((step) => !step.doneOn) ?? [];
+    return apiRequest(`/projects/${projectId}/steps/order`, {
+      method: 'PUT',
+      body: { stepIds: arrange(open.map((step) => step.id)) },
+      schema: projectDetailSchema,
+    });
+  });
+}
+
+export function useDeleteStep(projectId: string) {
+  return useStepMutation(projectId, (stepId: string) =>
+    apiRequest(`/projects/${projectId}/steps/${stepId}`, {
+      method: 'DELETE',
+      schema: projectDetailSchema,
+    }),
+  );
 }

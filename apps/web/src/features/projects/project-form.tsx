@@ -2,20 +2,24 @@
 
 import {
   createProjectSchema,
+  PROJECT_STAGES,
   updateProjectSchema,
   type CreateProjectInput,
   type Project,
+  type ProjectStage,
 } from '@segundo-cerebro/shared';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   FormSheet,
   Input,
+  Select,
   Textarea,
   useFocusFirstInvalid,
   useToast,
   type FormSheetControls,
 } from '@/components/ui';
 import { errorMessage, isApiError } from '@/lib/api-client';
+import { PROJECT_STAGE_LABEL } from '@/lib/labels';
 import {
   useAppDispatch,
   useAppSelector,
@@ -51,7 +55,8 @@ export function ProjectFormPanel({ project }: { project?: Project }) {
   );
 }
 
-type FieldErrors = Partial<Record<'name' | 'description' | 'url', string>>;
+const CHECKED_FIELDS = ['name', 'goal', 'dueOn', 'description', 'url'] as const;
+type FieldErrors = Partial<Record<(typeof CHECKED_FIELDS)[number], string>>;
 
 function ProjectFormBody({
   project,
@@ -65,30 +70,51 @@ function ProjectFormBody({
   const toast = useToast();
   const create = useCreateProject();
   const update = useUpdateProject();
-  const [{ name, description, url }, change] = useDraft(key, {
+  const initialStage: ProjectStage | '' = project ? (project.stage ?? '') : 'ACTIVE';
+  const [{ name, stage, goal, dueOn, important, description, url }, change] = useDraft(key, {
     name: project?.name ?? '',
+    stage: initialStage,
+    goal: project?.goal ?? '',
+    dueOn: project?.dueOn ?? '',
+    important: project?.important ?? false,
     description: project?.description ?? '',
     url: project?.url ?? '',
   });
+  const dueRef = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const formRef = useFocusFirstInvalid(errors);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    // An incomplete date reads as empty: saving it would erase the due date without a word.
+    if (dueRef.current?.validity.badInput) return setErrors({ dueOn: 'Data inválida' });
     const about = description.trim();
     const link = url.trim();
+    const target = goal.trim();
     const result = project
-      ? updateProjectSchema.safeParse({ name, description: about || null, url: link || null })
+      ? updateProjectSchema.safeParse({
+          name,
+          description: about || null,
+          url: link || null,
+          goal: target || null,
+          dueOn: dueOn || null,
+          important,
+          ...(stage && { stage }),
+        })
       : createProjectSchema.safeParse({
           name,
+          stage,
           ...(about && { description: about }),
           ...(link && { url: link }),
+          ...(target && { goal: target }),
+          ...(dueOn && { dueOn }),
+          ...(important && { important }),
         });
     if (!result.success) {
       const next: FieldErrors = {};
       for (const issue of result.error.issues) {
-        const key = issue.path[0];
-        if (key === 'name' || key === 'description' || key === 'url') next[key] ??= issue.message;
+        const field = CHECKED_FIELDS.find((known) => known === issue.path[0]);
+        if (field) next[field] ??= issue.message;
       }
       return setErrors(next);
     }
@@ -124,6 +150,44 @@ function ProjectFormBody({
         onChange={(event) => change({ name: event.target.value })}
         error={errors.name}
       />
+      <Select
+        label="Situação"
+        value={stage}
+        onChange={(event) => change({ stage: event.target.value as ProjectStage | '' })}
+      >
+        {initialStage === '' ? <option value="">A classificar</option> : null}
+        {PROJECT_STAGES.map((option) => (
+          <option key={option} value={option}>
+            {PROJECT_STAGE_LABEL[option]}
+          </option>
+        ))}
+      </Select>
+      <Input
+        label="Meta"
+        hint="Opcional. Ex.: Publicar a primeira versão"
+        maxLength={200}
+        value={goal}
+        onChange={(event) => change({ goal: event.target.value })}
+        error={errors.goal}
+      />
+      <Input
+        ref={dueRef}
+        label="Prazo"
+        hint="Opcional. O prazo da fase atual."
+        type="date"
+        value={dueOn}
+        onChange={(event) => change({ dueOn: event.target.value })}
+        error={errors.dueOn}
+      />
+      <label className="flex min-h-11 items-center gap-3 self-start text-body">
+        <input
+          type="checkbox"
+          className="size-4 shrink-0"
+          checked={important}
+          onChange={(event) => change({ important: event.target.checked })}
+        />
+        Importante
+      </label>
       <Textarea
         label="Descrição"
         hint="Opcional."

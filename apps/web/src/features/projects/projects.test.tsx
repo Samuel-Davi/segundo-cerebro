@@ -12,6 +12,7 @@ const router = { replace: vi.fn(), push: vi.fn(), refresh: vi.fn() };
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/projetos' }));
 
 const NOW = '2026-12-10T12:00:00.000Z';
+const ME = { id: uuid(1), email: 'ana@example.com', name: 'Ana', timezone: 'America/Manaus' };
 
 const routinely = projectFixture({
   description: 'Rotina e hábitos',
@@ -62,6 +63,7 @@ beforeEach(() => {
   deletes = 0;
   orders = [];
   server.use(
+    http.get(`${API}/auth/me`, () => HttpResponse.json(ME)),
     http.get(`${API}/projects`, () => HttpResponse.json(projects)),
     http.get(`${API}/projects/${routinely.id}`, () => HttpResponse.json(detail)),
     http.post(`${API}/projects`, async ({ request }) => {
@@ -150,9 +152,33 @@ describe('ProjectsScreen', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText('Nome'), 'Faculdade');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
-    await waitFor(() => expect(posts).toEqual([{ name: 'Faculdade' }]));
+    await waitFor(() => expect(posts).toEqual([{ name: 'Faculdade', stage: 'ACTIVE' }]));
     expect(await screen.findByRole('link', { name: /Faculdade/ })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('creates a project with its goal, due date and importance', async () => {
+    renderWithProviders(<ProjectsScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo projeto' }));
+    const form = within(await screen.findByRole('dialog'));
+    expect(form.getByLabelText('Situação')).toHaveDisplayValue('Ativo');
+    expect(form.queryByRole('option', { name: 'A classificar' })).not.toBeInTheDocument();
+    await userEvent.type(form.getByLabelText('Nome'), 'Faculdade');
+    await userEvent.type(form.getByLabelText('Meta'), 'Entregar o trabalho final');
+    await userEvent.type(form.getByLabelText('Prazo'), '2026-12-30');
+    await userEvent.click(form.getByRole('checkbox', { name: 'Importante' }));
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() =>
+      expect(posts).toEqual([
+        {
+          name: 'Faculdade',
+          stage: 'ACTIVE',
+          goal: 'Entregar o trabalho final',
+          dueOn: '2026-12-30',
+          important: true,
+        },
+      ]),
+    );
   });
 
   it('says so when the name is already taken and keeps the form open', async () => {
@@ -346,8 +372,68 @@ describe('ProjectPage', () => {
     await userEvent.clear(within(dialog).getByLabelText('Descrição'));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
     await waitFor(() =>
-      expect(patches).toEqual([{ name: 'Routinely', description: null, url: routinely.url }]),
+      expect(patches).toEqual([
+        {
+          name: 'Routinely',
+          description: null,
+          url: routinely.url,
+          stage: 'ACTIVE',
+          goal: null,
+          dueOn: null,
+          important: false,
+        },
+      ]),
     );
+  });
+
+  it('edits the stage, and clears the goal and the due date with null', async () => {
+    detail = { ...detail, goal: 'Publicar', dueOn: '2026-12-30', important: true };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    expect(form.getByLabelText('Prazo')).toHaveValue('2026-12-30');
+    expect(form.queryByRole('option', { name: 'A classificar' })).not.toBeInTheDocument();
+    await userEvent.selectOptions(form.getByLabelText('Situação'), 'Pausado');
+    await userEvent.clear(form.getByLabelText('Meta'));
+    await userEvent.clear(form.getByLabelText('Prazo'));
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() =>
+      expect(patches).toEqual([
+        expect.objectContaining({ stage: 'PAUSED', goal: null, dueOn: null, important: true }),
+      ]),
+    );
+  });
+
+  it('does not take a half-typed due date for an empty one', async () => {
+    detail = { ...detail, dueOn: '2026-12-30' };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = within(await screen.findByRole('dialog'));
+    const due = form.getByLabelText('Prazo');
+    await userEvent.clear(due);
+    // What a browser reports for "31/02/____"; jsdom has no such state.
+    Object.defineProperty(due, 'validity', { value: { badInput: true } });
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    expect(await form.findByText('Data inválida')).toBeInTheDocument();
+    expect(patches).toEqual([]);
+  });
+
+  it('leaves a project without a stage as it is until one is chosen', async () => {
+    detail = { ...detail, stage: null, progressAt: null };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    let form = within(await screen.findByRole('dialog'));
+    expect(form.getByLabelText('Situação')).toHaveDisplayValue('A classificar');
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches).toHaveLength(1));
+    expect(patches[0]).not.toHaveProperty('stage');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    form = within(await screen.findByRole('dialog'));
+    await userEvent.selectOptions(form.getByLabelText('Situação'), 'Concluído');
+    await userEvent.click(form.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(patches[1]).toHaveProperty('stage', 'DONE'));
   });
 
   it('confirms the deletion saying how many stamps go with it', async () => {

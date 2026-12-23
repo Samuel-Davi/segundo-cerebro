@@ -1,4 +1,10 @@
-import type { LinkStatus, ReferenceKind, SourceKind, ThemeColor } from '@segundo-cerebro/shared';
+import type {
+  LinkStatus,
+  ProjectStage,
+  ReferenceKind,
+  SourceKind,
+  ThemeColor,
+} from '@segundo-cerebro/shared';
 
 export const SOURCE_KIND_LABEL: Record<SourceKind, string> = {
   CLASS: 'Aula',
@@ -20,6 +26,12 @@ export const REFERENCE_KIND_LABEL: Record<ReferenceKind, string> = {
 export const LINK_STATUS_LABEL: Record<LinkStatus, string> = {
   PLANNED: 'quero aplicar',
   APPLIED: 'aplicado',
+};
+
+export const PROJECT_STAGE_LABEL: Record<ProjectStage, string> = {
+  ACTIVE: 'Ativo',
+  PAUSED: 'Pausado',
+  DONE: 'Concluído',
 };
 
 export const THEME_COLOR_LABEL: Record<ThemeColor, string> = {

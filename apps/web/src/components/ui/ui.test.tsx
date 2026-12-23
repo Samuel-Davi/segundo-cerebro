@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button, IconButton } from './button';
 import { Badge, Banner, EmptyState, ErrorState } from './feedback';
 import { Input, Select } from './field';
+import { Menu, MenuItem } from './menu';
 import { SegmentedControl } from './segmented-control';
 import { Sheet } from './sheet';
 import { ToastProvider, useToast } from './toast';
@@ -221,5 +222,44 @@ describe('toasts', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(() => render(<Trigger />)).toThrow('useToast must be used inside <ToastProvider>');
     spy.mockRestore();
+  });
+});
+
+describe('Menu', () => {
+  // jsdom has no layout, and the menu skips the items that are not on screen.
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const setup = async () => {
+    render(
+      <Menu label="Mais ações">
+        {(close) => (
+          <>
+            <MenuItem onSelect={close}>Editar</MenuItem>
+            <MenuItem disabled onSelect={close}>
+              Subir
+            </MenuItem>
+            <MenuItem onSelect={close}>Apagar</MenuItem>
+          </>
+        )}
+      </Menu>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
+  };
+
+  it('skips disabled items with the arrows', async () => {
+    await setup();
+    expect(screen.getByRole('menuitem', { name: 'Editar' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Apagar' })).toHaveFocus();
+  });
+
+  it.each(['{Escape}', '{Enter}'])('returns focus to the trigger on %s', async (key) => {
+    await setup();
+    await userEvent.keyboard(key);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mais ações' })).toHaveFocus();
   });
 });
