@@ -433,14 +433,14 @@ Uma linha do Jardim: tipo e site em texto secundário; o título como link subli
 
 A lista de Projetos se divide em "A classificar", "Ativos", "Pausados" e "Concluídos", nessa ordem, a 40 px um do outro. O título de cada grupo está na serifa, com a contagem entre parênteses. Grupo vazio não aparece.
 
-- **A classificar:** nome, descrição em até duas linhas e três botões secundários, "Ativo", "Pausado" e "Concluído", à direita; no celular, abaixo. Não tem alfinete. A linha muda de grupo com uma mensagem rápida, e o foco vai para o próximo projeto a classificar.
+- **A classificar:** nome, descrição em até duas linhas e três botões secundários, "Ativo", "Pausado" e "Concluído", à direita; no celular, abaixo. Não tem alfinete. A linha muda de grupo com uma mensagem rápida, e o foco vai para o projeto a classificar logo abaixo; se não houver, para um dos de cima; sem nenhum, para o próprio projeto no novo grupo.
 - **Ativos:** por urgência, com o motivo escrito logo abaixo do nome, em 13 px e peso 500. Vencido usa a cor de erro e prazo perto, a de aviso; importante e parado ficam em tinta clara. A cor nunca vem sem o texto. Depois vêm o próximo passo, em até duas linhas, e as contagens.
-- **Pausados e Concluídos:** só o nome e a contagem de aprendizados.
+- **Pausados e Concluídos:** só o nome, a contagem de aprendizados e o alfinete.
 - **Mais de 3 ativos:** uma frase em tinta clara sob o título sugere terminar alguns. Não bloqueia nada.
 
 ### Linha de passo
 
-Na página do projeto, "O que falta" e "Feito" vêm antes de "Quero aplicar". O passo aberto tem o texto à esquerda e, à direita, "Feito" (secundário) e um menu com editar, ordenar e apagar. O primeiro leva a palavra "Próximo" em peso 600: numa coluna própria no computador, antes do texto no celular. Texto longo quebra dentro da linha.
+Na página do projeto, "O que falta" e "Feito" vêm antes de "Quero aplicar". O passo aberto tem o texto à esquerda e, à direita, "Feito" (secundário) e um menu com editar, ordenar e apagar. O primeiro leva a palavra "Próximo" em peso 600: numa coluna própria no computador, antes do texto no celular. Texto longo quebra dentro da linha. O texto que não pôde ser salvo fica sob o campo "Novo passo", com "Não salvo" em 13 px na cor de erro e os botões "Tentar de novo" (secundário) e "Descartar" (discreto), que no celular ficam abaixo.
 
 O passo feito fica em tinta clara, com a data ao lado do texto e "Reabrir" (discreto). Aparecem os 5 mais recentes, e "Ver todos" mostra o resto. **Passo feito não leva carimbo**, que só marca aprendizado aplicado. Depois de "Feito", o foco do teclado vai para a linha seguinte, não para um botão, para um segundo Enter não concluir outro passo.
 

@@ -257,9 +257,9 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 - `Project` ganha situação (`stage`), meta, prazo e importante. Situação nula é "a classificar", o estado dos projetos que já existiam; depois de classificado, um projeto não volta a ela.
 - O que falta é uma **lista de passos** (`ProjectStep`), e o primeiro aberto é o próximo. Um campo "próximo passo" ao lado de um texto "o que falta" pediria duas edições a cada avanço, e um dos dois ficaria velho.
-- A urgência **não é guardada**: `attention.ts`, em `packages/shared`, calcula o motivo com a data de hoje no fuso da pessoa. Só vale para ativos, e o primeiro motivo que servir decide: prazo vencido, prazo em até 7 dias, importante, mais de 10 dias sem atualização. A regra fica ali para a API usar a mesma quando o bot chegar.
+- A urgência **não é guardada**: `attention.ts`, em `packages/shared`, calcula o motivo com a data de hoje no fuso da pessoa. "Hoje" acompanha o dia enquanto o app está aberto. Só vale para ativos, e o primeiro motivo que servir decide: prazo vencido, prazo em até 7 dias, importante, mais de 10 dias sem atualização. A regra fica ali para a API usar a mesma quando o bot chegar.
 - Entre os ativos, a **urgência vence o alfinete**, que só desempata (ADR-011). Se um fixado sem prazo ficasse acima de um vencido, a lista deixaria de dizer em que mexer. Nos outros grupos, a ordem continua a mesma.
-- `progressAt`, a data da última atualização, é gravada **só pelo servidor**: quando situação, meta, prazo ou importância mudam de valor, e a cada mudança nos passos. Nome, descrição, link, alfinete e carimbo não contam. Enquanto o projeto está a classificar, fica nula.
+- `progressAt`, a data da última atualização, é gravada **só pelo servidor**: quando situação, meta, prazo ou importância mudam de valor, a cada gravação nos passos e quando um projeto é criado já com situação. Nome, descrição, link, alfinete e carimbo não contam. Enquanto o projeto está a classificar, fica nula.
 
 **Consequências.**
 

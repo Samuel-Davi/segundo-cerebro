@@ -9,7 +9,7 @@ Funciona no computador e no celular. O meu está online com cadastro fechado, po
 - **Registrar um aprendizado** só com a ideia e o tipo de fonte (aula, curso, livro, palestra, artigo), no celular ou no computador, e completar depois com a fonte, como aplicar e os temas.
 - **Ligar o aprendizado a projetos** e marcar **"Apliquei"**: o projeto recebe um carimbo com a data, que pode ser trocada ou desfeita.
 - **Acompanhar o andamento dos projetos**: situação, meta, prazo e lista de passos, com os ativos em ordem de urgência e o motivo escrito.
-- **Fixar projetos no topo** e mudar a ordem deles.
+- **Fixar projetos** e mudar a ordem deles.
 - **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
 - **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
 - **Guardar links e prints no Jardim** com o porquê de cada um, nos mesmos temas dos aprendizados, e achar depois por texto, tema ou tipo. O título do link vem sozinho.
