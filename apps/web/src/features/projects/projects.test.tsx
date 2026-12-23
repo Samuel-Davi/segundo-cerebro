@@ -1,5 +1,5 @@
 import type { Project, ProjectDetail } from '@segundo-cerebro/shared';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { projectFixture, uuid } from '@/test/fixtures';
@@ -143,7 +143,7 @@ describe('ProjectsScreen', () => {
     const link = await screen.findByRole('link', { name: /Routinely/ });
     expect(link).toHaveAttribute('href', `/projetos/${routinely.id}`);
     expect(link).toHaveTextContent('3 para aplicar · 5 aplicados');
-    expect(link).toHaveTextContent('Rotina e hábitos');
+    expect(link).not.toHaveTextContent('Rotina e hábitos');
   });
 
   it('creates a project from "Novo projeto", sending only what was filled', async () => {
@@ -191,6 +191,232 @@ describe('ProjectsScreen', () => {
       await within(dialog).findByText('Você já tem um projeto com esse nome.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+});
+
+describe('projects by stage', () => {
+  const project = (seed: number, name: string, overrides: Partial<Project> = {}) =>
+    projectFixture({ id: uuid(seed), name, ...overrides });
+  const recipes = project(41, 'App de receitas', {
+    stage: null,
+    progressAt: null,
+    description: 'Cardápio da semana',
+  });
+  const game = project(42, 'Jogo da velha', { stage: null, progressAt: null });
+  const bakery = project(43, 'Site da padaria');
+  const running = project(44, 'App de treinos');
+  const garden = project(45, 'Horta', {
+    stage: 'PAUSED',
+    description: 'Sensores',
+    dueOn: '2026-12-01',
+    nextStep: { id: uuid(71), text: 'Comprar terra' },
+    openSteps: 1,
+    appliedCount: 1,
+  });
+  const blog = project(46, 'Blog antigo', { stage: 'DONE', doneSteps: 2, plannedCount: 2 });
+
+  const headings = () =>
+    screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
+  const group = async (name: string) =>
+    (await screen.findByRole('heading', { level: 2, name })).closest('section')!;
+  const rowLink = (name: string) => screen.getByRole('link', { name: new RegExp(name) });
+  const classify = (name: string, stage: string) =>
+    screen.getByRole('button', { name: `Marcar ${name} como ${stage}` });
+
+  /** The API saves the change, and the next read of the list brings it. */
+  const savesStages = () =>
+    server.use(
+      http.patch(`${API}/projects/:id`, async ({ request, params }) => {
+        const body = (await request.json()) as Partial<Project>;
+        patches.push(body);
+        projects = projects.map((item) => (item.id === params.id ? { ...item, ...body } : item));
+        return HttpResponse.json(projects.find((item) => item.id === params.id));
+      }),
+    );
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(NOW));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('groups the projects by stage', async () => {
+    projects = [blog, bakery, garden, recipes, running];
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /Horta/ });
+    expect(headings()).toEqual([
+      'A classificar (1)',
+      'Ativos (2)',
+      'Pausados (1)',
+      'Concluídos (1)',
+    ]);
+    expect(rowLink('Horta')).toHaveAttribute('id', `projeto-${garden.id}`);
+  });
+
+  it('shows no empty group', async () => {
+    projects = [bakery];
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /padaria/ });
+    expect(headings()).toEqual(['Ativos (1)']);
+  });
+
+  it('orders active projects by urgency and says why', async () => {
+    const late = { ...running, dueOn: '2026-12-07' };
+    projects = [{ ...bakery, pinned: true }, late];
+    renderWithProviders(<ProjectsScreen />);
+    const rows = within(await group('Ativos (2)')).getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent('App de treinos');
+    expect(within(rows[0]!).getByText('Venceu há 3 dias')).toHaveClass('text-danger');
+    expect(rowLink('padaria').textContent).toBe(
+      'Site da padariaSem próximo passo0 para aplicar · 0 aplicados',
+    );
+  });
+
+  it('colours the reason by how pressing it is', async () => {
+    projects = [
+      { ...bakery, dueOn: '2026-12-11' },
+      { ...running, important: true },
+    ];
+    renderWithProviders(<ProjectsScreen />);
+    expect(await screen.findByText('Vence amanhã')).toHaveClass('text-warning');
+    expect(screen.getByText('Importante')).toHaveClass('text-label-secondary');
+  });
+
+  it('shows the next step and the progress of each active project', async () => {
+    projects = [
+      {
+        ...bakery,
+        nextStep: { id: uuid(72), text: 'Testar no celular' },
+        openSteps: 2,
+        doneSteps: 3,
+        plannedCount: 2,
+        appliedCount: 1,
+      },
+      { ...running, doneSteps: 5 },
+      project(47, 'Planilha', { nextStep: { id: uuid(73), text: 'Somar' }, openSteps: 1 }),
+      project(48, 'Agenda', { doneSteps: 1 }),
+    ];
+    renderWithProviders(<ProjectsScreen />);
+    const full = await screen.findByRole('link', { name: /padaria/ });
+    expect(full).toHaveTextContent('Próximo: Testar no celular');
+    expect(full).toHaveTextContent('3 de 5 passos feitos · 2 para aplicar · 1 aplicado');
+    expect(rowLink('treinos')).toHaveTextContent('Sem próximo passo5 de 5 passos feitos');
+    expect(rowLink('Planilha')).toHaveTextContent('0 de 1 passo feito');
+    expect(rowLink('Agenda')).toHaveTextContent('1 de 1 passo feito');
+  });
+
+  it('shows only name and learnings for paused and done projects', async () => {
+    projects = [garden, blog];
+    renderWithProviders(<ProjectsScreen />);
+    expect((await screen.findByRole('link', { name: /Horta/ })).textContent).toBe(
+      'Horta0 para aplicar · 1 aplicado',
+    );
+    expect(rowLink('Blog').textContent).toBe('Blog antigo2 para aplicar · 0 aplicados');
+    expect(screen.getByRole('button', { name: 'Fixar Horta no topo' })).toBeInTheDocument();
+  });
+
+  it('offers the three stages, and no pin, to a project still to classify', async () => {
+    projects = [recipes];
+    renderWithProviders(<ProjectsScreen />);
+    const row = within(await group('A classificar (1)')).getByRole('listitem');
+    expect(row).toHaveTextContent('App de receitas');
+    expect(row).toHaveTextContent('Cardápio da semana');
+    expect(
+      within(row)
+        .getAllByRole('button')
+        .map((button) => [button.textContent, button.getAttribute('aria-label')]),
+    ).toEqual([
+      ['Ativo', 'Marcar App de receitas como Ativo'],
+      ['Pausado', 'Marcar App de receitas como Pausado'],
+      ['Concluído', 'Marcar App de receitas como Concluído'],
+    ]);
+  });
+
+  it('classifies with one tap', async () => {
+    projects = [recipes, game];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    await userEvent.click(classify('App de receitas', 'Ativo'));
+    expect(await screen.findByText('App de receitas agora está em Ativos.')).toBeInTheDocument();
+    expect(patches).toEqual([{ stage: 'ACTIVE' }]);
+    await waitFor(() => expect(rowLink('Jogo')).toHaveFocus());
+
+    await userEvent.click(classify('Jogo da velha', 'Pausado'));
+    expect(await screen.findByText('Jogo da velha agora está em Pausados.')).toBeInTheDocument();
+    const paused = await group('Pausados (1)');
+    await waitFor(() => expect(within(paused).getByRole('link')).toHaveFocus());
+    expect(headings()).toEqual(['Ativos (1)', 'Pausados (1)']);
+  });
+
+  // A tap does not focus the button in every browser (Safari), so nothing holds the focus there.
+  it('lands on the new row of the last one even when the button never had focus', async () => {
+    projects = [recipes];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    fireEvent.click(classify('App de receitas', 'Concluído'));
+    const done = await group('Concluídos (1)');
+    await waitFor(() => expect(within(done).getByRole('link')).toHaveFocus());
+  });
+
+  it('leaves the focus of someone who has moved on', async () => {
+    projects = [recipes, game];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    fireEvent.click(classify('App de receitas', 'Ativo'));
+    const elsewhere = screen.getByRole('button', { name: 'Novo projeto' });
+    elsewhere.focus();
+    await screen.findByText('App de receitas agora está em Ativos.');
+    await group('Ativos (1)');
+    expect(elsewhere).toHaveFocus();
+  });
+
+  it('sends one classification at a time for a project', async () => {
+    projects = [recipes];
+    savesStages();
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    fireEvent.click(classify('App de receitas', 'Ativo'));
+    fireEvent.click(classify('App de receitas', 'Ativo'));
+    fireEvent.click(classify('App de receitas', 'Pausado'));
+    expect(classify('App de receitas', 'Concluído')).toHaveAttribute('aria-disabled', 'true');
+    await group('Ativos (1)');
+    expect(patches).toEqual([{ stage: 'ACTIVE' }]);
+  });
+
+  it('keeps the focus and says why when the classification fails', async () => {
+    projects = [recipes, game];
+    server.use(
+      http.patch(`${API}/projects/${recipes.id}`, () =>
+        HttpResponse.json(
+          { statusCode: 500, code: 'INTERNAL', message: 'Algo deu errado no servidor.' },
+          { status: 500 },
+        ),
+      ),
+    );
+    renderWithProviders(<ProjectsScreen />);
+    await screen.findByRole('link', { name: /receitas/ });
+    await userEvent.click(classify('App de receitas', 'Ativo'));
+    expect(await screen.findByText('Algo deu errado no servidor.')).toBeInTheDocument();
+    const button = classify('App de receitas', 'Ativo');
+    expect(button).toHaveFocus();
+    expect(button).not.toHaveAttribute('aria-disabled');
+  });
+
+  it.each([
+    [4, true],
+    [3, false],
+  ])('with %i active projects, hints at finishing: %s', async (count, hinted) => {
+    projects = Array.from({ length: count }, (_, index) => project(50 + index, `P${index}`));
+    renderWithProviders(<ProjectsScreen />);
+    await group(`Ativos (${count})`);
+    const hint = screen.queryByText(/Com até 3, fica mais fácil terminar\./);
+    if (hinted) expect(hint).toHaveTextContent('4 ativos. Com até 3, fica mais fácil terminar.');
+    else expect(hint).not.toBeInTheDocument();
   });
 });
 
