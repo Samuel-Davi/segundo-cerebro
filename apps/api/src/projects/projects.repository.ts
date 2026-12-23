@@ -66,6 +66,7 @@ export class ProjectsRepository {
   update(userId: string, id: string, input: UpdateProjectInput, now: Date) {
     const nameKey = input.name === undefined ? undefined : normalizeName(input.name);
     return this.prisma.$transaction(async (tx) => {
+      await lockUser(tx, userId);
       const current = await tx.project.findUniqueOrThrow({ where: { id, userId } });
       const differs = <T>(next: T | undefined, value: T) => next !== undefined && next !== value;
       const changed =
