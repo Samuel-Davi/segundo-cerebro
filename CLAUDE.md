@@ -2,7 +2,7 @@
 
 App pessoal com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-As quatro fases estão prontas: aprendizados e projetos, jardim, portfólio (página em https://samuel-davi.github.io, ADR-010; faltam as imagens dos projetos) e o app online, instalável no celular (ADR-012 e ADR-013). Online está o que vale: o banco local é só cópia de trabalho. Só a `main` publica; push, publicação, qualquer escrita no banco online e qualquer mudança na página do portfólio pedem o OK do Samuel, um a um. O repositório é público: nada pessoal em código, documentação, testes ou commits. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+As quatro primeiras fases estão prontas: aprendizados e projetos, jardim, portfólio (página em https://samuel-davi.github.io, ADR-010; faltam as imagens dos projetos) e o app online, instalável no celular (ADR-012 e ADR-013). Da fase 5, andamento dos projetos (ADR-014), só a entrega 1 está pronta: situação, meta, prazo e passos, **ainda não publicada**; o bot do Telegram e a revisão semanal vêm depois. Online está o que vale: o banco local é só cópia de trabalho. Só a `main` publica; push, publicação, qualquer escrita no banco online e qualquer mudança na página do portfólio pedem o OK do Samuel, um a um. O repositório é público: nada pessoal em código, documentação, testes ou commits. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -16,13 +16,13 @@ As quatro fases estão prontas: aprendizados e projetos, jardim, portfólio (pá
 ## Mapa
 
 ```
-packages/shared   schemas zod (auth, usuário, erros, temas, aprendizados, projetos, referências), cores de tema, week.ts (hoje e semana no fuso)
+packages/shared   schemas zod (auth, usuário, erros, temas, aprendizados, projetos, referências), cores de tema, week.ts (hoje e semana no fuso), attention.ts (urgência dos projetos)
 apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/auth        cookies first-party, refresh token com rotação, rate limit, guarda de cadastro
   src/users       PATCH /users/me (nome e fuso); a senha é PUT /auth/password, que encerra as outras sessões
   src/themes      GET/POST /themes, PATCH/DELETE /themes/:id
   src/learnings   /learnings (filtros, /stats) e PUT/DELETE /learnings/:id/projects/:projectId (carimbo)
-  src/projects    /projects (fixados e ordem, /order) e /projects/:id (com os aprendizados ligados)
+  src/projects    /projects (fixados e ordem, /order), /projects/:id (com os aprendizados ligados) e /projects/:id/steps (passos, /order)
   src/references  /references: links e prints do jardim (a busca é no navegador), /preview (título), /suggestion (IA), /:id/image
   src/portfolio   /portfolio: apresentação, projetos escolhidos, ordem e aprendizados mostrados (tudo privado)
   src/links       PageReader: lê a página de um link sem alcançar a rede interna
@@ -69,7 +69,7 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 ## Visual
 
 - Antes de mexer em tela, leia `DESIGN.md` e o contrato em `apps/web/.impeccable/surfaces/`. Cores só por token (`globals.css`), nunca hexadecimal no componente.
-- O carimbo (`<Stamp>`) só marca "aplicado em [data]"; `animate` só logo depois da ação. Nada de rótulo pequeno acima de título, barra colorida na lateral de cartão ou emoji como ícone.
+- O carimbo (`<Stamp>`) só marca "aplicado em [data]"; `animate` só logo depois da ação. Passo de projeto feito leva texto e data, nunca carimbo. Nada de rótulo pequeno acima de título, barra colorida na lateral de cartão ou emoji como ícone.
 - Contraste AA nos dois temas e alvos de 44 px no celular.
 
 ## Cuidados

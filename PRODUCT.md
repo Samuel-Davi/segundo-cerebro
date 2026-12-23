@@ -32,6 +32,7 @@ O aprendizado não para numa anotação: ele aponta para os **projetos** onde va
 - Fase 2 pronta: jardim digital. Guardar links e prints com o porquê, temas e busca; título automático; sugestão de tipo e temas pela IA; mapa por tema, que junta aprendizados, jardim e projetos.
 - Fase 3 pronta: portfólio para **recrutadores**, e o objetivo é que entrem em contato. Apresentação, até 5 projetos com história e aprendizados aplicados, prévia, download e página publicada em https://samuel-davi.github.io. Falta: imagens e publicar pelo próprio app.
 - Fase 4 pronta: app online, instalável, e "Compartilhar" do Android abrindo o jardim com o link.
+- Fase 5 (andamento dos projetos), entrega 1 pronta, **ainda não publicada**: situação, meta, prazo, importante e lista de passos por projeto; ativos ordenados por urgência, com o motivo escrito. Tudo preenchido à mão. Vêm depois: o bot do Telegram, com dados do git (entrega 2), e a revisão semanal por ele (entrega 3).
 - Adiado: revisão semanal com IA (resumo + 3 itens para aplicar).
 - IA: Gemini com cota diária dividida com o Routinely; sempre com alternativa sem IA.
 - UI em pt-BR.

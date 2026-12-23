@@ -115,6 +115,31 @@ describe('Portfolio (e2e)', () => {
     ]);
   });
 
+  it('shows nothing about the progress of a project', async () => {
+    const agent = await signedIn();
+    const project = await createProject(agent, 'Site da padaria');
+    await agent
+      .patch(`/projects/${project.id}`)
+      .send({ stage: 'ACTIVE', goal: 'meta-privada', dueOn: '2027-01-31', important: true })
+      .expect(200);
+    await agent.post(`/projects/${project.id}/steps`).send({ text: 'passo-privado' }).expect(201);
+    await choose(agent, project.id).expect(200);
+
+    const portfolio = await portfolioOf(agent);
+    expect(portfolio.projects).toHaveLength(1);
+    const body = JSON.stringify(portfolio);
+    for (const hidden of [
+      'meta-privada',
+      '2027-01-31',
+      'passo-privado',
+      'stage',
+      'important',
+      'progressAt',
+    ]) {
+      expect(body).not.toContain(hidden);
+    }
+  });
+
   it('only shows learnings applied there, and drops one whose stamp is undone', async () => {
     const agent = await signedIn();
     const project = await createProject(agent, 'A');
