@@ -82,13 +82,13 @@ describe('Project steps (e2e)', () => {
   it('reopening puts the step back on top', async () => {
     const agent = await signedIn();
     const { project, id } = await withSteps(agent, ['A', 'B', 'C']);
-    await patchStep(agent, project.id, id('A'), { done: true });
-    await patchStep(agent, project.id, id('B'), { done: true });
-    const reopened = await patchStep(agent, project.id, id('B'), { done: false });
-    expect(openTexts(reopened)).toEqual(['B', 'C']);
+    await patchStep(agent, project.id, id('C'), { done: true });
+    const reopened = await patchStep(agent, project.id, id('C'), { done: false });
+    expect(openTexts(reopened)).toEqual(['C', 'A', 'B']);
+    expect(reopened.nextStep).toEqual({ id: id('C'), text: 'C' });
     // Already open: it keeps its place.
-    const again = await patchStep(agent, project.id, id('C'), { done: false });
-    expect(openTexts(again)).toEqual(['B', 'C']);
+    const again = await patchStep(agent, project.id, id('B'), { done: false });
+    expect(openTexts(again)).toEqual(['C', 'A', 'B']);
   });
 
   it('stamps the day in the user time zone', async () => {
