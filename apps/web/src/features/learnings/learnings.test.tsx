@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { todayIn } from '@/lib/dates';
-import { uuid } from '@/test/fixtures';
+import { projectFixture, uuid } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 import { API, server } from '@/test/server';
 import { LearningDetail } from './learning-detail';
@@ -75,17 +75,7 @@ beforeEach(() => {
     }),
     http.get(`${API}/themes`, () => HttpResponse.json(themeList)),
     http.get(`${API}/projects`, () =>
-      HttpResponse.json(
-        [projectA, projectB].map((p) => ({
-          ...p,
-          description: null,
-          url: null,
-          pinned: false,
-          plannedCount: 0,
-          appliedCount: 0,
-          createdAt: NOW,
-        })),
-      ),
+      HttpResponse.json([projectA, projectB].map((p) => projectFixture(p))),
     ),
     http.post(`${API}/themes`, async ({ request }) => {
       const body = (await request.json()) as { name: string; color: string };

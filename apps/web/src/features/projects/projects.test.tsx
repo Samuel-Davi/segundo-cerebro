@@ -2,7 +2,7 @@ import type { Project, ProjectDetail } from '@segundo-cerebro/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { uuid } from '@/test/fixtures';
+import { projectFixture, uuid } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 import { API, server } from '@/test/server';
 import { ProjectPage } from './project-page';
@@ -13,16 +13,12 @@ vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => 
 
 const NOW = '2026-12-10T12:00:00.000Z';
 
-const routinely: Project = {
-  id: uuid(30),
-  name: 'Routinely',
+const routinely = projectFixture({
   description: 'Rotina e hábitos',
   url: 'https://github.com/x/routinely',
-  pinned: false,
   plannedCount: 3,
   appliedCount: 5,
-  createdAt: NOW,
-};
+});
 
 const planned = {
   id: uuid(11),
@@ -52,6 +48,7 @@ beforeEach(() => {
   projects = [routinely];
   detail = {
     ...routinely,
+    steps: [],
     plannedCount: 1,
     appliedCount: 1,
     items: [

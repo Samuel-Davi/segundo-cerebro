@@ -8,12 +8,16 @@ import type {
   UpdateProjectInput,
 } from '@segundo-cerebro/shared';
 import { AppError } from '../common/app-error';
+import { Clock } from '../common/clock';
 import { toProject, toProjectDetail } from './projects.mapper';
 import { ProjectsRepository } from './projects.repository';
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly repository: ProjectsRepository) {}
+  constructor(
+    private readonly repository: ProjectsRepository,
+    private readonly clock: Clock,
+  ) {}
 
   /**
    * Pinned first, then the person's order; projects never arranged go last, by name.
@@ -39,11 +43,13 @@ export class ProjectsService {
   }
 
   async create(userId: string, input: CreateProjectInput): Promise<Project> {
-    return toProject(await this.repository.create(userId, input).catch(translate));
+    const row = await this.repository.create(userId, input, this.clock.now()).catch(translate);
+    return toProject(row);
   }
 
   async update(userId: string, id: string, input: UpdateProjectInput): Promise<Project> {
-    return toProject(await this.repository.update(userId, id, input).catch(translate));
+    const now = this.clock.now();
+    return toProject(await this.repository.update(userId, id, input, now).catch(translate));
   }
 
   async reorder(userId: string, { projectIds }: ProjectOrderInput): Promise<Project[]> {

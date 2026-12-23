@@ -106,6 +106,13 @@ model LearningTheme {
   @@index([themeId])
 }
 
+// Mirrors PROJECT_STAGES in packages/shared.
+enum ProjectStage {
+  ACTIVE
+  PAUSED
+  DONE
+}
+
 model Project {
   id          String   @id @default(uuid()) @db.Uuid
   userId      String   @db.Uuid
@@ -119,12 +126,36 @@ model Project {
   // Place in the list; null until the person arranges it (those go last, by name).
   position    Int?
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  // Null while the person has not classified the project.
+  stage       ProjectStage?
+  goal        String?
+  // Calendar date.
+  dueOn       DateTime?     @db.Date
+  important   Boolean       @default(false)
+  // Last change to stage, goal, due date, importance or steps.
+  progressAt  DateTime?     @db.Timestamptz(3)
 
+  steps     ProjectStep[]
   user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   learnings LearningProject[]
   portfolio PortfolioProject?
 
   @@unique([userId, nameKey])
+}
+
+// What is left to do in a project; the first open one is the next step.
+model ProjectStep {
+  id        String    @id @default(uuid()) @db.Uuid
+  projectId String    @db.Uuid
+  text      String
+  position  Int
+  // Local calendar date in the user's time zone; null while open.
+  doneOn    DateTime? @db.Date
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
 }
 
 model LearningProject {
