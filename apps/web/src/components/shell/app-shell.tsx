@@ -101,7 +101,7 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <h1 className="font-serif text-display font-semibold">{title}</h1>
+        <h1 className="font-serif text-display font-semibold [overflow-wrap:anywhere]">{title}</h1>
         {description ? (
           <p className="mt-1 max-w-2xl text-body text-label-secondary">{description}</p>
         ) : null}

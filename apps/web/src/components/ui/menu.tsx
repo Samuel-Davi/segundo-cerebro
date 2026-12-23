@@ -28,6 +28,7 @@ export function Menu({ label, icon = 'more', indicator, children, className }: M
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const id = useId();
 
   const close = () => setOpen(false);
@@ -41,6 +42,8 @@ export function Menu({ label, icon = 'more', indicator, children, className }: M
     if (!open) return undefined;
     // Focus the first item as soon as the menu opens.
     itemsOf(rootRef.current)[0]?.focus();
+    // Opened from a low row, it would stay behind the tab bar (the menu's scroll margin clears it).
+    menuRef.current?.scrollIntoView({ block: 'nearest' });
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
         wasOpen.current = false; // the user went elsewhere: do not steal focus back
@@ -89,10 +92,11 @@ export function Menu({ label, icon = 'more', indicator, children, className }: M
       </button>
       {open ? (
         <div
+          ref={menuRef}
           id={id}
           role="menu"
           aria-label={label}
-          className="absolute right-0 top-full z-40 mt-2 w-64 rounded-card bg-surface-raised p-1.5 shadow-float"
+          className="absolute right-0 top-full z-40 mt-2 w-64 scroll-mb-[calc(var(--tabbar-height)+0.5rem+env(safe-area-inset-bottom))] rounded-card bg-surface-raised p-1.5 shadow-float md:scroll-mb-4"
         >
           {children(close)}
         </div>

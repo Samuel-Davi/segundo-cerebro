@@ -138,7 +138,7 @@ export function Sheet({
           >
             <header className="flex items-start gap-3 px-5 pt-5 pb-3">
               <div className="min-w-0 flex-1">
-                <h2 id={titleId} className="text-title font-semibold">
+                <h2 id={titleId} className="text-title font-semibold [overflow-wrap:anywhere]">
                   {title}
                 </h2>
                 {description ? (

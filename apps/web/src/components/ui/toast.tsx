@@ -82,8 +82,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               }
               className="material pointer-events-auto flex max-w-md items-center gap-2.5 rounded-full border border-separator px-4 py-2.5 text-footnote font-medium shadow-float"
             >
-              <Icon name={ICONS[toast.kind]} size={16} className={COLORS[toast.kind]} />
-              <span>{toast.message}</span>
+              <Icon
+                name={ICONS[toast.kind]}
+                size={16}
+                className={`shrink-0 ${COLORS[toast.kind]}`}
+              />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{toast.message}</span>
             </motion.div>
           ))}
         </AnimatePresence>

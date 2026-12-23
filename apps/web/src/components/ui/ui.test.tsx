@@ -256,6 +256,12 @@ describe('Menu', () => {
     expect(screen.getByRole('menuitem', { name: 'Apagar' })).toHaveFocus();
   });
 
+  it('scrolls itself into view when it opens near the bottom of the window', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    await setup();
+    expect(scrollIntoView.mock.contexts).toEqual([screen.getByRole('menu')]);
+  });
+
   it.each(['{Escape}', '{Enter}'])('returns focus to the trigger on %s', async (key) => {
     await setup();
     await userEvent.keyboard(key);
