@@ -104,8 +104,13 @@ Opcional. Roda na própria API, então responde com o computador desligado (ADR-
    As cinco primeiras são obrigatórias. Se faltar alguma, o bot fica desligado, o app funciona igual e o log da API diz qual falta.
 
 4. **Publicar:** uma variável nova ou mudada só vale depois de uma nova publicação da API (na Vercel, "Redeploy").
-5. **Conectar:** `pnpm telegram:setup`, no seu terminal. Ele pede o endereço da API, o token e o `TELEGRAM_WEBHOOK_SECRET` (os dois últimos não aparecem na tela e nada é gravado), confere se a API responde de fora e cadastra o endereço e os comandos no Telegram. Pode ser repetido.
-6. **Testar:** mande `/hoje` ao bot. Se ele não responder, confira o `TELEGRAM_CHAT_ID` e se o segredo digitado no passo 5 é o mesmo da Vercel.
+5. **Conectar:** `pnpm telegram:setup`, no seu terminal. Ele confere a API e cadastra o endereço dela e os comandos no Telegram. Nada é gravado, e pode ser repetido. Ele pede:
+   - **O endereço fixo da API:** na Vercel, em "Domains" do projeto da API. É o mesmo valor de `API_INTERNAL_URL` no projeto do site. O endereço de uma publicação só não serve.
+   - **O token e o `TELEGRAM_WEBHOOK_SECRET`:** não aparecem na tela.
+6. **Testar:** mande `/ajuda` e `/hoje` ao bot. Se algo falhar:
+   - **Nenhum dos dois responde:** confira o `TELEGRAM_CHAT_ID`. Se você mudou o segredo na Vercel, repita o passo 5.
+   - **`/hoje` responde "Não consegui agora. Tente de novo.":** confira o `TELEGRAM_USER_EMAIL`.
+   - **`/ajuda` responde e `/hoje` não:** confira o `APP_URL`. É só o endereço do site, sem `/projetos`.
 
 **O número do chat** é o mesmo em todos os bots com que você conversa: se já usa outro, copie o dele. Se não, faça isto depois do `/start` e antes do passo 5. Cole o token (ele não aparece) e procure o número em `"chat":{"id":…`:
 
@@ -113,11 +118,13 @@ Opcional. Roda na própria API, então responde com o computador desligado (ADR-
 read -rs T && echo "url=https://api.telegram.org/bot$T/getUpdates" | curl -s -K -; unset T
 ```
 
-**O token do GitHub:** em Settings → Developer settings → Fine-grained tokens, escolha "Only select repositories" com os repositórios necessários e, em permissões, só **Metadata: Read-only**. Ele tem validade: quando vencer, o resumo avisa que não conseguiu ler o GitHub.
+**O token do GitHub:** em Settings → Developer settings → Fine-grained tokens, escolha "Only select repositories" com os repositórios necessários e, em permissões, só **Metadata: Read-only**. Ele tem validade: quando vencer, o próximo resumo enviado avisa que não conseguiu ler o GitHub. Um repositório privado de outra pessoa pode ficar fora do alcance do token; nesse caso, os resumos dizem que não conseguiram ler aquele projeto.
 
 ### Desligar
 
-Revogue o token no BotFather (`/revoke`): o bot para na hora. Depois, apague as variáveis `TELEGRAM_*` e `CRON_SECRET` na Vercel e publique de novo; sem isso, o resumo continua sendo tentado e falha no log. Com o bot desligado, o GitHub também deixa de ser lido.
+Apague as variáveis `TELEGRAM_*` e `CRON_SECRET` do projeto da API na Vercel e publique de novo. O GitHub também deixa de ser lido.
+
+Se o token vazou, revogue-o no BotFather (`/revoke`). Só isso não desliga o bot: ele para de responder, mas a API continua tentando mandar o resumo.
 
 ## Backup
 

@@ -149,7 +149,9 @@ derruba o app.
 | `GITHUB_TOKEN` | Opcional: token só de leitura. Sem ele, só repositórios públicos, com risco de esbarrar no limite do GitHub |
 
 `pnpm telegram:setup`, rodado pelo Samuel no próprio terminal, pede o token e o segredo sem mostrá-los, diz ao Telegram o
-endereço da API e cadastra os comandos no menu do bot. Para desligar o bot, basta revogar o token no BotFather.
+endereço da API e cadastra os comandos no menu do bot. Para desligar o bot, apagam-se as variáveis do
+Telegram e `CRON_SECRET`, e a API é publicada de novo. Revogar o token no BotFather só faz o bot parar de responder; é o
+certo se o token vazou.
 
 ## Testes
 

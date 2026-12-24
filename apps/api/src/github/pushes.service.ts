@@ -16,7 +16,7 @@ export class PushesService {
 
   /**
    * Records the last push of every active project that lives on GitHub. Returns the names of
-   * those that could not be read, in the order of the project list: they keep their old date.
+   * those whose read or write failed, in the order of the project list: they keep their old date.
    */
   async refresh(userId: string): Promise<string[]> {
     const projects = await this.projects.list(userId);
@@ -24,18 +24,17 @@ export class PushesService {
       projects.map(async ({ id, name, url, stage }) => {
         const repository = stage === 'ACTIVE' ? repositoryOf(url) : null;
         if (!url || !repository) return null;
-        let pushedAt: Date;
         try {
-          pushedAt = await this.github.pushedAt(repository);
+          const pushedAt = await this.github.pushedAt(repository);
+          await this.repository.recordPush(userId, id, url, pushedAt);
+          return null;
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error);
           this.logger.warn(
-            `GitHub read failed for ${repository.owner}/${repository.repo}: ${reason}`,
+            `Last push not updated for ${repository.owner}/${repository.repo}: ${reason}`,
           );
           return name;
         }
-        await this.repository.recordPush(userId, id, url, pushedAt);
-        return null;
       }),
     );
     return failed.filter((name) => name !== null);

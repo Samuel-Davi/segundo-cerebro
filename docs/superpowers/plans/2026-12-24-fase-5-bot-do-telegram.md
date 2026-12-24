@@ -283,6 +283,8 @@ find(userId: string, stepId: string): Promise<{ projectId: string; text: string;
 
 1. `pnpm db:backup:online`.
 2. O Samuel cria o bot no BotFather e digita as variáveis no projeto da API na Vercel. Nenhum segredo passa pelo chat.
-3. Merge em `dev` e `main`, push, CI e as duas publicações conferidos.
+3. Merge em `dev` e `main`, push, CI e as duas publicações conferidos. O mesmo push publica a API e o site: só confie no
+   site depois que a API nova estiver no ar.
 4. O Samuel roda `pnpm telegram:setup` e manda `/hoje` com o computador desligado.
-5. No dia seguinte, conferir se o resumo chegou.
+5. No dia seguinte, conferir se o resumo chegou. Depois, `CLAUDE.md` e `PRODUCT.md` deixam de dizer "ainda não
+   publicada".

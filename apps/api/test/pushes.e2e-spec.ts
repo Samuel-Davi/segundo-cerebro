@@ -1,8 +1,9 @@
-import type { INestApplication } from '@nestjs/common';
+import { Logger, type INestApplication } from '@nestjs/common';
 import type { Project } from '@segundo-cerebro/shared';
 import { GithubClient } from '../src/github/github-client';
 import { PushesService } from '../src/github/pushes.service';
 import type { PrismaService } from '../src/prisma/prisma.service';
+import { ProjectsRepository } from '../src/projects/projects.repository';
 import { FakeGithubClient } from '../src/testing/fake-github-client';
 import { agentFor, createTestApp, registerAndLogin, resetDatabase, type Agent } from './test-app';
 
@@ -73,6 +74,28 @@ describe('Last pushes from GitHub (e2e)', () => {
 
     expect((await stored(treinos.id)).pushedAt).toEqual(before);
     expect(await stored(horta.id)).toMatchObject({ pushedAt: after, progressAt });
+  });
+
+  it('a failed write names the project, is logged and spares the others', async () => {
+    const { agent, userId } = await signedIn();
+    const agenda = await createProject(agent, 'Agenda', repo('agenda'));
+    const horta = await createProject(agent, 'Horta', repo('horta'));
+    const zelador = await createProject(agent, 'Zelador', repo('zelador'));
+    for (const name of ['agenda', 'horta', 'zelador']) github.replies.set(`ana/${name}`, after);
+    const repository = app.get(ProjectsRepository);
+    const recordPush = repository.recordPush.bind(repository);
+    jest.spyOn(repository, 'recordPush').mockImplementation((user, id, url, pushedAt) => {
+      if (id === agenda.id) throw new Error('Connection lost');
+      return recordPush(user, id, url, pushedAt);
+    });
+    const warn = jest.spyOn(Logger.prototype, 'warn');
+
+    await expect(refresh(userId)).resolves.toEqual(['Agenda']);
+
+    expect((await stored(agenda.id)).pushedAt).toBeNull();
+    expect((await stored(horta.id)).pushedAt).toEqual(after);
+    expect((await stored(zelador.id)).pushedAt).toEqual(after);
+    expect(warn.mock.calls).toEqual([['Last push not updated for ana/agenda: Connection lost']]);
   });
 
   it('names the failures in the order of the project list', async () => {

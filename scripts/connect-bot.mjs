@@ -10,9 +10,10 @@ const COMMANDS = [
 ];
 
 /**
- * Checks that the API can be reached from outside and has the bot on, then registers its address
- * and the command menu with Telegram. Stops at the first problem, with a message to show that
- * never has the token, the secret or the Telegram address, which carries the token.
+ * Checks that the API can be reached from outside, has the bot on and has the same secret, then
+ * registers its address and the command menu with Telegram. Stops at the first problem, with a
+ * message to show that never has the token, the secret or the Telegram address, which carries the
+ * token.
  */
 export async function connectBot({ api, token, secret }, doFetch = fetch) {
   // A redirect counts as a refusal: Vercel's login page, at the end of one, answers 200.
@@ -28,23 +29,36 @@ export async function connectBot({ api, token, secret }, doFetch = fetch) {
   const health = await statusOf('/health');
   if (health !== 200) {
     throw new Error(
-      `${api}/health ${answered(health)}: a Vercel não deixa chamar esse endereço de fora, ou ele está errado.`,
+      `${api}/health ${answered(health)}: confira esse endereço e a "Deployment Protection" do projeto da API na Vercel, que não pode bloquear quem chega de fora.`,
     );
   }
 
   const webhook = '/telegram/webhook';
+  const unexpected = (status, expected) =>
+    new Error(
+      `${api}${webhook} ${answered(status)}, e o esperado era ${expected}. Confira se o endereço é o da API e veja o log dela na Vercel.`,
+    );
   const closed = await statusOf(webhook, { method: 'POST' });
   // 403 comes from a version older than the bot, where PROXY_SECRET closes this path too.
   if (closed === 404 || closed === 403) {
     throw new Error(
-      'o bot está desligado na API. Faltam variáveis na Vercel, ou falta publicar de novo depois de criá-las.',
+      'o bot está desligado na API. Confira as variáveis do projeto da API na Vercel e publique de novo.',
     );
   }
-  if (closed !== 401) {
+  if (closed !== 401) throw unexpected(closed, 401);
+
+  // An empty update does nothing. Telegram would accept a wrong secret, and the bot stay silent.
+  const open = await statusOf(webhook, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': secret },
+    body: '{}',
+  });
+  if (open === 401) {
     throw new Error(
-      `${api}${webhook} ${answered(closed)}, e devia recusar com 401 quem chega sem o segredo.`,
+      'o segredo digitado não é o que está na API. Confira o TELEGRAM_WEBHOOK_SECRET na Vercel; se você o mudou, publique a API de novo.',
     );
   }
+  if (open !== 200) throw unexpected(open, 200);
 
   const telegram = `https://api.telegram.org/bot${token}`;
   const callTelegram = async (method, body) => {
@@ -64,7 +78,7 @@ export async function connectBot({ api, token, secret }, doFetch = fetch) {
       .replaceAll(telegram, '[endereço]')
       .replaceAll(token, '[token]')
       .replaceAll(secret, '[segredo]');
-    return `o Telegram recusou (${response.status}): ${reason}.`;
+    return `o Telegram recusou (${response.status}): ${reason}. Tente de novo em um minuto; se repetir, confira o endereço e o token.`;
   };
 
   const refused = await callTelegram('setWebhook', {

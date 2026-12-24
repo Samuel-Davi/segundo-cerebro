@@ -3,6 +3,7 @@ import { normalizeName } from './common';
 import {
   createProjectSchema,
   createProjectStepSchema,
+  projectSchema,
   updateProjectSchema,
   updateProjectStepSchema,
 } from './project';
@@ -50,6 +51,30 @@ describe('project schemas', () => {
     expect(createProjectStepSchema.parse({ text: ' Testar ' })).toEqual({ text: 'Testar' });
     expect(updateProjectStepSchema.safeParse({}).success).toBe(false);
     expect(updateProjectStepSchema.parse({ done: false })).toEqual({ done: false });
+  });
+
+  it('reads a project from an API that does not send pushedAt yet', () => {
+    const project = {
+      id: '7b0c8c1e-4a53-4d0c-9f43-1d5a1c0e2f10',
+      name: 'Padaria',
+      description: null,
+      url: null,
+      pinned: false,
+      plannedCount: 0,
+      appliedCount: 0,
+      createdAt: '2026-12-01T10:00:00.000Z',
+      stage: 'ACTIVE',
+      goal: null,
+      dueOn: null,
+      important: false,
+      progressAt: null,
+      nextStep: null,
+      openSteps: 0,
+      doneSteps: 0,
+    };
+    expect(projectSchema.parse(project)).toEqual({ ...project, pushedAt: null });
+    const pushedAt = '2026-12-21T14:30:00.000Z';
+    expect(projectSchema.parse({ ...project, pushedAt })).toEqual({ ...project, pushedAt });
   });
 
   it('normalizes names for uniqueness', () => {
