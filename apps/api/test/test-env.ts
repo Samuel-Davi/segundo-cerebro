@@ -28,6 +28,8 @@ process.env.DIRECT_URL = TEST_DATABASE_URL;
 process.env.GEMINI_API_KEY = '';
 process.env.ANTHROPIC_API_KEY = '';
 process.env.LLM_BACKOFF_BASE_MS = '0';
+// Never send a real GitHub token from tests.
+process.env.GITHUB_TOKEN = '';
 // Auth: a fixed test secret. Cookies are not Secure so supertest agents replay them over http.
 process.env.JWT_SECRET = 'test-secret-test-secret-test-secret-123456';
 process.env.COOKIE_SECURE = 'false';

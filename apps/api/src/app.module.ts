@@ -4,6 +4,7 @@ import { AiModule } from './ai/ai.module';
 import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
 import { APP_CONFIG, ConfigModule, type AppConfig } from './config/config.module';
+import { GithubModule } from './github/github.module';
 import { HealthModule } from './health/health.module';
 import { LearningsModule } from './learnings/learnings.module';
 import { PortfolioModule } from './portfolio/portfolio.module';
@@ -52,6 +53,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     ThemesModule,
     ProjectsModule,
+    GithubModule,
     LearningsModule,
     ReferencesModule,
     PortfolioModule,

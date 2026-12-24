@@ -44,6 +44,9 @@ const baseEnvSchema = z.object({
   LLM_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(5).default(3),
   LLM_BACKOFF_BASE_MS: z.coerce.number().int().min(0).default(1000),
 
+  /** Read-only token. Unset: only public repositories, under GitHub's anonymous limit. */
+  GITHUB_TOKEN: optionalSecret,
+
   /** Open signup. Default: on in development, off in production. */
   REGISTRATION_ENABLED: z.enum(['true', 'false']).optional(),
 

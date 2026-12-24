@@ -93,6 +93,11 @@ export class ProjectsRepository {
     });
   }
 
+  /** Writes nothing when the url is no longer the one that was read. */
+  recordPush(userId: string, id: string, url: string, pushedAt: Date) {
+    return this.prisma.project.updateMany({ where: { id, userId, url }, data: { pushedAt } });
+  }
+
   /** False when the list is not exactly the user's projects (one was created or deleted meanwhile). */
   reorder(userId: string, projectIds: string[]): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
