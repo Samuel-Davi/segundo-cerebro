@@ -124,6 +124,7 @@ describe('Portfolio (e2e)', () => {
       .expect(200);
     await agent.post(`/projects/${project.id}/steps`).send({ text: 'passo-privado' }).expect(201);
     await choose(agent, project.id).expect(200);
+    await prisma.project.update({ where: { id: project.id }, data: { pushedAt: new Date() } });
 
     const portfolio = await portfolioOf(agent);
     expect(portfolio.projects).toHaveLength(1);
@@ -135,6 +136,7 @@ describe('Portfolio (e2e)', () => {
       'stage',
       'important',
       'progressAt',
+      'pushedAt',
     ]) {
       expect(body).not.toContain(hidden);
     }

@@ -62,7 +62,10 @@ export class ProjectsRepository {
     });
   }
 
-  /** Stamps `progressAt` only when stage, goal, due date or importance really change. */
+  /**
+   * Stamps `progressAt` only when stage, goal, due date or importance really change, and forgets
+   * the last push when the url does: it belonged to the old repository.
+   */
   update(userId: string, id: string, input: UpdateProjectInput, now: Date) {
     const nameKey = input.name === undefined ? undefined : normalizeName(input.name);
     return this.prisma.$transaction(async (tx) => {
@@ -82,6 +85,7 @@ export class ProjectsRepository {
           ...input,
           dueOn: dateColumn(input.dueOn),
           progressAt: changed && classified ? now : undefined,
+          pushedAt: differs(input.url, current.url) ? null : undefined,
           nameKey,
         },
         include: withStatuses,

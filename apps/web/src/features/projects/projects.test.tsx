@@ -543,6 +543,19 @@ describe('ProjectPage', () => {
     );
   });
 
+  it('tells the day of the last push to GitHub, in the user time zone', async () => {
+    // Already the 22nd in UTC, still the 21st in Manaus.
+    detail = { ...detail, pushedAt: '2026-12-22T02:00:00.000Z' };
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    expect(await screen.findByText('Último envio ao GitHub: 21/12/2026')).toBeInTheDocument();
+  });
+
+  it('says nothing about GitHub without a push', async () => {
+    renderWithProviders(<ProjectPage id={routinely.id} />);
+    await section('Aplicado');
+    expect(screen.queryByText(/Último envio ao GitHub/)).not.toBeInTheDocument();
+  });
+
   it('stamps in place on "Apliquei", and files it under "Aplicado" on the next visit', async () => {
     const { queryClient, unmount } = renderWithProviders(<ProjectPage id={routinely.id} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Apliquei nº 001' }));

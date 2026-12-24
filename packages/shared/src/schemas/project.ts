@@ -81,6 +81,8 @@ export const projectSchema = z.object({
   important: z.boolean(),
   /** Last change to stage, goal, due date, importance or steps; written by the server. */
   progressAt: isoDateTimeSchema.nullable(),
+  /** Last push to the project's GitHub repository; written by the server. */
+  pushedAt: isoDateTimeSchema.nullable(),
   /** First open step. */
   nextStep: projectStepSchema.pick({ id: true, text: true }).nullable(),
   openSteps: countSchema,

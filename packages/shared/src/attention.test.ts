@@ -6,12 +6,13 @@ const TZ = 'America/Manaus';
 /** 23:30 of the 23rd in Manaus, already the 24th in UTC. */
 const now = new Date('2026-12-24T03:30:00Z');
 
-type Input = Pick<Project, 'stage' | 'dueOn' | 'important' | 'progressAt'>;
+type Input = Pick<Project, 'stage' | 'dueOn' | 'important' | 'progressAt' | 'pushedAt'>;
 const at = (overrides: Partial<Input> = {}): Input => ({
   stage: 'ACTIVE',
   dueOn: null,
   important: false,
   progressAt: '2026-12-23T12:00:00Z',
+  pushedAt: null,
   ...overrides,
 });
 const of = (overrides: Partial<Input>) => projectAttention(at(overrides), TZ, now);
@@ -34,6 +35,20 @@ describe('projectAttention', () => {
     expect(of({ progressAt: '2026-12-12T12:00:00Z' })).toEqual({ reason: 'STALE', days: 11 });
     // Already the 13th in UTC, still the 12th in Manaus.
     expect(of({ progressAt: '2026-12-13T02:00:00Z' })).toEqual({ reason: 'STALE', days: 11 });
+  });
+
+  it('counts the last push as news, whichever is later', () => {
+    const old = '2026-12-01T12:00:00Z';
+    expect(of({ progressAt: old, pushedAt: '2026-12-20T12:00:00Z' }).reason).toBe('NONE');
+    expect(of({ progressAt: old, pushedAt: '2026-12-12T12:00:00Z' })).toEqual({
+      reason: 'STALE',
+      days: 11,
+    });
+    expect(of({ progressAt: '2026-12-12T12:00:00Z', pushedAt: old })).toEqual({
+      reason: 'STALE',
+      days: 11,
+    });
+    expect(of({ progressAt: '2026-12-20T12:00:00Z', pushedAt: null }).reason).toBe('NONE');
   });
 
   it('only looks at active projects', () => {

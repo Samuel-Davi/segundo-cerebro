@@ -2,6 +2,7 @@
 
 import {
   attentionText,
+  localToday,
   projectAttention,
   type LinkStatus,
   type ProjectDetail,
@@ -177,6 +178,11 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
             >
               {project.url}
             </a>
+          ) : null}
+          {project.pushedAt ? (
+            <p className="text-footnote text-label-secondary tabular-nums">
+              Último envio ao GitHub: {shortDate(localToday(timeZone, new Date(project.pushedAt)))}
+            </p>
           ) : null}
         </div>
         <ProjectSteps project={project} />

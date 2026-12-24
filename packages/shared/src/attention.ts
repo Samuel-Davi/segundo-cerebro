@@ -7,15 +7,15 @@ export type AttentionReason = (typeof ATTENTION_REASONS)[number];
 
 export interface Attention {
   reason: AttentionReason;
-  /** Days overdue, until the due date or without progress; 0 for the other reasons. */
+  /** Days overdue, until the due date or without news; 0 for the other reasons. */
   days: number;
 }
 
 const DUE_SOON_DAYS = 7;
-/** Stale means more than this many days without progress. */
+/** Stale means more than this many days without progress or a push. */
 const STALE_DAYS = 10;
 
-type AttentionInput = Pick<Project, 'stage' | 'dueOn' | 'important' | 'progressAt'>;
+type AttentionInput = Pick<Project, 'stage' | 'dueOn' | 'important' | 'progressAt' | 'pushedAt'>;
 
 /** Days from one `YYYY-MM-DD` date to another. */
 const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
@@ -32,8 +32,9 @@ export function projectAttention(project: AttentionInput, timeZone: string, now:
     if (left <= DUE_SOON_DAYS) return { reason: 'DUE_SOON', days: left };
   }
   if (project.important) return { reason: 'IMPORTANT', days: 0 };
-  if (project.progressAt) {
-    const idle = daysBetween(localToday(timeZone, new Date(project.progressAt)), today);
+  const news = [project.progressAt, project.pushedAt].flatMap((at) => (at ? [Date.parse(at)] : []));
+  if (news.length > 0) {
+    const idle = daysBetween(localToday(timeZone, new Date(Math.max(...news))), today);
     if (idle > STALE_DAYS) return { reason: 'STALE', days: idle };
   }
   return none;

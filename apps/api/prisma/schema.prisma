@@ -20,6 +20,8 @@ model User {
   // Last catalog number handed to a learning; only grows, so numbers are never reused.
   learningSeq  Int      @default(0)
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  // Calendar date, in the user's time zone, of the last morning summary.
+  summarySentOn DateTime? @db.Date
 
   refreshTokens RefreshToken[]
   themes        Theme[]
@@ -134,6 +136,8 @@ model Project {
   important   Boolean       @default(false)
   // Last change to stage, goal, due date, importance or steps.
   progressAt  DateTime?     @db.Timestamptz(3)
+  // Last push to the project's GitHub repository; cleared when the url changes.
+  pushedAt    DateTime?     @db.Timestamptz(3)
 
   steps     ProjectStep[]
   user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)

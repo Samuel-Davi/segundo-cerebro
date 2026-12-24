@@ -21,6 +21,7 @@ export const projectFixture = (overrides: Partial<Project> = {}): Project => ({
   dueOn: null,
   important: false,
   progressAt: '2026-12-10T12:00:00.000Z',
+  pushedAt: null,
   nextStep: null,
   openSteps: 0,
   doneSteps: 0,

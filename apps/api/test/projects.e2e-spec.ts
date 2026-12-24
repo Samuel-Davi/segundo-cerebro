@@ -68,6 +68,7 @@ describe('Projects (e2e)', () => {
       dueOn: null,
       important: false,
       progressAt: null,
+      pushedAt: null,
       nextStep: null,
       openSteps: 0,
       doneSteps: 0,
@@ -149,6 +150,37 @@ describe('Projects (e2e)', () => {
       .send({ description: null, url: null })
       .expect(200);
     expect(response.body).toEqual({ ...project, description: null, url: null });
+  });
+
+  it('forgets the last push only when the url really changes', async () => {
+    const agent = await signedIn();
+    const url = 'https://github.com/x/padaria';
+    const project = await createProject(agent, { name: 'Padaria', url });
+    const pushedAt = new Date('2026-12-20T12:00:00.000Z');
+    await prisma.project.update({ where: { id: project.id }, data: { pushedAt } });
+
+    for (const body of [{ name: 'Padaria nova' }, { url }]) {
+      const kept = await agent.patch(`/projects/${project.id}`).send(body).expect(200);
+      expect(kept.body.pushedAt).toBe(pushedAt.toISOString());
+    }
+    const moved = await agent
+      .patch(`/projects/${project.id}`)
+      .send({ url: 'https://github.com/x/outro' })
+      .expect(200);
+    expect(moved.body.pushedAt).toBeNull();
+  });
+
+  it('never takes pushedAt from the request', async () => {
+    const agent = await signedIn();
+    const pushedAt = '2026-12-20T12:00:00.000Z';
+    const project = await createProject(agent, { name: 'Padaria', pushedAt });
+    expect(project.pushedAt).toBeNull();
+    await agent.patch(`/projects/${project.id}`).send({ pushedAt }).expect(400);
+    const renamed = await agent
+      .patch(`/projects/${project.id}`)
+      .send({ name: 'Padaria nova', pushedAt })
+      .expect(200);
+    expect(renamed.body.pushedAt).toBeNull();
   });
 
   it("hides another user's project: 404 on GET, PATCH and DELETE", async () => {

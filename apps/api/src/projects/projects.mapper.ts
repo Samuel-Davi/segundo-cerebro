@@ -19,6 +19,7 @@ interface ProjectRow {
   dueOn: Date | null;
   important: boolean;
   progressAt: Date | null;
+  pushedAt: Date | null;
   /** By position, then creation. */
   steps: StepRow[];
   learnings: { status: 'PLANNED' | 'APPLIED' }[];
@@ -74,6 +75,7 @@ export function toProject(row: ProjectRow): Project {
     dueOn: row.dueOn ? toLocalDate(row.dueOn) : null,
     important: row.important,
     progressAt: row.progressAt?.toISOString() ?? null,
+    pushedAt: row.pushedAt?.toISOString() ?? null,
     nextStep: next ? { id: next.id, text: next.text } : null,
     openSteps: open.length,
     doneSteps: row.steps.length - open.length,
