@@ -19,6 +19,7 @@
     "db:backup": "node scripts/db-backup.mjs",
     "db:backup:online": "node scripts/db-backup.mjs --online",
     "password:reset": "node scripts/reset-password.mjs",
+    "password:reset:online": "node scripts/reset-password.mjs --online",
     "check:secrets": "node scripts/check-secrets.mjs"
   },
   "lint-staged": {

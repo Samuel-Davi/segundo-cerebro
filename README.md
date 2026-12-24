@@ -89,7 +89,9 @@ pnpm db:backup       # grava backups/segundo-cerebro-AAAA-MM-DD.sql
 
 O app online tem o seu: `pnpm db:backup:online` grava `backups/segundo-cerebro-online-AAAA-MM-DD.sql`. Antes, crie o arquivo `.env.production` na raiz (fora do git) com `DIRECT_URL=` e o endereço direto do banco na Neon.
 
-O comando precisa do container `segundo-cerebro-db` de pé (`pnpm db:up`). A pasta `backups/` fica fora do git.
+Esqueceu a senha? `pnpm password:reset` define outra no banco local e `pnpm password:reset:online`, no app online (usa o mesmo `.env.production`). A senha é digitada no terminal, sem aparecer, e as sessões abertas são encerradas.
+
+Esses comandos precisam do container `segundo-cerebro-db` de pé (`pnpm db:up`). A pasta `backups/` fica fora do git.
 
 Um backup só protege se sair do computador: copie o arquivo `.sql` mais recente para um HD externo ou para outro lugar seguro, por exemplo:
 

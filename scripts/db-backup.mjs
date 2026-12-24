@@ -4,21 +4,11 @@
 //   pnpm db:backup:online   the online one, to backups/segundo-cerebro-online-YYYY-MM-DD.sql
 //
 // Runs pg_dump inside the project's own Postgres container (segundo-cerebro-db). Never touches
-// the Routinely container or its port. The online address is read from DIRECT_URL in
-// .env.production (git-ignored): the direct one, not the pooled one. It is never printed, and reaches
-// pg_dump through the environment, so it does not show in the list of processes.
+// the Routinely container or its port. The online address comes from online-connection.mjs.
 import { spawnSync } from 'node:child_process';
-import {
-  closeSync,
-  existsSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  readSync,
-  renameSync,
-  rmSync,
-} from 'node:fs';
+import { closeSync, mkdirSync, openSync, readSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { onlineConnection } from './online-connection.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const backupDir = join(root, 'backups');
@@ -34,29 +24,14 @@ function fail(message) {
   process.exit(1);
 }
 
-/** What pg_dump reads from the environment to reach the online database. */
-function onlineConnection() {
-  const envFile = join(root, '.env.production');
-  const line = existsSync(envFile)
-    ? /^DIRECT_URL=(.+)$/m.exec(readFileSync(envFile, 'utf8'))
-    : null;
-  if (!line) fail('coloque DIRECT_URL=… no arquivo .env.production, na raiz do projeto.');
-  const address = line[1].trim().replace(/^['"]|['"]$/g, '');
-  if (!URL.canParse(address)) fail('o endereço em DIRECT_URL não é válido.');
-  const url = new URL(address);
-  return {
-    PGHOST: url.hostname,
-    PGPORT: url.port || '5432',
-    PGUSER: decodeURIComponent(url.username),
-    PGPASSWORD: decodeURIComponent(url.password),
-    PGDATABASE: url.pathname.slice(1),
-    PGSSLMODE: url.searchParams.get('sslmode') ?? 'require',
-  };
-}
-
 mkdirSync(backupDir, { recursive: true });
-const connection = process.argv.includes('--online') ? onlineConnection() : {};
 const online = process.argv.includes('--online');
+let connection = {};
+try {
+  if (online) connection = onlineConnection(root);
+} catch (error) {
+  fail(error.message);
+}
 const file = join(backupDir, `segundo-cerebro-${online ? 'online-' : ''}${localDate()}.sql`);
 // Straight to disk (prints make the dump too big for memory), and under another name until it is
 // known to be good: a failed run never replaces the backup already made today.

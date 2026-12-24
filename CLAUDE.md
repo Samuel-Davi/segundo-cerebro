@@ -36,7 +36,7 @@ apps/web/src      Next.js 16 App Router
   features        auth, garden, learnings, projects, portfolio (page.tsx é a página pública), themes (com ThemePicker), settings (com temas)
   lib             api-client, query-client, store (Redux), focus-landing (foco depois de uma ação)
 docs/             DECISIONS.md (ADRs), superpowers/ (spec e plano), screenshots/ (fora do git)
-scripts/          db-backup.mjs, check-secrets.mjs, reset-password.mjs
+scripts/          db-backup.mjs, check-secrets.mjs, reset-password.mjs, online-connection.mjs (endereço do banco online)
 ```
 
 ## Portas e banco
@@ -56,6 +56,7 @@ pnpm build
 pnpm db:backup      # pg_dump para backups/segundo-cerebro-AAAA-MM-DD.sql
 pnpm db:backup:online # o mesmo, do banco online (DIRECT_URL em .env.production)
 pnpm password:reset # senha esquecida: define outra no banco local (rode você mesmo, num terminal)
+pnpm password:reset:online # o mesmo, no banco online: só o Samuel roda (DIRECT_URL em .env.production)
 pnpm check:secrets  # rodar depois de pnpm build
 ```
 
