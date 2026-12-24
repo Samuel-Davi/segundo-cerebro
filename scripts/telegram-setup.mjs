@@ -17,7 +17,7 @@ if (!process.stdin.isTTY) fail('rode direto em um terminal.');
 const terminal = hiddenTerminal(() => fail('cancelado.'));
 
 console.log(
-  'Use o endereço fixo da API: na Vercel, em "Domains" do projeto da API. É o mesmo valor de\nAPI_INTERNAL_URL no projeto do site. O endereço de uma publicação só não serve.\n',
+  'Use o endereço fixo da API: na Vercel, em "Domains" do projeto da API. É o mesmo valor de\nAPI_INTERNAL_URL no projeto do site. O endereço de uma única publicação não serve.\n',
 );
 const address = (await terminal.ask('Endereço fixo da API, com https://: ')).trim();
 if (!URL.canParse(address) || new URL(address).protocol !== 'https:') {

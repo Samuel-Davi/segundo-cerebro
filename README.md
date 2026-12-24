@@ -105,12 +105,12 @@ Opcional. Roda na própria API, então responde com o computador desligado (ADR-
 
 4. **Publicar:** uma variável nova ou mudada só vale depois de uma nova publicação da API (na Vercel, "Redeploy").
 5. **Conectar:** `pnpm telegram:setup`, no seu terminal. Ele confere a API e cadastra o endereço dela e os comandos no Telegram. Nada é gravado, e pode ser repetido. Ele pede:
-   - **O endereço fixo da API:** na Vercel, em "Domains" do projeto da API. É o mesmo valor de `API_INTERNAL_URL` no projeto do site. O endereço de uma publicação só não serve.
+   - **O endereço fixo da API:** na Vercel, em "Domains" do projeto da API. É o mesmo valor de `API_INTERNAL_URL` no projeto do site. O endereço de uma única publicação não serve.
    - **O token e o `TELEGRAM_WEBHOOK_SECRET`:** não aparecem na tela.
 6. **Testar:** mande `/ajuda` e `/hoje` ao bot. Se algo falhar:
-   - **Nenhum dos dois responde:** confira o `TELEGRAM_CHAT_ID`. Se você mudou o segredo na Vercel, repita o passo 5.
+   - **Nenhum dos dois responde:** confira o `TELEGRAM_CHAT_ID` e o `TELEGRAM_BOT_TOKEN` na Vercel. Se você mudou o segredo na Vercel, repita o passo 5.
    - **`/hoje` responde "Não consegui agora. Tente de novo.":** confira o `TELEGRAM_USER_EMAIL`.
-   - **`/ajuda` responde e `/hoje` não:** confira o `APP_URL`. É só o endereço do site, sem `/projetos`.
+   - **`/ajuda` responde e `/hoje` não:** confira o `APP_URL`, que o Telegram pode ter recusado. É só o endereço do site, sem `/projetos`.
 
 **O número do chat** é o mesmo em todos os bots com que você conversa: se já usa outro, copie o dele. Se não, faça isto depois do `/start` e antes do passo 5. Cole o token (ele não aparece) e procure o número em `"chat":{"id":…`:
 
