@@ -89,6 +89,7 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 - Toda página aberta a partir de um endereço digitado passa pelo `PageReader`; nunca um `fetch` direto na API (ADR-008).
 - A página do portfólio (`features/portfolio/page.tsx`) vai para fora do app: sem script, sem pedir nada a outros sites, e só com o que a pessoa escolheu. Campo novo ali é informação pública. As cores são cópia de `globals.css` (há teste).
 - `public/sw.js` só guarda a página de "sem internet": nunca páginas ou respostas da API (ADR-013).
+- A Vercel confere os tipos da API por conta própria e não segue os atalhos do pnpm: `undici-types` está em `apps/api` só para ela achar os tipos do `fetch`. Sem ele, a publicação falha mesmo com a CI verde.
 - Online a API roda em várias cópias: nada de contagem ou estado em memória (use `common/rate-limiter.ts`), e corpo de requisição de até 4 MB. `PROXY_SECRET` fecha a API a quem não é o site (ADR-012).
 - Fora do `PROXY_SECRET`, além de `/health`, só `/telegram/webhook` e `/telegram/daily`, cada um com o próprio segredo, conferido antes de tudo (ADR-015). O token do bot vai no endereço do Telegram: nunca em log ou em mensagem de erro.
 - Na Vercel a função pode congelar depois da resposta: todo o trabalho termina antes dela, nada fica pendente.
