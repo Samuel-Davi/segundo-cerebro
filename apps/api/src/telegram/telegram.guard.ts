@@ -39,3 +39,14 @@ export class WebhookGuard extends SecretGuard {
     };
   }
 }
+
+/** Vercel calls its scheduled routes with `CRON_SECRET` as a bearer token. */
+@Injectable()
+export class CronGuard extends SecretGuard {
+  protected override secrets(request: Request, config: TelegramConfig) {
+    return {
+      given: /^Bearer (.+)$/.exec(request.get('authorization') ?? '')?.[1],
+      expected: config.cronSecret,
+    };
+  }
+}

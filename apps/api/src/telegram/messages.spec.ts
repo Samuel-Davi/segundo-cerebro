@@ -220,6 +220,26 @@ describe('every message', () => {
     }
   });
 
+  it('cuts only the button labels longer than 64 characters', () => {
+    // 'Feito: ' takes 7 of the 64.
+    const label = (step: string) => projectMessage(detail(calmo, [step]), at).buttons[0]?.text;
+    expect(label('a'.repeat(57))).toBe(`Feito: ${'a'.repeat(57)}`);
+    expect(label('a'.repeat(58))).toBe(`Feito: ${'a'.repeat(56)}…`);
+    // A character outside the basic plane is one character, never cut in half.
+    expect(label('𝒜'.repeat(58))).toBe(`Feito: ${'𝒜'.repeat(56)}…`);
+
+    const name = 'n'.repeat(60);
+    const step = 's'.repeat(200);
+    const long = project(name, step, { important: true });
+    const today = todayMessage([long], at);
+    const pick = pickDoneMessage([long], at);
+    for (const { text } of [...today!.buttons, ...pick.buttons]) {
+      expect(text).toHaveLength(64);
+      expect(text.endsWith('…')).toBe(true);
+    }
+    expect(today?.text).toContain(`${name} · Importante\n   Próximo: ${step}`);
+  });
+
   it('fits in 4096 characters with everything at its longest', () => {
     const step = 's'.repeat(200);
     const longest = Array.from({ length: 200 }, (_, i) =>

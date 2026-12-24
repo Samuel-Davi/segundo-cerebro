@@ -57,7 +57,14 @@ describe('telegramConfig', () => {
     expect(warnings[0]).not.toContain('not-an-email');
   });
 
-  it.each(['app.example.com', 'javascript:alert(1)', ''])('ignores the APP_URL "%s"', (APP_URL) => {
+  // Telegram refuses a button with anything but https, and the whole message with it.
+  it.each([
+    'app.example.com',
+    'javascript:alert(1)',
+    'http://app.example.com',
+    'http://localhost:3100',
+    '',
+  ])('ignores the APP_URL "%s"', (APP_URL) => {
     const { config, warnings } = read({ ...complete, APP_URL });
     expect(config).not.toBeNull();
     expect(config?.appUrl).toBeUndefined();

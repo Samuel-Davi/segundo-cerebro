@@ -1,13 +1,15 @@
 import { Logger, Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../config/config.module';
+import { GithubModule } from '../github/github.module';
 import { ProjectsModule } from '../projects/projects.module';
 import { BotService } from './bot.service';
+import { DailyService } from './daily.service';
 import { HttpTelegramClient, TelegramClient } from './telegram-client';
 import { TELEGRAM_CONFIG, telegramConfig, type TelegramConfig } from './telegram-config';
 import { TelegramController } from './telegram.controller';
 
 @Module({
-  imports: [ProjectsModule],
+  imports: [GithubModule, ProjectsModule],
   controllers: [TelegramController],
   providers: [
     {
@@ -24,6 +26,7 @@ import { TelegramController } from './telegram.controller';
       useFactory: (config: TelegramConfig | null) => new HttpTelegramClient(config),
     },
     BotService,
+    DailyService,
   ],
 })
 export class TelegramModule {}

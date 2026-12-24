@@ -19,6 +19,7 @@ const TODAY_PROJECTS = 3;
 const LISTED_PROJECTS = 10;
 const PROJECT_STEPS = 3;
 const UNREAD_NAMES = 5;
+const BUTTON_LABEL = 64;
 
 const textOnly = (text: string): BotMessage => ({ text, buttons: [] });
 const numbered = (lines: string[]) => lines.map((line, i) => `${i + 1}. ${line}`).join('\n');
@@ -30,9 +31,16 @@ function nameList(names: string[], max: number): string {
   return names.slice(0, max).join(', ') + (rest > 0 ? ` e mais ${rest}` : '');
 }
 
+/** Counted by character, so that none is cut in half. */
+function buttonLabel(text: string): string {
+  const characters = Array.from(text);
+  if (characters.length <= BUTTON_LABEL) return text;
+  return `${characters.slice(0, BUTTON_LABEL - 1).join('')}…`;
+}
+
 /** The button carries only the step: Telegram allows 64 bytes, too few for two ids. */
-const doneButton = (text: string, { id }: Pick<Step, 'id'>): Button => ({
-  text,
+const doneButton = (label: string, { id }: Pick<Step, 'id'>): Button => ({
+  text: buttonLabel(label),
   data: `feito:${id}`,
 });
 

@@ -1,4 +1,5 @@
-import { emailSchema, webUrlSchema } from '@segundo-cerebro/shared';
+import { emailSchema } from '@segundo-cerebro/shared';
+import { z } from 'zod';
 import type { AppConfig } from '../config/config.module';
 
 export interface TelegramConfig {
@@ -11,6 +12,9 @@ export interface TelegramConfig {
   cronSecret: string;
   appUrl?: string;
 }
+
+/** Telegram refuses a button with any other address, and the whole message with it. */
+const httpsUrlSchema = z.url({ protocol: /^https$/ });
 
 /** Provides `TelegramConfig | null`: null turns the bot off. */
 export const TELEGRAM_CONFIG = Symbol('TELEGRAM_CONFIG');
@@ -29,7 +33,7 @@ export function telegramConfig(
   const webhookSecret = env.TELEGRAM_WEBHOOK_SECRET;
   const cronSecret = env.CRON_SECRET;
   if (token && chatId && userEmail && webhookSecret && cronSecret) {
-    const appUrl = webUrlSchema.safeParse(env.APP_URL).data?.replace(/\/+$/, '');
+    const appUrl = httpsUrlSchema.safeParse(env.APP_URL).data?.replace(/\/+$/, '');
     return { token, chatId, userEmail, webhookSecret, cronSecret, appUrl };
   }
   if (token || chatId || env.TELEGRAM_USER_EMAIL || webhookSecret || cronSecret) {
