@@ -1,22 +1,22 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from 'express';
+import { safeEqual } from './safe-equal';
 
-const digest = (text: string) => createHash('sha256').update(text).digest();
+/** Monitoring, and what Telegram and the scheduler call: those two check their own secret. */
+const OPEN_PATHS = new Set(['/health', '/telegram/webhook', '/telegram/daily']);
 
 /**
  * Only the web app may call the API: it proves who it is with a shared secret (`PROXY_SECRET`).
- * `/health` stays open for monitoring.
+ * Only `OPEN_PATHS`, exactly as written, stay open.
  *
  * The host in front of the API overwrites `X-Forwarded-For` with the web server's own address, so
  * the visitor's comes in `X-Client-Ip`, believed only next to the secret. From here on it is the
  * forwarded address, which is what `req.ip` reads.
  */
 export function proxyOnly(secret: string): RequestHandler {
-  const expected = digest(secret);
   return (req, res, next) => {
-    if (req.path === '/health') return next();
+    if (OPEN_PATHS.has(req.path)) return next();
     const given = req.get('x-proxy-secret');
-    if (!given || !timingSafeEqual(digest(given), expected)) {
+    if (!given || !safeEqual(given, secret)) {
       res.status(403).json({ statusCode: 403, code: 'FORBIDDEN', message: 'Acesso negado.' });
       return;
     }

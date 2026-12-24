@@ -20,6 +20,14 @@ export class StepsService {
     private readonly clock: Clock,
   ) {}
 
+  /** Null when the step does not exist or belongs to someone else. */
+  find(
+    userId: string,
+    stepId: string,
+  ): Promise<{ projectId: string; text: string; doneOn: Date | null } | null> {
+    return this.repository.find(userId, stepId);
+  }
+
   async create(userId: string, projectId: string, { text }: CreateProjectStepInput) {
     const write = this.repository.create(userId, projectId, text, this.clock.now());
     return this.answer(userId, projectId, await write);

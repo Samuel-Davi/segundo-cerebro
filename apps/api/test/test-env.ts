@@ -30,6 +30,13 @@ process.env.ANTHROPIC_API_KEY = '';
 process.env.LLM_BACKOFF_BASE_MS = '0';
 // Never send a real GitHub token from tests.
 process.env.GITHUB_TOKEN = '';
+// Never reach a real Telegram chat from tests: the bot is off unless a spec configures a fake one.
+process.env.TELEGRAM_BOT_TOKEN = '';
+process.env.TELEGRAM_CHAT_ID = '';
+process.env.TELEGRAM_USER_EMAIL = '';
+process.env.TELEGRAM_WEBHOOK_SECRET = '';
+process.env.CRON_SECRET = '';
+process.env.APP_URL = '';
 // Auth: a fixed test secret. Cookies are not Secure so supertest agents replay them over http.
 process.env.JWT_SECRET = 'test-secret-test-secret-test-secret-123456';
 process.env.COOKIE_SECURE = 'false';

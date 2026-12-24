@@ -19,6 +19,14 @@ export type StepFailure = 'PROJECT_NOT_FOUND' | 'STEP_NOT_FOUND' | 'LIMIT' | 'CH
 export class StepsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** A step by its id alone, whatever the project, as long as it is the user's. */
+  find(userId: string, stepId: string) {
+    return this.prisma.projectStep.findFirst({
+      where: { id: stepId, project: { userId } },
+      select: { projectId: true, text: true, doneOn: true },
+    });
+  }
+
   /** New steps go to the end of the open ones. */
   create(userId: string, projectId: string, text: string, now: Date) {
     return this.write(userId, projectId, now, async (tx) => {

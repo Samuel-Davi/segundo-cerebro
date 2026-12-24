@@ -11,6 +11,7 @@ import { PortfolioModule } from './portfolio/portfolio.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
 import { ReferencesModule } from './references/references.module';
+import { TelegramModule } from './telegram/telegram.module';
 import { ThemesModule } from './themes/themes.module';
 import { UsersModule } from './users/users.module';
 
@@ -35,6 +36,7 @@ import { UsersModule } from './users/users.module';
               'req.headers.cookie',
               'res.headers["set-cookie"]',
               'req.headers["x-proxy-secret"]',
+              'req.headers["x-telegram-bot-api-secret-token"]',
               'req.headers["x-goog-api-key"]',
               'req.headers["x-api-key"]',
               '*.apiKey',
@@ -57,6 +59,7 @@ import { UsersModule } from './users/users.module';
     LearningsModule,
     ReferencesModule,
     PortfolioModule,
+    TelegramModule,
     AiModule,
     HealthModule,
   ],

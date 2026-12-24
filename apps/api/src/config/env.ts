@@ -47,6 +47,15 @@ const baseEnvSchema = z.object({
   /** Read-only token. Unset: only public repositories, under GitHub's anonymous limit. */
   GITHUB_TOKEN: optionalSecret,
 
+  /** Telegram bot: all five or it stays off (see `telegramConfig`). */
+  TELEGRAM_BOT_TOKEN: optionalSecret,
+  TELEGRAM_CHAT_ID: optionalSecret,
+  TELEGRAM_USER_EMAIL: optionalSecret,
+  TELEGRAM_WEBHOOK_SECRET: optionalSecret,
+  CRON_SECRET: optionalSecret,
+  /** Address of the web app, for the bot's link to it. */
+  APP_URL: optionalSecret,
+
   /** Open signup. Default: on in development, off in production. */
   REGISTRATION_ENABLED: z.enum(['true', 'false']).optional(),
 

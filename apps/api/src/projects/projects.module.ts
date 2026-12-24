@@ -9,6 +9,6 @@ import { StepsService } from './steps.service';
 @Module({
   controllers: [ProjectsController, StepsController],
   providers: [ProjectsRepository, ProjectsService, StepsRepository, StepsService],
-  exports: [ProjectsRepository, ProjectsService],
+  exports: [ProjectsRepository, ProjectsService, StepsService],
 })
 export class ProjectsModule {}

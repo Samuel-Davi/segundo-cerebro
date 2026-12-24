@@ -10,6 +10,11 @@ export class UsersRepository {
     return this.prisma.user.findUnique({ where: { id: userId } });
   }
 
+  /** `email` as `emailSchema` leaves it, which is how accounts are stored. */
+  findByEmail(email: string) {
+    return this.prisma.user.findUnique({ where: { email } });
+  }
+
   update(userId: string, data: UpdateMeInput) {
     return this.prisma.user.update({ where: { id: userId }, data });
   }
