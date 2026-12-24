@@ -1,6 +1,6 @@
 # Segundo Cérebro: fase 5 (andamento dos projetos), entrega 2: bot do Telegram
 
-Data: 2026-12-24. Situação: aguardando aprovação do Samuel.
+Data: 2026-12-24. Situação: aprovada pelo Samuel em 2026-12-24.
 
 ## Intenção
 
