@@ -216,7 +216,7 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 **Decisão.**
 
 - Dois projetos na Vercel (`apps/web` e `apps/api`), em São Paulo, e Postgres na Neon. Só a `main` publica. O build da API gera o cliente do Prisma (o cache da Vercel guarda o antigo) e roda as migrations antes de entrar no ar.
-- **API fechada:** com `PROXY_SECRET`, a API recusa (403) quem não manda o segredo; só `/health` fica aberto. Em produção ele é obrigatório. O site manda o endereço do visitante em `X-Client-Ip`, aceito só junto do segredo, porque a Vercel troca o `X-Forwarded-For` entre os dois.
+- **API fechada:** com `PROXY_SECRET`, a API recusa (403) quem não manda o segredo; só `/health` fica aberto (hoje também os dois caminhos do bot: ADR-015). Em produção ele é obrigatório. O site manda o endereço do visitante em `X-Client-Ip`, aceito só junto do segredo, porque a Vercel troca o `X-Forwarded-For` entre os dois.
 - **Limites no banco** (`RateLimit`): login, títulos de link e sugestões da IA. Uma contagem por janela fixa, feita num comando só, com a chave guardada como resumo (HMAC) e apagada depois da janela.
 - **Prints:** acima de 1 MB, o navegador reduz antes de enviar (lado menor até 2000 px, 16 milhões de pixels no total). A API guarda até 4 MB.
 - Em produção não há Swagger. O site não pode ser aberto dentro de outro site nem entra nos buscadores.
@@ -265,5 +265,30 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 - `GET /projects` mantém a ordem de antes, usada nos filtros e formulários; quem agrupa e ordena por urgência é a tela.
 - Os campos novos não vão para a página do portfólio, que escolhe os seus um a um; um teste e2e trava isso.
-- "Sem novidade" mede o que foi registrado no app, não o trabalho feito no projeto.
+- "Sem novidade" mede o que foi registrado no app, não o trabalho feito no projeto (hoje também conta o último envio ao GitHub: ADR-015).
 - Reabrir um passo perde a data em que ele foi feito: não há histórico.
+
+## ADR-015: bot do Telegram na API, com leitura diária do GitHub
+
+**Status:** aceita em 2026-12-24.
+
+**Contexto.** O painel da ADR-014 só ajuda quando o Samuel lembra de abrir o app. Ele quer saber o que é mais urgente e marcar o que terminou longe do computador, sem pagar por um servidor. É a entrega 2 da fase 5. Desenho completo em `docs/superpowers/specs/2026-12-24-fase-5-bot-do-telegram-design.md`.
+
+**Decisão.**
+
+- **O bot roda na API da Vercel**, e o Telegram a chama a cada mensagem. É um bot novo, que atende um chat e uma conta só. O bot que já existia depende do computador ligado, e um VPS custa e dá manutenção.
+- A ordem e os motivos vêm do mesmo `attention.ts` da tela Projetos, para os dois nunca discordarem.
+- **Marcar é sempre por botão**, que leva o id de um passo exato. Texto digitado não marca nada: uma mensagem repetida ou um botão antigo não pode concluir o passo errado.
+- **A API lê o GitHub uma vez por dia**, antes do resumo: `pushed_at` de cada projeto ativo com link de lá, em qualquer branch, gravado em `Project.pushedAt`. "Sem novidade" conta da data mais recente entre ele e `progressAt`, que um envio nunca altera. O GitHub avisar a API seria na hora, mas pediria configuração em cada repositório. O endereço é fixo, com dono e repositório validados, então não passa pelo `PageReader` (ADR-008).
+- **Dois caminhos ficam fora do `PROXY_SECRET`** (ADR-012), porque quem chama não é o site: `/telegram/webhook` e `/telegram/daily`. Cada um confere o próprio segredo, em tempo constante, antes de qualquer outra coisa. Outro chat é ignorado em silêncio.
+- **Configuração por variáveis**, sem tela, porque só uma pessoa usa. Sem as cinco obrigatórias, os dois caminhos respondem 404 e o log diz qual falta; um erro ali nunca derruba o app.
+- **Um resumo por dia, sem nova tentativa.** O dia é reservado em `User.summarySentOn` antes de ler o GitHub e enviar, porque a Vercel pode chamar duas vezes. Sem nenhum motivo de urgência, nada é enviado.
+
+**Consequências.**
+
+- Se algo falhar depois de reservar o dia, não há resumo até o seguinte; a falha vai para o log e o `/hoje` continua funcionando.
+- O envio ao GitHub aparece com até um dia de atraso, e o de colegas também conta. O que não foi enviado, ou está fora do GitHub, não conta.
+- Com o bot desligado, o GitHub também não é lido, e `pushedAt` para no tempo.
+- O horário é fixo em UTC (11h, 7h em Manaus) e o plano gratuito da Vercel não garante o minuto. O fuso da pessoa só decide que dia é.
+- A primeira resposta depois de um tempo parado pode demorar alguns segundos.
+- Nomes de projetos e passos passam pelo Telegram e ficam no histórico da conversa.

@@ -2,13 +2,13 @@
 
 App pessoal com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-As quatro primeiras fases estão prontas: aprendizados e projetos, jardim, portfólio (página em https://samuel-davi.github.io, ADR-010; faltam as imagens dos projetos) e o app online, instalável no celular (ADR-012 e ADR-013). Da fase 5, andamento dos projetos (ADR-014), só a entrega 1 está pronta e no ar: situação, meta, prazo e passos; o bot do Telegram e a revisão semanal vêm depois. Online está o que vale: o banco local é só cópia de trabalho. Só a `main` publica; push, publicação, qualquer escrita no banco online e qualquer mudança na página do portfólio pedem o OK do Samuel, um a um. O repositório é público: nada pessoal em código, documentação, testes ou commits. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+As quatro primeiras fases estão prontas: aprendizados e projetos, jardim, portfólio (página em https://samuel-davi.github.io, ADR-010; faltam as imagens dos projetos) e o app online, instalável no celular (ADR-012 e ADR-013). Da fase 5, andamento dos projetos (ADR-014), a entrega 1 está no ar (situação, meta, prazo e passos) e a entrega 2, o bot do Telegram (ADR-015), está pronta, mas **ainda não publicada**; a revisão semanal vem depois. Online está o que vale: o banco local é só cópia de trabalho. Só a `main` publica; push, publicação, qualquer escrita no banco online e qualquer mudança na página do portfólio pedem o OK do Samuel, um a um. O repositório é público: nada pessoal em código, documentação, testes ou commits. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
 - **TanStack Query = server state. Redux Toolkit = UI state.** Nunca duplique dados da API no Redux.
 - **Schemas zod em `packages/shared`** são a única fonte de verdade para DTOs, formulários e saída da IA.
-- **Nenhum teste ou CI chama um LLM real.** Use `FakeLlmProvider` (`apps/api/src/testing`).
+- **Nenhum teste ou CI chama um LLM, o Telegram ou o GitHub reais.** Use os clientes falsos de `apps/api/src/testing`.
 - TypeScript `strict`, sem `any`.
 - Migrations só aditivas, escritas contra o Postgres local da porta 5433.
 - Decisão nova → ADR curto em `docs/DECISIONS.md`.
@@ -25,6 +25,8 @@ apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/projects    /projects (fixados e ordem, /order), /projects/:id (com os aprendizados ligados) e /projects/:id/steps (passos, /order)
   src/references  /references: links e prints do jardim (a busca é no navegador), /preview (título), /suggestion (IA), /:id/image
   src/portfolio   /portfolio: apresentação, projetos escolhidos, ordem e aprendizados mostrados (tudo privado)
+  src/telegram    bot: POST /telegram/webhook (comandos e botões) e GET /telegram/daily (resumo da manhã, cron em vercel.json); todos os textos em messages.ts
+  src/github      último envio de cada projeto ativo (pushedAt), lido uma vez por dia, antes do resumo
   src/links       PageReader: lê a página de um link sem alcançar a rede interna
   src/ai          LlmProvider, GeminiProvider, LlmClient (backoff/retry), prompts/*.md
   src/health      GET /health
@@ -36,7 +38,7 @@ apps/web/src      Next.js 16 App Router
   features        auth, garden, learnings, projects, portfolio (page.tsx é a página pública), themes (com ThemePicker), settings (com temas)
   lib             api-client, query-client, store (Redux), focus-landing (foco depois de uma ação)
 docs/             DECISIONS.md (ADRs), superpowers/ (spec e plano), screenshots/ (fora do git)
-scripts/          db-backup.mjs, check-secrets.mjs, reset-password.mjs, online-connection.mjs (endereço do banco online)
+scripts/          db-backup.mjs, check-secrets.mjs, reset-password.mjs, telegram-setup.mjs (perguntas) e connect-bot.mjs (chamadas), hidden-terminal.mjs (digitar sem mostrar), online-connection.mjs (endereço do banco online)
 ```
 
 ## Portas e banco
@@ -57,6 +59,7 @@ pnpm db:backup      # pg_dump para backups/segundo-cerebro-AAAA-MM-DD.sql
 pnpm db:backup:online # o mesmo, do banco online (DIRECT_URL em .env.production)
 pnpm password:reset # senha esquecida: define outra no banco local (rode você mesmo, num terminal)
 pnpm password:reset:online # o mesmo, no banco online: só o Samuel roda (DIRECT_URL em .env.production)
+pnpm telegram:setup # liga o bot à API online: só o Samuel roda, num terminal (passo a passo no README)
 pnpm check:secrets  # rodar depois de pnpm build
 ```
 
@@ -87,6 +90,10 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 - A página do portfólio (`features/portfolio/page.tsx`) vai para fora do app: sem script, sem pedir nada a outros sites, e só com o que a pessoa escolheu. Campo novo ali é informação pública. As cores são cópia de `globals.css` (há teste).
 - `public/sw.js` só guarda a página de "sem internet": nunca páginas ou respostas da API (ADR-013).
 - Online a API roda em várias cópias: nada de contagem ou estado em memória (use `common/rate-limiter.ts`), e corpo de requisição de até 4 MB. `PROXY_SECRET` fecha a API a quem não é o site (ADR-012).
+- Fora do `PROXY_SECRET`, além de `/health`, só `/telegram/webhook` e `/telegram/daily`, cada um com o próprio segredo, conferido antes de tudo (ADR-015). O token do bot vai no endereço do Telegram: nunca em log ou em mensagem de erro.
+- Na Vercel a função pode congelar depois da resposta: todo o trabalho termina antes dela, nada fica pendente.
+- No bot, nenhum texto digitado marca passo: só botão, que aponta para um passo exato. Um botão antigo ou repetido não muda nada.
+- `pushedAt` (volta a nulo quando o link muda) e `summarySentOn` são gravados só pelo servidor; um envio nunca altera `progressAt`.
 - Horários: fuso guardado no `User` (padrão `America/Manaus`); nomes de tema são únicos por usuário sem diferenciar maiúsculas ou espaços.
 - Foco visível (`focus-visible`, anel de foco) é intencional para teclado; não remover.
 - Copiado do Routinely: a base veio de lá (ADR-001). Não há mais dependência do repositório dele.

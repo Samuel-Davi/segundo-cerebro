@@ -10,8 +10,7 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { createInterface } from 'node:readline/promises';
-import { Writable } from 'node:stream';
+import { hiddenTerminal } from './hidden-terminal.mjs';
 import { onlineConnection } from './online-connection.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -60,24 +59,7 @@ function query(sql) {
 
 if (!process.stdin.isTTY) fail('rode direto em um terminal.');
 
-let hidden = false;
-const output = new Writable({
-  write(chunk, _encoding, done) {
-    if (!hidden) process.stdout.write(chunk);
-    done();
-  },
-});
-const terminal = createInterface({ input: process.stdin, output, terminal: true, historySize: 0 });
-terminal.on('SIGINT', () => fail('cancelado.'));
-
-async function askHidden(label) {
-  process.stdout.write(label);
-  hidden = true;
-  const answer = await terminal.question('');
-  hidden = false;
-  process.stdout.write('\n');
-  return answer;
-}
+const terminal = hiddenTerminal(() => fail('cancelado.'));
 
 const accounts = JSON.parse(
   query(`SELECT coalesce(json_agg(a ORDER BY a.learnings DESC, a.email), '[]') FROM (
@@ -93,17 +75,17 @@ accounts.forEach((account, index) => {
     `  ${index + 1}. ${account.name} · ${account.email} · ${account.learnings} aprendizado(s)`,
   );
 });
-const choice = (await terminal.question('\nNúmero da conta: ')).trim();
+const choice = (await terminal.ask('\nNúmero da conta: ')).trim();
 const account = /^\d+$/.test(choice) ? accounts[Number(choice) - 1] : undefined;
 if (!account) fail('esse número não está na lista.');
 
 console.log(`\nNova senha para ${account.email}. Nada aparece na tela enquanto você digita.`);
 let password;
 while (!password) {
-  const typed = await askHidden('Nova senha: ');
+  const typed = await terminal.askHidden('Nova senha: ');
   const checked = passwordSchema.safeParse(typed);
   if (!checked.success) console.log(`${checked.error.issues[0].message}. Tente de novo.`);
-  else if ((await askHidden('Repita a senha: ')) !== typed)
+  else if ((await terminal.askHidden('Repita a senha: ')) !== typed)
     console.log('As duas não são iguais. Tente de novo.');
   else password = typed;
 }

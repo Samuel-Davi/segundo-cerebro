@@ -9,6 +9,7 @@ Funciona no computador e no celular. O meu está online com cadastro fechado, po
 - **Registrar um aprendizado** só com a ideia e o tipo de fonte (aula, curso, livro, palestra, artigo), no celular ou no computador, e completar depois com a fonte, como aplicar e os temas.
 - **Ligar o aprendizado a projetos** e marcar **"Apliquei"**: o projeto recebe um carimbo com a data, que pode ser trocada ou desfeita.
 - **Acompanhar o andamento dos projetos**: situação, meta, prazo e lista de passos, com os ativos em ordem de urgência e o motivo escrito.
+- **Consultar os projetos pelo Telegram** (opcional): o que pede atenção, o próximo passo de cada um e marcar um passo como feito com um toque. De manhã chega um resumo, só quando algo pede atenção. O último envio ao GitHub conta como novidade do projeto.
 - **Fixar projetos** e mudar a ordem deles.
 - **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
 - **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
@@ -68,7 +69,7 @@ pnpm test:e2e        # API com banco segundo_cerebro_test (precisa do db:up)
 pnpm build
 ```
 
-Nenhum teste chama um LLM de verdade.
+Nenhum teste chama um LLM, o Telegram ou o GitHub de verdade.
 
 ## Online
 
@@ -79,7 +80,44 @@ Dois projetos na Vercel, do mesmo repositório, e um banco na Neon (**Postgres 1
 | API     | `apps/api` | `DATABASE_URL` (endereço com pool), `DIRECT_URL` (endereço direto), `JWT_SECRET`, `PROXY_SECRET`, `TRUST_PROXY=1` |
 | Site    | `apps/web` | `API_INTERNAL_URL` (endereço da API), `PROXY_SECRET` (o mesmo da API)                                             |
 
-Cada segredo é um texto próprio, gerado com `openssl rand -base64 48`. O cadastro fica fechado; para abrir por um momento, `REGISTRATION_ENABLED=true` na API.
+Cada segredo dessa tabela é um texto próprio, gerado com `openssl rand -base64 48`. O cadastro fica fechado; para abrir por um momento, `REGISTRATION_ENABLED=true` na API.
+
+## Bot do Telegram
+
+Opcional. Roda na própria API, então responde com o computador desligado (ADR-015). Comandos: `/hoje`, `/proximo`, `/proximo` com parte do nome de um projeto, `/feito` e `/ajuda`. O resumo da manhã sai entre 7h e 7h59 de Manaus.
+
+### Ligar
+
+1. **Backup:** `pnpm db:backup:online`, porque a publicação atualiza o banco.
+2. **Criar o bot:** no Telegram, mande `/newbot` ao [@BotFather](https://t.me/BotFather) e guarde o token. Tem de ser um bot só para isto: ligar aqui um que já é usado em outro lugar faz o outro parar de receber mensagens. Abra a conversa com ele e mande `/start`; sem isso, ele não pode escrever para você.
+3. **Variáveis:** digite no projeto da **API** na Vercel, só em Production:
+
+   | Variável                                  | O que é                                                                                        |
+   | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+   | `TELEGRAM_BOT_TOKEN`                      | O token do BotFather                                                                           |
+   | `TELEGRAM_CHAT_ID`                        | O número do seu chat (abaixo)                                                                  |
+   | `TELEGRAM_USER_EMAIL`                     | O e-mail da conta do app que o bot atende                                                      |
+   | `TELEGRAM_WEBHOOK_SECRET` e `CRON_SECRET` | Dois segredos diferentes, cada um gerado com `openssl rand -hex 32`                            |
+   | `APP_URL` (opcional)                      | O endereço do site, com `https://`. Sem ele, não há o botão "Abrir projetos"                   |
+   | `GITHUB_TOKEN` (opcional)                 | Token só de leitura (abaixo). Sem ele, só repositórios públicos, e o GitHub limita as leituras |
+
+   As cinco primeiras são obrigatórias. Se faltar alguma, o bot fica desligado, o app funciona igual e o log da API diz qual falta.
+
+4. **Publicar:** uma variável nova ou mudada só vale depois de uma nova publicação da API (na Vercel, "Redeploy").
+5. **Conectar:** `pnpm telegram:setup`, no seu terminal. Ele pede o endereço da API, o token e o `TELEGRAM_WEBHOOK_SECRET` (os dois últimos não aparecem na tela e nada é gravado), confere se a API responde de fora e cadastra o endereço e os comandos no Telegram. Pode ser repetido.
+6. **Testar:** mande `/hoje` ao bot. Se ele não responder, confira o `TELEGRAM_CHAT_ID` e se o segredo digitado no passo 5 é o mesmo da Vercel.
+
+**O número do chat** é o mesmo em todos os bots com que você conversa: se já usa outro, copie o dele. Se não, faça isto depois do `/start` e antes do passo 5. Cole o token (ele não aparece) e procure o número em `"chat":{"id":…`:
+
+```bash
+read -rs T && echo "url=https://api.telegram.org/bot$T/getUpdates" | curl -s -K -; unset T
+```
+
+**O token do GitHub:** em Settings → Developer settings → Fine-grained tokens, escolha "Only select repositories" com os repositórios necessários e, em permissões, só **Metadata: Read-only**. Ele tem validade: quando vencer, o resumo avisa que não conseguiu ler o GitHub.
+
+### Desligar
+
+Revogue o token no BotFather (`/revoke`): o bot para na hora. Depois, apague as variáveis `TELEGRAM_*` e `CRON_SECRET` na Vercel e publique de novo; sem isso, o resumo continua sendo tentado e falha no log. Com o bot desligado, o GitHub também deixa de ser lido.
 
 ## Backup
 

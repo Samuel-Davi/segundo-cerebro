@@ -20,6 +20,7 @@
     "db:backup:online": "node scripts/db-backup.mjs --online",
     "password:reset": "node scripts/reset-password.mjs",
     "password:reset:online": "node scripts/reset-password.mjs --online",
+    "telegram:setup": "node scripts/telegram-setup.mjs",
     "check:secrets": "node scripts/check-secrets.mjs"
   },
   "lint-staged": {
