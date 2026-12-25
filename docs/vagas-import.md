@@ -129,7 +129,15 @@ Sem resposta (rede ou tempo esgotado), também pode repetir. Use um tempo limite
 
 - **Vagas** aprovadas pelo filtro (hoje, nota 70 ou mais).
 - **Concursos** com inscrição aberta e aqueles em que a pessoa está inscrita, para a data da prova chegar quando sair ou mudar.
+- **O link é o daquela oportunidade**, nunca uma página geral (a lista de vagas da empresa, o site da banca). Se o dono do app cadastrou um item à mão e já o encerrou, todo item novo com o mesmo link e o mesmo tipo responde `unchanged` e não é guardado.
+- **Edital com vários cargos:** mande um item só, pelo edital, ou um link diferente para cada cargo.
 - Mande todos eles a cada busca, não só os novos: é assim que as datas se atualizam e que a resposta traz a etapa. O que deixa de ser enviado continua no app.
+
+## Concurso em que a pessoa já está inscrita
+
+Todo item novo entra em "Para decidir", mesmo o de um concurso em que ela já se inscreveu: a rota não recebe a etapa. Se a inscrição já acabou, ele vai para Encerradas, como "Passou do prazo", e o app não avisa da data da prova.
+
+Por isso, depois do primeiro envio, ela precisa abrir cada um desses concursos, em Para decidir ou em Encerradas, e tocar em "Me inscrevi". É uma vez só para cada um: os envios seguintes não mudam a etapa. Avise-a disso.
 
 ## Reenviar é seguro
 
@@ -139,7 +147,7 @@ Mandar o mesmo item outra vez não cria cópia nem desfaz o que a pessoa marcou:
 - Um campo vazio ou ausente nunca apaga o que havia.
 - Se a pessoa editou o item, a busca só preenche o que está vazio.
 - Um item encerrado não muda. O que só passou do prazo muda: com um `closesOn` novo, uma inscrição prorrogada volta para "Para decidir".
-- Se a pessoa já tinha cadastrado o item à mão, com o mesmo link e o mesmo tipo, ele é ligado ao `externalId`, sem cópia. O que ela digitou fica.
+- Se a pessoa já tinha cadastrado o item à mão, com o mesmo link e o mesmo tipo, ele é ligado ao `externalId`, sem cópia. O que ela digitou fica. Um item cadastrado à mão e já encerrado não é ligado (veja "O que mandar").
 - O tipo de um item não muda: o mesmo `externalId` com outro `kind` é recusado.
 
 ## Uma falha aqui não pode parar a busca
