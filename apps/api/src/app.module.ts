@@ -7,6 +7,7 @@ import { APP_CONFIG, ConfigModule, type AppConfig } from './config/config.module
 import { GithubModule } from './github/github.module';
 import { HealthModule } from './health/health.module';
 import { LearningsModule } from './learnings/learnings.module';
+import { OpportunitiesModule } from './opportunities/opportunities.module';
 import { PortfolioModule } from './portfolio/portfolio.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProjectsModule } from './projects/projects.module';
@@ -55,6 +56,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     ThemesModule,
     ProjectsModule,
+    OpportunitiesModule,
     GithubModule,
     LearningsModule,
     ReferencesModule,

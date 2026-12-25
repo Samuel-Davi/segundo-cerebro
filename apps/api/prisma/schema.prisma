@@ -11,15 +11,15 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
-  name         String
-  email        String   @unique
-  passwordHash String
+  id            String    @id @default(uuid()) @db.Uuid
+  name          String
+  email         String    @unique
+  passwordHash  String
   // IANA time zone; the only preference the base needs.
-  timezone     String   @default("America/Manaus")
+  timezone      String    @default("America/Manaus")
   // Last catalog number handed to a learning; only grows, so numbers are never reused.
-  learningSeq  Int      @default(0)
-  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  learningSeq   Int       @default(0)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
   // Calendar date, in the user's time zone, of the last morning summary.
   summarySentOn DateTime? @db.Date
 
@@ -29,6 +29,7 @@ model User {
   projects      Project[]
   references    Reference[]
   portfolio     Portfolio?
+  opportunities Opportunity[]
 }
 
 model RefreshToken {
@@ -273,4 +274,66 @@ model RateLimit {
   expiresAt DateTime @db.Timestamptz(3)
 
   @@index([expiresAt])
+}
+
+// Mirrors OPPORTUNITY_KINDS in packages/shared.
+enum OpportunityKind {
+  JOB
+  EXAM
+}
+
+// Mirrors OPPORTUNITY_STAGES in packages/shared.
+enum OpportunityStage {
+  TO_DECIDE
+  APPLIED
+  INTERVIEW
+  OFFER
+}
+
+// Mirrors OPPORTUNITY_OUTCOMES in packages/shared.
+enum OpportunityOutcome {
+  NOT_INTERESTED
+  NO_REPLY
+  REJECTED
+  ACCEPTED
+  PASSED
+  FAILED
+  WITHDRAWN
+}
+
+// A job or a public exam the person follows. Calendar dates are in the person's time zone.
+model Opportunity {
+  id           String              @id @default(uuid()) @db.Uuid
+  userId       String              @db.Uuid
+  kind         OpportunityKind
+  organization String
+  title        String
+  url          String?
+  place        String?
+  source       String?
+  // 0 to 100 and why, both given by the search.
+  score        Int?
+  summary      String?
+  notes        String?
+  stage        OpportunityStage    @default(TO_DECIDE)
+  // Null while open.
+  outcome      OpportunityOutcome?
+  closedOn     DateTime?           @db.Date
+  // Last day to apply.
+  closesOn     DateTime?           @db.Date
+  appliedOn    DateTime?           @db.Date
+  repliedOn    DateTime?           @db.Date
+  // Day of the interview or exam, and its local time (HH:MM).
+  eventOn      DateTime?           @db.Date
+  eventTime    String?
+  // Id in the search; null when added by hand.
+  externalId   String?
+  // The person changed what the search fills, so it only fills what is empty.
+  edited       Boolean             @default(false)
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, externalId])
 }
