@@ -40,6 +40,8 @@ interface Landing {
   from?: { group: OpportunityGroup; following: string[] };
   /** Element ids, in order of preference. */
   otherwise: string[];
+  /** Asked for by the reply sheet as it closes, with the focus still inside it. */
+  leavingSheet?: boolean;
 }
 
 /** Every item under what it needs, with the answers that need no page of their own. */
@@ -79,12 +81,16 @@ export function OpportunityGroups({ opportunities }: { opportunities: Opportunit
 
   useEffect(() => {
     if (!landing.current) return;
-    const { before, from, otherwise } = landing.current;
+    const { before, from, otherwise, leavingSheet } = landing.current;
     if (current.get(before.id) === before) return;
     landing.current = null;
-    // The control used is gone, or in the sheet that is closing; if not, the person has moved on.
+    // Saved behind a sheet opened meanwhile: the focus belongs to the sheet, even if its own save
+    // has just disabled the button that held it.
+    if (reply?.open) return;
+    // The control used is gone; if the focus is somewhere, the person has moved on.
     const active = document.activeElement;
-    if (active && active !== document.body && !active.closest('[role="dialog"]')) return;
+    const free = !active || active === document.body;
+    if (!free && !(leavingSheet && active.closest('[role="dialog"]'))) return;
     const rows = from ? openRows(from.group) : [];
     const next = rows.includes(before.id)
       ? []
@@ -100,13 +106,14 @@ export function OpportunityGroups({ opportunities }: { opportunities: Opportunit
     render();
   };
   /** The row left for another group: on to the next one here or, if it was the last, after it. */
-  const landAfterMove = (before: Opportunity, group: OpportunityGroup) => {
+  const landAfterMove = (before: Opportunity, group: OpportunityGroup, leavingSheet = false) => {
     const ids = openRows(group);
     const index = ids.indexOf(before.id);
     land({
       before,
       from: { group, following: [...ids.slice(index + 1), ...ids.slice(0, index)] },
       otherwise: [rowId(before.id), CLOSED_TOGGLE],
+      leavingSheet,
     });
   };
 
@@ -215,7 +222,7 @@ export function OpportunityGroups({ opportunities }: { opportunities: Opportunit
           opportunity={reply.item}
           open={reply.open}
           onClose={() => setReply({ ...reply, open: false })}
-          onSaved={() => landAfterMove(reply.item, 'SILENT')}
+          onSaved={() => landAfterMove(reply.item, 'SILENT', true)}
         />
       ) : null}
     </div>

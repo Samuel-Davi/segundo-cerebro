@@ -39,8 +39,14 @@ interface ReplyValues {
 function toInput({ answer, eventOn, eventTime }: ReplyValues): UpdateOpportunityInput {
   switch (answer) {
     case 'INTERVIEW':
-      // `null`, not left out: the date of an earlier interview is not the date of this one.
-      return { stage: 'INTERVIEW', eventOn: eventOn || null, eventTime: eventTime || null };
+      // `replied` for a second interview, which changes no stage; `null`, not left out, because the
+      // date of the first is not the date of this one.
+      return {
+        replied: true,
+        stage: 'INTERVIEW',
+        eventOn: eventOn || null,
+        eventTime: eventTime || null,
+      };
     case 'OFFER':
       return { stage: 'OFFER' };
     case 'REJECTED':

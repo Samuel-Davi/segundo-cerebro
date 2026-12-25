@@ -60,7 +60,9 @@ function patched(
   { replied, ...body }: Partial<Opportunity> & { replied?: true },
 ) {
   const next = { ...current, ...body };
-  const answered = replied ?? (body.stage === 'INTERVIEW' || body.stage === 'OFFER');
+  const answered =
+    replied ||
+    (next.stage !== current.stage && (next.stage === 'INTERVIEW' || next.stage === 'OFFER'));
   return {
     ...next,
     closedOn: next.outcome ? TODAY : null,
@@ -368,7 +370,11 @@ describe('"Respondeu"', () => {
     ['Proposta', { stage: 'OFFER' }, 'Proposta'],
     ['Recusada', { replied: true, outcome: 'REJECTED' }, 'Encerradas'],
     ['Outra resposta', { replied: true }, 'Aguardando'],
-    ['Entrevista', { stage: 'INTERVIEW', eventOn: null, eventTime: null }, 'Aguardando'],
+    [
+      'Entrevista',
+      { replied: true, stage: 'INTERVIEW', eventOn: null, eventTime: null },
+      'Aguardando',
+    ],
   ])('saves "%s" and moves the row', async (answer, body, title) => {
     await show(silentA, silentB);
     const sheet = await open();
@@ -391,6 +397,7 @@ describe('"Respondeu"', () => {
     const soon = await group('Próximos 7 dias (1)');
     expect(soon).toHaveTextContent('Entrevista em 4 dias, 14:00');
     expect(patches[0]?.body).toEqual({
+      replied: true,
       stage: 'INTERVIEW',
       eventOn: '2026-12-14',
       eventTime: '14:00',
@@ -399,12 +406,14 @@ describe('"Respondeu"', () => {
   });
 
   // Otherwise the new interview would show the day or the time of the one before.
-  it('forgets the previous interview when the new one has no date', async () => {
+  it('counts a second interview as a reply, and forgets the date of the first', async () => {
     await show({ ...interview, appliedOn: '2026-11-10', eventOn: '2026-11-20' });
     const sheet = await open('Empresa C');
     await choose(sheet, 'Entrevista');
     await save(sheet);
-    expect(await screen.findByText('Entrevista sem data')).toBeInTheDocument();
+    expect(await screen.findByText('Empresa C agora está em Aguardando.')).toBeInTheDocument();
+    expect(await group('Aguardando (1)')).toHaveTextContent('Entrevista sem data');
+    await waitFor(() => expect(headings()).toEqual(['Aguardando (1)']));
   });
 
   it('asks for the date of a time', async () => {
@@ -446,6 +455,36 @@ describe('"Respondeu"', () => {
     expect(await screen.findByText('Algo deu errado no servidor.')).toBeInTheDocument();
     expect(sheet.getByRole('radio', { name: 'Proposta' })).toBeChecked();
     expect(headings()).toContain('Sem resposta (1)');
+  });
+
+  it.each([
+    ['Encerrar', /^Encerrar: Empresa A/, 'Encerrada: não respondeu'],
+    ['Me candidatei', /^Me candidatei/, 'Empresa D agora está em Aguardando.'],
+  ])('keeps the focus in the sheet when "%s" ends behind it', async (_, pressed, done) => {
+    await show(silentA, silentB, toDecide);
+    let answer = () => {};
+    const answered = new Promise<void>((resolve) => (answer = resolve));
+    server.use(
+      http.patch(`${API}/opportunities/:id`, async ({ request, params }) => {
+        const body = (await request.json()) as Partial<Opportunity>;
+        patches.push({ id: String(params.id), body });
+        await answered;
+        list = list.map((o) => (o.id === params.id ? patched(o, body) : o));
+        return HttpResponse.json(list.find((o) => o.id === params.id));
+      }),
+    );
+    await userEvent.click(button(pressed));
+    const sheet = await open('Empresa B');
+    await choose(sheet, 'Proposta');
+    answer();
+    await screen.findByText(done);
+    // Time for a late move of the focus, which must not come.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(sheet.getByRole('radio', { name: 'Proposta' })).toHaveFocus();
+    await userEvent.click(sheet.getByRole('button', { name: 'Cancelar' }));
+    await userEvent.click(sheet.getByRole('button', { name: 'Descartar' }));
+    await waitFor(() => expect(button(/^Respondeu: Empresa B/)).toHaveFocus());
+    expect(patches).toHaveLength(1);
   });
 
   it('gives the focus back when given up', async () => {
