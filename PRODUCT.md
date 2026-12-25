@@ -33,7 +33,7 @@ O aprendizado não para numa anotação: ele aponta para os **projetos** onde va
 - Fase 3 pronta: portfólio para **recrutadores**, e o objetivo é que entrem em contato. Apresentação, até 5 projetos com história e aprendizados aplicados, prévia, download e página publicada em https://samuel-davi.github.io. Falta: imagens e publicar pelo próprio app.
 - Fase 4 pronta: app online, instalável, e "Compartilhar" do Android abrindo o jardim com o link.
 - Fase 5 (andamento dos projetos), entrega 1 pronta e no ar: situação, meta, prazo, importante e lista de passos por projeto; ativos ordenados por urgência, com o motivo escrito. Tudo preenchido à mão.
-- Fase 5, entrega 2 pronta, **ainda não publicada**: bot do Telegram que mostra o que pede atenção e o próximo passo de cada projeto, marca um passo como feito por botão e manda um resumo de manhã, só quando há urgência. O último envio ao GitHub, lido uma vez por dia, conta como novidade. Vem depois: a revisão semanal pelo bot (entrega 3).
+- Fase 5, entrega 2 no ar: bot do Telegram que mostra o que pede atenção e o próximo passo de cada projeto, marca um passo como feito por botão e manda um resumo de manhã, só quando há urgência. O último envio ao GitHub, lido uma vez por dia, conta como novidade. Vem depois: a revisão semanal pelo bot (entrega 3).
 - Adiado: revisão semanal com IA (resumo + 3 itens para aplicar).
 - IA: Gemini com cota diária dividida com o Routinely; sempre com alternativa sem IA.
 - UI em pt-BR.
