@@ -300,6 +300,6 @@ Entrevista amanhã, 14:00"; até 3 linhas e "E mais 2 no app."; botões "Encerra
 3. Juntar em `dev` e `main`, enviar, conferir a CI, as duas publicações, `/login`, `/api/health`, `/api/opportunities` (401) e,
    com a entrega 2, `/opportunities/import` (404 até haver o segredo, depois 401 sem ele).
 4. Entrega 2: o Samuel cria `IMPORT_SECRET` na Vercel (Production), publica de novo e leva `docs/vagas-import.md` à outra sessão.
-5. Depois do primeiro envio, o Samuel abre Encerradas e toca em "Me inscrevi" em cada concurso em que está inscrito. Sem isso, os de
-   inscrição acabada ficam lá como "Passou do prazo", sem aviso da prova.
+5. Depois do primeiro envio, o Samuel abre cada concurso em que está inscrito, em Para decidir ou em Encerradas, e toca em "Me
+   inscrevi". Sem isso, os de inscrição acabada ficam em Encerradas como "Passou do prazo", sem aviso da prova.
 6. `CLAUDE.md` e `PRODUCT.md` dizem o que está no ar.

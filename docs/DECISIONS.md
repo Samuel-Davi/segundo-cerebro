@@ -313,7 +313,7 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 **Consequências.**
 
 - Se o resumo não sair no dia certo, aquela falta de resposta só volta nele na semana seguinte; no `/hoje`, continua entrando, mas com mais de 3 itens pode ficar só na contagem.
-- A entrada da busca está pronta, mas não publicada, e só liga quando o `IMPORT_SECRET` for criado. Nota e por que indicou só ela preenche; no cadastro à mão ficam vazios.
+- A entrada da busca só liga quando o `IMPORT_SECRET` for criado. Nota e por que indicou só ela preenche; no cadastro à mão ficam vazios.
 - Depois de editar um item, ou de a busca se ligar a um cadastrado à mão, uma data nova que a busca encontre não entra se a antiga estiver preenchida.
 - Um item encerrado que foi cadastrado à mão não é ligado à busca: enquanto existir, segura todo item com o mesmo link e tipo.
 - Nada daqui vai para a página do portfólio.

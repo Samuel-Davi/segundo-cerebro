@@ -135,7 +135,7 @@ Sem resposta (rede ou tempo esgotado), também pode repetir. Use um tempo limite
 
 ## Concurso em que a pessoa já está inscrita
 
-Todo item novo entra em "Para decidir", mesmo o de um concurso em que ela já se inscreveu: a rota não recebe a etapa. Se a inscrição já acabou, ele vai para Encerradas, como "Passou do prazo", e o app não avisa da data da prova.
+Todo item novo entra em "Para decidir", mesmo o de um concurso em que ela já se inscreveu: a rota não recebe a etapa. Se o envio traz `closesOn` e esse dia já passou, ele vai para Encerradas, como "Passou do prazo", e o app não avisa da data da prova.
 
 Por isso, depois do primeiro envio, ela precisa abrir cada um desses concursos, em Para decidir ou em Encerradas, e tocar em "Me inscrevi". É uma vez só para cada um: os envios seguintes não mudam a etapa. Avise-a disso.
 

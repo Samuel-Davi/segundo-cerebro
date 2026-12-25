@@ -10,7 +10,7 @@ Funciona no computador e no celular. O meu está online com cadastro fechado, po
 - **Ligar o aprendizado a projetos** e marcar **"Apliquei"**: o projeto recebe um carimbo com a data, que pode ser trocada ou desfeita.
 - **Acompanhar o andamento dos projetos**: situação, meta, prazo e lista de passos, com os ativos em ordem de urgência e o motivo escrito.
 - **Consultar os projetos pelo Telegram** (opcional): o que pede atenção, o próximo passo de cada um e marcar um passo como feito com um toque. De manhã chega um resumo, só quando algo pede atenção. O último envio ao GitHub conta como novidade do projeto.
-- **Acompanhar vagas e concursos** (ainda não publicado no meu app online): cadastrar à mão, marcar a etapa, ver há quantos dias uma empresa não responde, encerrar e reabrir. Uma busca automática também pode [enviar o que encontra](docs/vagas-import.md). Com o bot ligado, ele avisa de entrevista, prova, fim de inscrição e falta de resposta.
+- **Acompanhar vagas e concursos**: cadastrar à mão, marcar a etapa, ver há quantos dias uma empresa não responde, encerrar e reabrir. Uma busca automática também pode [enviar o que encontra](docs/vagas-import.md). Com o bot ligado, ele avisa de entrevista, prova, fim de inscrição e falta de resposta.
 - **Fixar projetos** e mudar a ordem deles.
 - **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
 - **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
@@ -129,7 +129,7 @@ Se o token vazou, revogue-o no BotFather (`/revoke`). Só isso não desliga o bo
 
 ## Entrada da busca de vagas
 
-Opcional, e ainda não publicada no meu app online. Outro programa manda as vagas e os concursos que encontrou para `POST /opportunities/import`, na API, e eles aparecem em "Para decidir". Para ligar, digite no projeto da **API** na Vercel, só em Production, e publique de novo:
+Opcional. Outro programa manda as vagas e os concursos que encontrou para `POST /opportunities/import`, na API, e eles aparecem em "Para decidir". Para ligar, digite no projeto da **API** na Vercel, só em Production, e publique de novo:
 
 | Variável              | O que é                                                              |
 | --------------------- | -------------------------------------------------------------------- |
