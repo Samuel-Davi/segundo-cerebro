@@ -1,8 +1,8 @@
 # Segundo Cérebro — guia para agentes
 
-App pessoal com três seções (banco de aprendizados, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
+App pessoal com seções (banco de aprendizados, projetos, vagas e concursos, jardim digital, portfólio de carreira) sobre uma base comum: login, temas e Ajustes. UI e textos em **pt-BR**; código, nomes, commits e símbolos em **inglês**.
 
-As quatro primeiras fases estão prontas: aprendizados e projetos, jardim, portfólio (página em https://samuel-davi.github.io, ADR-010; faltam as imagens dos projetos) e o app online, instalável no celular (ADR-012 e ADR-013). Da fase 5, andamento dos projetos (ADR-014), estão no ar a entrega 1 (situação, meta, prazo e passos) e a entrega 2, o bot do Telegram (ADR-015); a revisão semanal vem depois. Online está o que vale: o banco local é só cópia de trabalho. Só a `main` publica; push, publicação, qualquer escrita no banco online e qualquer mudança na página do portfólio pedem o OK do Samuel, um a um. O repositório é público: nada pessoal em código, documentação, testes ou commits. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
+As quatro primeiras fases estão prontas: aprendizados e projetos, jardim, portfólio (página em https://samuel-davi.github.io, ADR-010; faltam as imagens dos projetos) e o app online, instalável no celular (ADR-012 e ADR-013). Da fase 5, andamento dos projetos (ADR-014), estão no ar a entrega 1 (situação, meta, prazo e passos) e a entrega 2, o bot do Telegram (ADR-015); a revisão semanal vem depois. Da fase 6, vagas e concursos (ADR-016), a entrega 1 (tela, cadastro à mão e avisos no bot) está pronta em `feat/vagas`, ainda não publicada; a entrega 2, a rota que recebe o que a busca diária encontra, ainda não existe. Online está o que vale: o banco local é só cópia de trabalho. Só a `main` publica; push, publicação, qualquer escrita no banco online e qualquer mudança na página do portfólio pedem o OK do Samuel, um a um. O repositório é público: nada pessoal em código, documentação, testes ou commits. Specs e planos em `docs/superpowers/`. Produto em `PRODUCT.md`, visual em `DESIGN.md`.
 
 ## Regras que não mudam
 
@@ -16,13 +16,14 @@ As quatro primeiras fases estão prontas: aprendizados e projetos, jardim, portf
 ## Mapa
 
 ```
-packages/shared   schemas zod (auth, usuário, erros, temas, aprendizados, projetos, referências), cores de tema, week.ts (hoje e semana no fuso), attention.ts (urgência dos projetos)
+packages/shared   schemas zod (auth, usuário, erros, temas, aprendizados, projetos, referências), cores de tema, week.ts (hoje e semana no fuso), attention.ts (urgência dos projetos), opportunities.ts (grupo, texto e avisos de vagas e concursos)
 apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/auth        cookies first-party, refresh token com rotação, rate limit, guarda de cadastro
   src/users       PATCH /users/me (nome e fuso); a senha é PUT /auth/password, que encerra as outras sessões
   src/themes      GET/POST /themes, PATCH/DELETE /themes/:id
   src/learnings   /learnings (filtros, /stats) e PUT/DELETE /learnings/:id/projects/:projectId (carimbo)
   src/projects    /projects (fixados e ordem, /order), /projects/:id (com os aprendizados ligados) e /projects/:id/steps (passos, /order)
+  src/opportunities /opportunities: vagas e concursos (etapa, resposta, encerrar e reabrir)
   src/references  /references: links e prints do jardim (a busca é no navegador), /preview (título), /suggestion (IA), /:id/image
   src/portfolio   /portfolio: apresentação, projetos escolhidos, ordem e aprendizados mostrados (tudo privado)
   src/telegram    bot: POST /telegram/webhook (comandos e botões) e GET /telegram/daily (resumo da manhã, cron em vercel.json); todos os textos em messages.ts
@@ -32,10 +33,10 @@ apps/api          NestJS 11: controller → service → repository (Prisma 6)
   src/health      GET /health
 apps/web/src      Next.js 16 App Router
   app/(auth)      login e cadastro
-  app/(app)       aprendizados e projetos (lista e [id]), jardim (lista, mapa e mapa/[id]), ajustes, portfolio (edição) e portfolio/previa
+  app/(app)       aprendizados, projetos e vagas (lista e [id]), jardim (lista, mapa e mapa/[id]), ajustes, portfolio (edição) e portfolio/previa
   app/api         proxy /api/* para a API (cookies first-party)
   components      shell (barra lateral, abas, troca de tema) e ui (stamp.tsx é o carimbo)
-  features        auth, garden, learnings, projects, portfolio (page.tsx é a página pública), themes (com ThemePicker), settings (com temas)
+  features        auth, garden, learnings, opportunities, projects, portfolio (page.tsx é a página pública), themes (com ThemePicker), settings (com temas)
   lib             api-client, query-client, store (Redux), focus-landing (foco depois de uma ação)
 docs/             DECISIONS.md (ADRs), superpowers/ (spec e plano), screenshots/ (fora do git)
 scripts/          db-backup.mjs, check-secrets.mjs, reset-password.mjs, telegram-setup.mjs (perguntas) e connect-bot.mjs (chamadas), hidden-terminal.mjs (digitar sem mostrar), online-connection.mjs (endereço do banco online)
@@ -94,6 +95,8 @@ Uma fase de trabalho só termina com lint, typecheck, testes, e2e e build passan
 - Fora do `PROXY_SECRET`, além de `/health`, só `/telegram/webhook` e `/telegram/daily`, cada um com o próprio segredo, conferido antes de tudo (ADR-015). O token do bot vai no endereço do Telegram: nunca em log ou em mensagem de erro.
 - Na Vercel a função pode congelar depois da resposta: todo o trabalho termina antes dela, nada fica pendente.
 - No bot, nenhum texto digitado marca passo: só botão, que aponta para um passo exato. Um botão antigo ou repetido não muda nada.
+- Grupo, dias sem resposta e "passou do prazo" de uma vaga são calculados em `opportunities.ts`, nunca gravados; tela e bot usam a mesma regra. Encerrar guarda o resultado e não mexe na etapa (ADR-016).
+- No bot, "Encerrar" de uma vaga só vale enquanto ela está sem resposta, e "Desfazer" só reabre o que está como "Não respondeu".
 - `pushedAt` (volta a nulo quando o link muda) e `summarySentOn` são gravados só pelo servidor; um envio nunca altera `progressAt`.
 - Horários: fuso guardado no `User` (padrão `America/Manaus`); nomes de tema são únicos por usuário sem diferenciar maiúsculas ou espaços.
 - Foco visível (`focus-visible`, anel de foco) é intencional para teclado; não remover.

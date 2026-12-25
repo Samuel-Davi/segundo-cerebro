@@ -266,7 +266,7 @@ Uma folha creme, uma tinta marrom e uma almofada de carimbo terracota; oito core
 
 ### Primary
 
-- **Terracota de Carimbo** (claro #a8442a, escuro #e58a66): a tinta do carimbo, o fundo do botão principal, o anel de foco, o cursor de texto, a seleção (a 24%) e a marca do app. Também colore os links de texto que levam para fora do fluxo: o endereço do projeto e a troca entre login e cadastro.
+- **Terracota de Carimbo** (claro #a8442a, escuro #e58a66): a tinta do carimbo, o fundo do botão principal, o anel de foco, o cursor de texto, a seleção (a 24%) e a marca do app. Também colore os links de texto que levam para fora do fluxo: o endereço do projeto, o link da vaga e a troca entre login e cadastro.
 - **Terracota Fundo** (claro #8f3820, escuro #f09d7b): o botão principal com o ponteiro em cima. No claro escurece; no escuro clareia.
 - **Tinta sobre Carimbo** (claro #fffaf2, escuro #1d1712): texto e ícone sobre terracota.
 - **Terracota Diluída** (12% do terracota): só o círculo com a inicial da conta.
@@ -320,7 +320,7 @@ Os degraus são 12, 13, 15, 17, 22 e 32 px. O texto do carimbo não entra nessa 
 
 ### Named Rules
 
-**Regra das Duas Vozes.** Piazzolla em títulos, nomes de projeto na lista e números dos contadores. Inter no restante, inclusive na ideia do aprendizado.
+**Regra das Duas Vozes.** Piazzolla em títulos, nomes de projeto e de empresa ou órgão nas listas e números dos contadores. Inter no restante, inclusive na ideia do aprendizado.
 
 **Regra do Piso de 12.** Nenhum texto da interface é menor que 12 px, nem dentro do carimbo pequeno.
 
@@ -332,7 +332,7 @@ A base é uma grade de 4 px: as alturas de linha são múltiplos de 4 e os espa�
 
 No computador (a partir de 768 px), a barra lateral fixa tem 15rem e guarda navegação, troca de tema e conta. O conteúdo ocupa o resto, até 96rem, com 24 px de respiro ao lado da barra. No celular, a barra lateral dá lugar a uma barra de topo de 3.5rem e a uma barra de abas de 4rem embaixo, com 16 px de margem lateral, mais a área segura do aparelho.
 
-O título fica à esquerda e as ações à direita, alinhados pela base, com 32 px até o conteúdo. A lista de aprendizados usa a largura toda. Projetos ficam em até 48rem; detalhe do aprendizado e Ajustes, em até 42rem. No detalhe, as seções ficam a 32 px uma da outra; no projeto, a 40 px.
+O título fica à esquerda e as ações à direita, alinhados pela base, com 32 px até o conteúdo. A lista de aprendizados usa a largura toda. Projetos e Vagas ficam em até 48rem; detalhe do aprendizado e Ajustes, em até 42rem. No detalhe, as seções ficam a 32 px uma da outra; no projeto, a 40 px.
 
 Cada linha da lista tem três colunas no computador: número (5rem), conteúdo e carimbos à direita. No celular vira uma coluna, o número entra na linha da fonte e os carimbos descem para baixo dos temas. Os filtros ficam sempre abertos a partir de 640 px; no celular, recolhem atrás de "Filtrar", que mostra quantos estão ativos.
 
@@ -402,8 +402,10 @@ Firmes e calmos, com rótulos que dizem o que vai acontecer.
 
 ### Navigation
 
-- **Barra lateral:** linhas de 44 px com ícone de 20 px e nome em peso 500, em tinta clara. A atual fica em tinta, peso 600, sobre lavagem de 11%. Não leva terracota.
-- **Barra de abas do celular:** os mesmos cinco destinos, com ícone de 22 px sobre um nome de 12 px, em fundo translúcido. A aba atual muda só para tinta e peso 600.
+- **Destinos:** Aprendizados, Projetos, Vagas, Jardim, Portfólio e Ajustes, nessa ordem.
+- **Barra lateral:** os seis, em linhas de 44 px com ícone de 20 px e nome em peso 500, em tinta clara. A atual fica em tinta, peso 600, sobre lavagem de 11%. Não leva terracota.
+- **Barra de abas do celular:** cinco destinos, sem Ajustes, com ícone de 22 px sobre um nome de 12 px, em fundo translúcido. A aba atual muda só para tinta e peso 600.
+- **Ajustes no celular:** ícone de 44 px na barra de topo, ao lado da troca de tema e da conta; na própria tela, fica sobre lavagem de 11%. Abaixo de 22rem de largura, o nome do app some para os três caberem.
 - **Botão flutuante:** no celular, "Registrar" fica a 16 px da direita e a 16 px acima das abas, com a sombra "Folha solta". Na lista vazia ele some, porque o próprio estado vazio já convida a registrar. No computador, volta ao cabeçalho sem sombra.
 - **Troca de tema:** três opções de ícone (sistema, claro, escuro) num trilho com lavagem; a escolhida é um pedaço de papel solto. Na barra de topo do celular, um botão passa de uma para a outra.
 - **Voltar:** nas páginas de detalhe, o nome da lista com uma seta fica acima do título, em tinta clara.
@@ -447,6 +449,14 @@ O passo feito fica em tinta clara, com a data ao lado do texto e "Reabrir" (disc
 ### Ordem dos projetos
 
 Na lista, só um alfinete por linha, cheio quando fixado. "Mudar ordem" troca as linhas por versões curtas, com alça de arrastar à esquerda e setas à direita; a linha arrastada sobe com a sombra "raised". Fixados formam um grupo separado por um espaço.
+
+### Lista de vagas
+
+Uma lista só, dividida pelo que cada item pede: "Proposta", "Próximos 7 dias", "Sem resposta", "Para decidir", "Aguardando" e "Encerradas", nessa ordem, a 40 px um do outro, com a contagem entre parênteses. Grupo vazio não aparece, e "Encerradas" começa fechado, com "Mostrar". O filtro "Todas", "Vagas" e "Concursos" só aparece quando há os dois tipos. "Adicionar" fica no cabeçalho, também no celular.
+
+Cada linha traz a empresa ou o órgão na serifa, o cargo ao lado e, embaixo, a frase que explica o item, em 13 px, peso 500 e tinta clara. A linha inteira abre a página. Só "Sem resposta" ("Respondeu" e "Encerrar") e "Para decidir" ("Me candidatei" ou "Me inscrevi", e "Não me interessa") têm botões, secundários, à direita; no celular, abaixo. O item encerrado ali fica no lugar, com "Desfazer" (discreto), até a pessoa sair da tela. Não leva carimbo.
+
+Na página do item, a etapa é trocada num menu; "Encerrar" pergunta "Como terminou?", e voltar para "Para decidir" pede confirmação, porque apaga datas.
 
 ### Mapa do jardim
 

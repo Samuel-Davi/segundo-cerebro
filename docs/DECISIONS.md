@@ -292,3 +292,23 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 - O horário é fixo em UTC (11h, 7h em Manaus) e o plano gratuito da Vercel não garante o minuto. O fuso da pessoa só decide que dia é.
 - A primeira resposta depois de um tempo parado pode demorar alguns segundos.
 - Nomes de projetos e passos passam pelo Telegram e ficam no histórico da conversa.
+
+## ADR-016: vagas e concursos em seção própria
+
+**Status:** aceita em 2026-12-25.
+
+**Contexto.** Uma busca diária, em outro projeto, já encontra vagas e concursos, mas nada registrava o que acontecia depois da candidatura, e o que mais se perde de vista é quem não respondeu. Desenho completo em `docs/superpowers/specs/2026-12-25-fase-6-vagas-e-concursos-design.md`; esta ADR cobre a entrega 1.
+
+**Decisão.**
+
+- **Seção própria**, com a tabela `Opportunity`, e não um projeto por vaga: as etapas e os resultados são outros, e as duas listas ficariam misturadas.
+- Grupo, dias sem resposta e "passou do prazo" são **calculados** por `opportunities.ts`, em `packages/shared`, com o hoje do fuso da pessoa, **nunca gravados**. A tela e o bot usam a mesma regra. Uma vaga aplicada ou em entrevista está sem resposta depois de mais de 10 dias, o limite de um projeto parado.
+- **Encerrar guarda o resultado** (`outcome` e `closedOn`) e não muda a etapa: reabrir devolve tudo como era. "Em espera" e "prova marcada" não são etapas; vêm das datas.
+- No bot, `/hoje` mostra tudo o que pede atenção. No resumo da manhã, uma falta de resposta **aparece no 11º dia e depois uma vez por semana**, para não repetir a mesma vaga até o bot ser silenciado; entrevista, prova e fim de inscrição aparecem todo dia nos 7 anteriores.
+- No menu, Vagas entra depois de Projetos. No celular a barra continua com cinco: Ajustes vira um ícone no topo.
+
+**Consequências.**
+
+- Se o resumo não sair no dia certo, aquela falta de resposta só volta nele na semana seguinte; no `/hoje`, continua aparecendo.
+- Na entrega 1 tudo é cadastrado à mão. A rota que recebe o que a busca encontra é a entrega 2, ainda não feita: os campos que só ela preenche (nota, por que indicou, id na busca) já existem e ficam vazios.
+- Nada daqui vai para a página do portfólio.

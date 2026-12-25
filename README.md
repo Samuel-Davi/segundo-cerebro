@@ -1,6 +1,6 @@
 # Segundo Cérebro
 
-App pessoal que junta três painéis: **Aprendizados** (banco de estudos), **Jardim** (links e prints guardados) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
+App pessoal que junta num lugar só **Aprendizados** (banco de estudos), **Projetos**, **Vagas** (candidaturas e concursos), **Jardim** (links e prints guardados) e **Portfólio** (carreira). A ideia central: um aprendizado só conta quando vira uso num projeto.
 
 Funciona no computador e no celular. O meu está online com cadastro fechado, porque guarda dados pessoais; para experimentar, [rode no seu computador](#como-subir). A página que a seção Portfólio gera está em [samuel-davi.github.io](https://samuel-davi.github.io).
 
@@ -10,6 +10,7 @@ Funciona no computador e no celular. O meu está online com cadastro fechado, po
 - **Ligar o aprendizado a projetos** e marcar **"Apliquei"**: o projeto recebe um carimbo com a data, que pode ser trocada ou desfeita.
 - **Acompanhar o andamento dos projetos**: situação, meta, prazo e lista de passos, com os ativos em ordem de urgência e o motivo escrito.
 - **Consultar os projetos pelo Telegram** (opcional): o que pede atenção, o próximo passo de cada um e marcar um passo como feito com um toque. De manhã chega um resumo, só quando algo pede atenção. O último envio ao GitHub conta como novidade do projeto.
+- **Acompanhar vagas e concursos** (ainda não publicado no meu app online): cadastrar à mão, marcar a etapa, ver há quantos dias uma empresa não responde, encerrar e reabrir. Com o bot ligado, ele avisa de entrevista, prova, fim de inscrição e falta de resposta.
 - **Fixar projetos** e mudar a ordem deles.
 - **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
 - **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
@@ -84,7 +85,7 @@ Cada segredo dessa tabela é um texto próprio, gerado com `openssl rand -base64
 
 ## Bot do Telegram
 
-Opcional. Roda na própria API, então responde com o computador desligado (ADR-015). Comandos: `/hoje`, `/proximo`, `/proximo` com parte do nome de um projeto, `/feito` e `/ajuda`. O resumo da manhã sai entre 7h e 7h59 de Manaus.
+Opcional. Roda na própria API, então responde com o computador desligado (ADR-015). Comandos: `/hoje`, `/proximo`, `/proximo` com parte do nome de um projeto, `/feito` e `/ajuda`. O resumo da manhã sai entre 7h e 7h59 de Manaus. `/hoje` e o resumo trazem um segundo bloco, com até três vagas ou concursos: entrevista ou prova e fim de inscrição nos próximos 7 dias, e vaga sem resposta há mais de 10, que tem o botão "Encerrar" (com "Desfazer"). No resumo, a falta de resposta aparece no 11º dia e depois uma vez por semana.
 
 ### Ligar
 
@@ -98,7 +99,7 @@ Opcional. Roda na própria API, então responde com o computador desligado (ADR-
    | `TELEGRAM_CHAT_ID`                        | O número do seu chat (abaixo)                                                                  |
    | `TELEGRAM_USER_EMAIL`                     | O e-mail da conta do app que o bot atende                                                      |
    | `TELEGRAM_WEBHOOK_SECRET` e `CRON_SECRET` | Dois segredos diferentes, cada um gerado com `openssl rand -hex 32`                            |
-   | `APP_URL` (opcional)                      | O endereço do site, com `https://`. Sem ele, não há o botão "Abrir projetos"                   |
+   | `APP_URL` (opcional)                      | O endereço do site, com `https://`. Sem ele, não há os botões "Abrir projetos" e "Abrir vagas" |
    | `GITHUB_TOKEN` (opcional)                 | Token só de leitura (abaixo). Sem ele, só repositórios públicos, e o GitHub limita as leituras |
 
    As cinco primeiras são obrigatórias. Se faltar alguma, o bot fica desligado, o app funciona igual e o log da API diz qual falta.
