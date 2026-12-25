@@ -310,7 +310,7 @@ As oito cores de tema: índigo, azul, verde-azulado, verde, âmbar, laranja, ros
 ### Hierarchy
 
 - **Display** (600, 2rem, linha de 2.5rem): título da página, um por tela.
-- **Title** (600, 1.375rem, linha de 1.75rem): seções, título das folhas, nome do projeto na lista e os números dos contadores.
+- **Title** (600, 1.375rem, linha de 1.75rem): seções, título das folhas, nome do projeto e da empresa ou órgão nas listas e os números dos contadores.
 - **Headline** (600, 1.0625rem, linha de 1.5rem): nome do app e título dos estados vazios e de erro.
 - **Body** (400, 0.9375rem, linha de 1.5rem): a ideia do aprendizado, descrições e texto dos campos, com no máximo 34rem (perto de 72 caracteres por linha) em texto corrido. Nos botões e na navegação usa peso 500; o item atual da navegação usa 600.
 - **Footnote** (400, 0.8125rem, linha de 1.25rem): fonte do aprendizado, dicas, erros e chips. Como rótulo de campo e número de catálogo usa peso 500.
@@ -454,7 +454,7 @@ Na lista, só um alfinete por linha, cheio quando fixado. "Mudar ordem" troca as
 
 Uma lista só, dividida pelo que cada item pede: "Proposta", "Próximos 7 dias", "Sem resposta", "Para decidir", "Aguardando" e "Encerradas", nessa ordem, a 40 px um do outro, com a contagem entre parênteses. Grupo vazio não aparece, e "Encerradas" começa fechado, com "Mostrar". O filtro "Todas", "Vagas" e "Concursos" só aparece quando há os dois tipos. "Adicionar" fica no cabeçalho, também no celular.
 
-Cada linha traz a empresa ou o órgão na serifa, o cargo ao lado e, embaixo, a frase que explica o item, em 13 px, peso 500 e tinta clara. A linha inteira abre a página. Só "Sem resposta" ("Respondeu" e "Encerrar") e "Para decidir" ("Me candidatei" ou "Me inscrevi", e "Não me interessa") têm botões, secundários, à direita; no celular, abaixo. O item encerrado ali fica no lugar, com "Desfazer" (discreto), até a pessoa sair da tela. Não leva carimbo.
+Cada linha traz a empresa ou o órgão na serifa, o cargo ao lado e, embaixo, a frase que explica o item, em 13 px, peso 500 e tinta clara. A linha inteira abre a página. Só "Sem resposta" ("Respondeu" e "Encerrar") e "Para decidir" ("Me candidatei" ou "Me inscrevi", e "Não me interessa") têm botões, secundários, à direita; no celular, abaixo. O item encerrado por "Encerrar" ou "Não me interessa" fica no lugar, com "Desfazer" (discreto), até a pessoa sair da tela. Não leva carimbo.
 
 Na página do item, a etapa é trocada num menu; "Encerrar" pergunta "Como terminou?", e voltar para "Para decidir" pede confirmação, porque apaga datas.
 

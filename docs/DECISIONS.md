@@ -303,8 +303,8 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 - **Seção própria**, com a tabela `Opportunity`, e não um projeto por vaga: as etapas e os resultados são outros, e as duas listas ficariam misturadas.
 - Grupo, dias sem resposta e "passou do prazo" são **calculados** por `opportunities.ts`, em `packages/shared`, com o hoje do fuso da pessoa, **nunca gravados**. A tela e o bot usam a mesma regra. Uma vaga aplicada ou em entrevista está sem resposta depois de mais de 10 dias, o limite de um projeto parado.
-- **Encerrar guarda o resultado** (`outcome` e `closedOn`) e não muda a etapa: reabrir devolve tudo como era. "Em espera" e "prova marcada" não são etapas; vêm das datas.
-- No bot, `/hoje` mostra tudo o que pede atenção. No resumo da manhã, uma falta de resposta **aparece no 11º dia e depois uma vez por semana**, para não repetir a mesma vaga até o bot ser silenciado; entrevista, prova e fim de inscrição aparecem todo dia nos 7 anteriores.
+- **Encerrar guarda o resultado** (`outcome` e `closedOn`) e não muda a etapa: depois de "Encerrar" ou do "Desfazer" do bot, reabrir devolve tudo como era. Já uma recusa registrada em "Respondeu" grava também a data da resposta, que reabrir não desfaz. "Em espera" e "prova marcada" não são etapas; vêm das datas.
+- No bot, `/hoje` e o resumo da manhã listam **no máximo 3 itens**, primeiro entrevista ou prova, depois fim de inscrição, depois falta de resposta, e contam o resto em "E mais N no app.". No resumo da manhã, uma falta de resposta **aparece no 11º dia e depois uma vez por semana**, para não repetir a mesma vaga até o bot ser silenciado; entrevista, prova e fim de inscrição entram todo dia, do 7º dia antes até o próprio dia, e o fim de inscrição só enquanto o item está em Para decidir.
 - No menu, Vagas entra depois de Projetos. No celular a barra continua com cinco: Ajustes vira um ícone no topo.
 - **A busca envia para `POST /opportunities/import`**, fora do `PROXY_SECRET` só nesse caminho exato, como os do bot (ADR-015). O segredo é próprio (`IMPORT_SECRET`), e a conta é a de `TELEGRAM_USER_EMAIL`; sem uma das duas variáveis, 404. O segredo é conferido **antes de ler o corpo**, e só depois dele o limite sobe de 100 kB para 4 MB. Contrato em `docs/vagas-import.md`.
 - **Reenviar é seguro.** O item é reconhecido pelo id da busca ou, se foi cadastrado à mão, pelo mesmo link e tipo. Etapa, resultado, anotações e datas da pessoa nunca mudam, campo vazio não apaga nada, e item encerrado não muda. No que ela editou ou cadastrou à mão (`edited`), a busca só preenche o que está vazio.
@@ -312,7 +312,7 @@ Registro curto de decisões de arquitetura e produto. Uma decisão nova entra co
 
 **Consequências.**
 
-- Se o resumo não sair no dia certo, aquela falta de resposta só volta nele na semana seguinte; no `/hoje`, continua aparecendo.
+- Se o resumo não sair no dia certo, aquela falta de resposta só volta nele na semana seguinte; no `/hoje`, continua entrando, mas com mais de 3 itens pode ficar só na contagem.
 - A entrada da busca está pronta, mas não publicada, e só liga quando o `IMPORT_SECRET` for criado. Nota e por que indicou só ela preenche; no cadastro à mão ficam vazios.
 - Depois de editar um item, ou de a busca se ligar a um cadastrado à mão, uma data nova que a busca encontre não entra se a antiga estiver preenchida.
 - Um item encerrado que foi cadastrado à mão não é ligado à busca: enquanto existir, segura todo item com o mesmo link e tipo.
