@@ -96,6 +96,13 @@ beforeEach(() => {
       const { replied, ...input } = updateOpportunitySchema.parse(body);
       const refused = futureDate(input.appliedOn);
       if (refused) return refused;
+      if (
+        current.outcome &&
+        input.outcome === undefined &&
+        (replied || (input.stage ?? current.stage) !== current.stage)
+      ) {
+        return failure(409, 'CLOSED_OPPORTUNITY', 'Este item está encerrado. Reabra antes.');
+      }
       const next = { ...current, ...input };
       if (!stagesFor(next.kind).includes(next.stage) || (replied && next.stage === 'TO_DECIDE')) {
         return failure(400, 'INVALID_STAGE', 'Essa etapa não vale para este tipo.');
@@ -571,6 +578,15 @@ describe('following', () => {
     expect(await screen.findByText('Algo deu errado no servidor.')).toBeInTheDocument();
     expect(button('Me candidatei')).toHaveFocus();
     expect(button('Me candidatei')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('says so, and offers to reopen, when it was closed elsewhere', async () => {
+    await show(toDecide);
+    list = [{ ...toDecide, outcome: 'NOT_INTERESTED', closedOn: TODAY }];
+    await userEvent.click(button('Me candidatei'));
+    expect(await screen.findByText('Este item está encerrado. Reabra antes.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Reabrir' })).toBeInTheDocument();
+    expect(situation()).toHaveTextContent('Vaga · Não me interessa');
   });
 
   it('records a reply, and goes on from what it says now', async () => {

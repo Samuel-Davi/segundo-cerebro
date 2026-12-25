@@ -231,8 +231,51 @@ describe('Opportunities (e2e)', () => {
     expect(await refused(job.id, { stage: 'APPLIED', outcome: 'NOT_INTERESTED' })).toBe(
       'INVALID_OUTCOME',
     );
-    await patch(job.id, { outcome: 'NOT_INTERESTED' });
-    expect(await refused(job.id, { stage: 'APPLIED' })).toBe('INVALID_OUTCOME');
+  });
+
+  it('refuses an answer or another stage on a closed item: 409 CLOSED_OPPORTUNITY', async () => {
+    const item = await create({ stage: 'APPLIED', appliedOn: '2026-12-01' });
+    const closed = await patch(item.id, { outcome: 'NO_REPLY' });
+    const notInterested = await patch((await create()).id, { outcome: 'NOT_INTERESTED' });
+    for (const [id, body] of [
+      [item.id, { replied: true }],
+      [item.id, { stage: 'OFFER' }],
+      [item.id, { replied: true, stage: 'INTERVIEW', eventOn: '2026-12-28', eventTime: '14:00' }],
+      [item.id, { replied: true, stage: 'APPLIED' }],
+      [item.id, { stage: 'TO_DECIDE' }],
+      [notInterested.id, { stage: 'APPLIED' }],
+      [notInterested.id, { replied: true }],
+    ] as const) {
+      const response = await agent.patch(`/opportunities/${id}`).send(body).expect(409);
+      expect(response.body).toMatchObject({
+        code: 'CLOSED_OPPORTUNITY',
+        message: 'Este item está encerrado. Reabra antes.',
+      });
+    }
+    expect((await agent.get(`/opportunities/${item.id}`).expect(200)).body).toEqual(closed);
+  });
+
+  it('still edits a closed item, changes its outcome and reopens it, with a stage or not', async () => {
+    const item = await create({ stage: 'APPLIED', appliedOn: '2026-12-01' });
+    const closed = await patch(item.id, { outcome: 'NO_REPLY' });
+    const edits = { notes: 'Ligar em janeiro', place: 'Remoto', appliedOn: '2026-12-02' };
+    expect(await patch(item.id, edits)).toEqual({ ...closed, ...edits });
+    // The stage it already has changes nothing.
+    expect(await patch(item.id, { stage: 'APPLIED' })).toEqual({ ...closed, ...edits });
+    expect(await patch(item.id, { replied: true, outcome: 'REJECTED' })).toMatchObject({
+      outcome: 'REJECTED',
+      repliedOn: '2026-12-25',
+    });
+    expect(await patch(item.id, { stage: 'INTERVIEW', outcome: null })).toMatchObject({
+      stage: 'INTERVIEW',
+      outcome: null,
+      closedOn: null,
+    });
+    await patch(item.id, { outcome: 'WITHDRAWN' });
+    expect(await patch(item.id, { outcome: null })).toMatchObject({
+      stage: 'INTERVIEW',
+      outcome: null,
+    });
   });
 
   it('keeps the time only with a date', async () => {

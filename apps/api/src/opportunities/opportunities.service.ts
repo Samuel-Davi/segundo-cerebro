@@ -147,6 +147,10 @@ function changes(
   const next = <T>(value: T | undefined, kept: T) => (value === undefined ? kept : value);
   const stage = input.stage ?? current.stage;
   const outcome = next(input.outcome, current.outcome);
+  // Saved on a closed item, news of it would never show up. With an outcome, the person decided.
+  if (current.outcome && input.outcome === undefined && (replied || stage !== current.stage)) {
+    throw AppError.conflict('CLOSED_OPPORTUNITY', 'Este item está encerrado. Reabra antes.');
+  }
   if (!stagesFor(current.kind).includes(stage)) {
     throw new AppError('INVALID_STAGE', 'Essa etapa não vale para este tipo.');
   }

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { Button, IconButton } from './button';
@@ -185,6 +185,20 @@ describe('Sheet', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Abrir' }));
     await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('closes from the backdrop, but not with the second half of the double tap that opened it', () => {
+    const onClose = vi.fn();
+    render(
+      <Sheet open onClose={onClose} title="Novo registro">
+        <input aria-label="Título" />
+      </Sheet>,
+    );
+    const backdrop = screen.getByRole('dialog').previousElementSibling!;
+    fireEvent.click(backdrop, { detail: 2 });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(backdrop, { detail: 1 });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 

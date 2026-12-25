@@ -1,7 +1,8 @@
 import { loadEnv } from '../config/env';
 import { importConfig } from './import-config';
 
-const complete = { IMPORT_SECRET: ' invented-secret ', TELEGRAM_USER_EMAIL: ' Ana@Example.com ' };
+const SECRET = 'invented-secret-invented-secret-'; // 32 characters, the minimum
+const complete = { IMPORT_SECRET: ` ${SECRET} `, TELEGRAM_USER_EMAIL: ' Ana@Example.com ' };
 
 function read(source: Record<string, string>) {
   const warn = jest.fn<void, [string]>();
@@ -12,7 +13,7 @@ function read(source: Record<string, string>) {
 describe('importConfig', () => {
   it('needs only the secret and the e-mail, as login normalizes it', () => {
     expect(read(complete)).toEqual({
-      config: { secret: 'invented-secret', userEmail: 'ana@example.com' },
+      config: { secret: SECRET, userEmail: 'ana@example.com' },
       warnings: [],
     });
   });
@@ -20,6 +21,14 @@ describe('importConfig', () => {
   it('is off, in silence, without the secret: the bot may be on by itself', () => {
     expect(read({})).toEqual({ config: null, warnings: [] });
     expect(read({ ...complete, IMPORT_SECRET: ' ' })).toEqual({ config: null, warnings: [] });
+  });
+
+  it('is off and says the minimum, but not the value nor its length, when the secret is short', () => {
+    const short = SECRET.slice(1);
+    const { config, warnings } = read({ ...complete, IMPORT_SECRET: ` ${short} ` });
+    expect(config).toBeNull();
+    expect(warnings).toEqual([expect.stringMatching(/IMPORT_SECRET.*32/)]);
+    expect(warnings[0]).not.toMatch(/invented|31|33/);
   });
 
   it.each(['', 'not-an-email'])(

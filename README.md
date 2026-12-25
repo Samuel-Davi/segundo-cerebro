@@ -136,7 +136,7 @@ Opcional, e ainda não publicada no meu app online. Outro programa manda as vaga
 | `IMPORT_SECRET`       | Um segredo só para isto, gerado com `openssl rand -hex 32`           |
 | `TELEGRAM_USER_EMAIL` | O e-mail da conta que recebe os itens, o mesmo do bot (se já existe) |
 
-Sem uma das duas, a rota responde 404. Quem envia precisa do endereço da API, do segredo e de [docs/vagas-import.md](docs/vagas-import.md), que explica os campos e as respostas. Para desligar, apague o `IMPORT_SECRET` e publique de novo.
+Sem uma das duas, ou com um segredo de menos de 32 caracteres, a rota responde 404. Quem envia precisa do endereço da API, do segredo e de [docs/vagas-import.md](docs/vagas-import.md), que explica os campos e as respostas. Para desligar, apague o `IMPORT_SECRET` e publique de novo.
 
 ## Backup
 

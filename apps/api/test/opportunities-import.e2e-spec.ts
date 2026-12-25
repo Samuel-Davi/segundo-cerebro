@@ -18,7 +18,10 @@ import {
   type Agent,
 } from './test-app';
 
-const config: ImportConfig = { secret: 'invented-import-secret', userEmail: 'dona@example.com' };
+const config: ImportConfig = {
+  secret: 'invented-import-secret-of-32-chars-or-more',
+  userEmail: 'dona@example.com',
+};
 const PATH = '/opportunities/import';
 
 class FakeClock extends Clock {

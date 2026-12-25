@@ -7,6 +7,16 @@ describe('local dates', () => {
     expect(localToday('America/Manaus', new Date('2026-12-12T03:30:00Z'))).toBe('2026-12-11');
   });
 
+  it('keeps each zone apart, and refuses an unknown one every time', () => {
+    const instant = new Date('2026-12-12T03:30:00Z');
+    expect(localToday('UTC', instant)).toBe('2026-12-12');
+    expect(localToday('America/Manaus', instant)).toBe('2026-12-11');
+    expect(localToday('UTC', instant)).toBe('2026-12-12');
+    for (let i = 0; i < 2; i += 1) {
+      expect(() => localToday('Not/AZone', instant)).toThrow(RangeError);
+    }
+  });
+
   it('keeps Sunday night inside the week that started on Monday', () => {
     const week = localWeekRange('America/Manaus', new Date('2026-12-13T23:00:00-04:00'));
     expect(week.start.toISOString()).toBe('2026-12-07T04:00:00.000Z');

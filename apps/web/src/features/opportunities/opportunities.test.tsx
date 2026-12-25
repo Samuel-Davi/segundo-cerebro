@@ -71,6 +71,15 @@ function patched(
   };
 }
 
+/** Refused by the API: news of a closed item, without a new outcome. */
+const refusedAsClosed = (
+  current: Opportunity | undefined,
+  body: Partial<Opportunity> & { replied?: true },
+) =>
+  current?.outcome &&
+  body.outcome === undefined &&
+  (body.replied || (body.stage ?? current.stage) !== current.stage);
+
 const failWith = (message: string) =>
   http.patch(`${API}/opportunities/:id`, () =>
     HttpResponse.json({ statusCode: 500, code: 'INTERNAL', message }, { status: 500 }),
@@ -87,6 +96,17 @@ beforeEach(() => {
     http.patch(`${API}/opportunities/:id`, async ({ request, params }) => {
       const body = (await request.json()) as Partial<Opportunity>;
       patches.push({ id: String(params.id), body });
+      const current = list.find((o) => o.id === params.id);
+      if (refusedAsClosed(current, body)) {
+        return HttpResponse.json(
+          {
+            statusCode: 409,
+            code: 'CLOSED_OPPORTUNITY',
+            message: 'Este item está encerrado. Reabra antes.',
+          },
+          { status: 409 },
+        );
+      }
       list = list.map((o) => (o.id === params.id ? patched(o, body) : o));
       return HttpResponse.json(list.find((o) => o.id === params.id));
     }),
@@ -455,6 +475,18 @@ describe('"Respondeu"', () => {
     expect(await screen.findByText('Algo deu errado no servidor.')).toBeInTheDocument();
     expect(sheet.getByRole('radio', { name: 'Proposta' })).toBeChecked();
     expect(headings()).toContain('Sem resposta (1)');
+  });
+
+  it('says so, and shows the item as closed, when it was closed elsewhere', async () => {
+    await show(silentA);
+    list = [{ ...silentA, outcome: 'NO_REPLY', closedOn: TODAY }];
+    const sheet = await open();
+    await choose(sheet, 'Entrevista');
+    await save(sheet);
+    expect(await screen.findByText('Este item está encerrado. Reabra antes.')).toBeInTheDocument();
+    await group('Encerradas (1)');
+    expect(headings()).not.toContain('Sem resposta (1)');
+    expect(sheet.getByRole('radio', { name: 'Entrevista' })).toBeChecked();
   });
 
   it.each([

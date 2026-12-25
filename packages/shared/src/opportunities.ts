@@ -117,9 +117,16 @@ export function groupOpportunities(
   now: Date,
 ): { group: OpportunityGroup; items: Opportunity[] }[] {
   const today = localToday(timeZone, now);
+  const byGroup = new Map<OpportunityGroup, Opportunity[]>();
+  for (const o of list) {
+    const group = opportunityGroup(o, timeZone, now);
+    const items = byGroup.get(group);
+    if (items) items.push(o);
+    else byGroup.set(group, [o]);
+  }
   return GROUPS.flatMap((group) => {
-    const items = list.filter((o) => opportunityGroup(o, timeZone, now) === group);
-    return items.length > 0 ? [{ group, items: items.sort(compareWithin(group, today)) }] : [];
+    const items = byGroup.get(group);
+    return items ? [{ group, items: items.sort(compareWithin(group, today)) }] : [];
   });
 }
 
