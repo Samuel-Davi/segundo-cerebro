@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import type { ExpressAdapter } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import type { Express } from 'express';
@@ -6,6 +7,7 @@ import helmet from 'helmet';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { proxyOnly } from './common/proxy-only';
 import { APP_CONFIG, type AppConfig } from './config/config.module';
+import { ImportGuard, readImportBody } from './opportunities/import.guard';
 
 /** Cross-cutting setup shared by `main.ts` and the e2e tests. */
 export function setupApp(app: INestApplication): void {
@@ -22,6 +24,7 @@ export function setupApp(app: INestApplication): void {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
+  readImportBody(app.getHttpAdapter() as ExpressAdapter, app.get(ImportGuard));
   app.enableShutdownHooks();
 
   // The map of the API is for development.

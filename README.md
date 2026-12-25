@@ -10,7 +10,7 @@ Funciona no computador e no celular. O meu está online com cadastro fechado, po
 - **Ligar o aprendizado a projetos** e marcar **"Apliquei"**: o projeto recebe um carimbo com a data, que pode ser trocada ou desfeita.
 - **Acompanhar o andamento dos projetos**: situação, meta, prazo e lista de passos, com os ativos em ordem de urgência e o motivo escrito.
 - **Consultar os projetos pelo Telegram** (opcional): o que pede atenção, o próximo passo de cada um e marcar um passo como feito com um toque. De manhã chega um resumo, só quando algo pede atenção. O último envio ao GitHub conta como novidade do projeto.
-- **Acompanhar vagas e concursos** (ainda não publicado no meu app online): cadastrar à mão, marcar a etapa, ver há quantos dias uma empresa não responde, encerrar e reabrir. Com o bot ligado, ele avisa de entrevista, prova, fim de inscrição e falta de resposta.
+- **Acompanhar vagas e concursos** (ainda não publicado no meu app online): cadastrar à mão, marcar a etapa, ver há quantos dias uma empresa não responde, encerrar e reabrir. Uma busca automática também pode [enviar o que encontra](docs/vagas-import.md). Com o bot ligado, ele avisa de entrevista, prova, fim de inscrição e falta de resposta.
 - **Fixar projetos** e mudar a ordem deles.
 - **Abrir a página de um projeto** e ver o que você quer aplicar nele e o que já aplicou.
 - **Acompanhar os contadores** (total, aplicados, % aplicado, nesta semana) e filtrar por tema, projeto e situação.
@@ -123,9 +123,20 @@ read -rs T && echo "url=https://api.telegram.org/bot$T/getUpdates" | curl -s -K 
 
 ### Desligar
 
-Apague as variáveis `TELEGRAM_*` e `CRON_SECRET` do projeto da API na Vercel e publique de novo. O GitHub também deixa de ser lido.
+Apague as variáveis `TELEGRAM_*` e `CRON_SECRET` do projeto da API na Vercel e publique de novo. O GitHub também deixa de ser lido. Se usa a entrada da busca de vagas, mantenha o `TELEGRAM_USER_EMAIL`.
 
 Se o token vazou, revogue-o no BotFather (`/revoke`). Só isso não desliga o bot: ele para de responder, mas a API continua tentando mandar o resumo.
+
+## Entrada da busca de vagas
+
+Opcional, e ainda não publicada no meu app online. Outro programa manda as vagas e os concursos que encontrou para `POST /opportunities/import`, na API, e eles aparecem em "Para decidir". Para ligar, digite no projeto da **API** na Vercel, só em Production, e publique de novo:
+
+| Variável              | O que é                                                              |
+| --------------------- | -------------------------------------------------------------------- |
+| `IMPORT_SECRET`       | Um segredo só para isto, gerado com `openssl rand -hex 32`           |
+| `TELEGRAM_USER_EMAIL` | O e-mail da conta que recebe os itens, o mesmo do bot (se já existe) |
+
+Sem uma das duas, a rota responde 404. Quem envia precisa do endereço da API, do segredo e de [docs/vagas-import.md](docs/vagas-import.md), que explica os campos e as respostas. Para desligar, apague o `IMPORT_SECRET` e publique de novo.
 
 ## Backup
 

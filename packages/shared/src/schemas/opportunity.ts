@@ -120,3 +120,91 @@ export const opportunitySchema = z.object({
   createdAt: isoDateTimeSchema,
 });
 export type Opportunity = z.infer<typeof opportunitySchema>;
+
+/** What a column cannot store: NUL and half of a surrogate pair. */
+const UNSTORABLE = /[\0\p{Surrogate}]/gu;
+const storable = (text: string) => text.search(UNSTORABLE) === -1;
+
+const isBlank = (value: unknown) =>
+  value == null || (typeof value === 'string' && value.replace(UNSTORABLE, '').trim() === '');
+
+/** Without what counts as not sent: empty values, and the event of a job, which is the person's. */
+function sentFields(item: unknown): unknown {
+  if (typeof item !== 'object' || item === null || Array.isArray(item)) return item;
+  const { kind } = item as { kind?: unknown };
+  return Object.fromEntries(
+    Object.entries(item).filter(
+      ([name, value]) => !isBlank(value) && !(name === 'eventOn' && kind === 'JOB'),
+    ),
+  );
+}
+
+/** Cut by character, so that an emoji is never left in half. */
+const cutText = (max: number) =>
+  z
+    .string('informe um texto')
+    .transform((text) =>
+      Array.from(text.replace(UNSTORABLE, '').trim()).slice(0, max).join('').trimEnd(),
+    );
+const importedDateSchema = z.iso.date('use uma data no formato AAAA-MM-DD');
+const scoreMessage = 'use um número inteiro de 0 a 100';
+
+/**
+ * One item of the search. Texts over the limit are cut; an id or a link never is, because a cut
+ * one is another one. The messages never quote what was sent.
+ */
+export const importedOpportunitySchema = z.preprocess(
+  sentFields,
+  z.object(
+    {
+      externalId: z
+        .string('informe um texto de 1 a 300 caracteres')
+        .max(300, 'use no máximo 300 caracteres')
+        .refine(storable, 'tem um caractere inválido'),
+      kind: z.enum(OPPORTUNITY_KINDS, 'use JOB ou EXAM'),
+      organization: cutText(120),
+      title: cutText(200),
+      url: z
+        .url({ protocol: /^https?$/, error: 'use um link http(s)' })
+        .max(2000, 'use no máximo 2000 caracteres')
+        .refine(storable, 'tem um caractere inválido')
+        .optional(),
+      place: cutText(120).optional(),
+      source: cutText(60).optional(),
+      score: z.int(scoreMessage).min(0, scoreMessage).max(100, scoreMessage).optional(),
+      summary: cutText(500).optional(),
+      closesOn: importedDateSchema.optional(),
+      eventOn: importedDateSchema.optional(),
+    },
+    'o item deve ser um objeto',
+  ),
+);
+export type ImportedOpportunity = z.infer<typeof importedOpportunitySchema>;
+
+/** Only the envelope: each item is checked on its own, so a bad one does not stop the others. */
+export const importOpportunitiesSchema = z.object(
+  {
+    items: z
+      .array(z.unknown(), 'Envie uma lista em items')
+      .min(1, 'Envie ao menos um item')
+      .max(100, 'Envie no máximo 100 itens'),
+  },
+  'Envie um objeto com items',
+);
+export type ImportOpportunitiesInput = z.infer<typeof importOpportunitiesSchema>;
+
+export const importResultSchema = z.object({
+  /** As received; null when it was not a text. */
+  externalId: z.string().nullable(),
+  result: z.enum(['created', 'updated', 'unchanged', 'rejected']),
+  /** Only when rejected. */
+  error: z.string().optional(),
+  /** Both as they are now; missing when rejected. */
+  stage: z.enum(OPPORTUNITY_STAGES).optional(),
+  outcome: z.enum(OPPORTUNITY_OUTCOMES).nullable().optional(),
+});
+export type ImportResult = z.infer<typeof importResultSchema>;
+
+/** One result for each item sent, in the same order. */
+export const importResponseSchema = z.object({ items: z.array(importResultSchema) });
+export type ImportResponse = z.infer<typeof importResponseSchema>;

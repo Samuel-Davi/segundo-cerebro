@@ -1,8 +1,13 @@
 import type { RequestHandler } from 'express';
 import { safeEqual } from './safe-equal';
 
-/** Monitoring, and what Telegram and the scheduler call: those two check their own secret. */
-const OPEN_PATHS = new Set(['/health', '/telegram/webhook', '/telegram/daily']);
+/** Monitoring, and what Telegram, the scheduler and the job search call, each with its own secret. */
+const OPEN_PATHS = new Set([
+  '/health',
+  '/telegram/webhook',
+  '/telegram/daily',
+  '/opportunities/import',
+]);
 
 /**
  * Only the web app may call the API: it proves who it is with a shared secret (`PROXY_SECRET`).

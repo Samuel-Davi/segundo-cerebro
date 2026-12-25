@@ -12,9 +12,12 @@ function call(path: string, headers: Record<string, string> = {}) {
 }
 
 describe('proxyOnly', () => {
-  it.each(['/health', '/telegram/webhook', '/telegram/daily'])('leaves %s open', (path) => {
-    expect(call(path)).toMatchObject({ passed: true, status: undefined });
-  });
+  it.each(['/health', '/telegram/webhook', '/telegram/daily', '/opportunities/import'])(
+    'leaves %s open',
+    (path) => {
+      expect(call(path)).toMatchObject({ passed: true, status: undefined });
+    },
+  );
 
   it.each([
     '/projects',
@@ -22,6 +25,10 @@ describe('proxyOnly', () => {
     '/telegram/webhook/x',
     '/telegram/webhook/',
     '/healthx',
+    '/opportunities',
+    '/opportunities/import/x',
+    '/opportunities/import/',
+    '/Opportunities/Import',
   ])('closes %s to whoever lacks the secret', (path) => {
     expect(call(path)).toMatchObject({ passed: false, status: 403 });
     expect(call(path, { 'x-proxy-secret': 'wrong' })).toMatchObject({

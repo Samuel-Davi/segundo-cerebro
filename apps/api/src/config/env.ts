@@ -56,6 +56,9 @@ const baseEnvSchema = z.object({
   /** Address of the web app, for the bot's link to it. */
   APP_URL: optionalSecret,
 
+  /** Lets the job search send what it finds, to the account of `TELEGRAM_USER_EMAIL`. */
+  IMPORT_SECRET: optionalSecret,
+
   /** Open signup. Default: on in development, off in production. */
   REGISTRATION_ENABLED: z.enum(['true', 'false']).optional(),
 

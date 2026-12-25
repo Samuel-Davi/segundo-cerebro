@@ -60,7 +60,7 @@ describe('Opportunities (e2e)', () => {
     return response.body.code as string;
   }
 
-  /** What the import (not built yet) will write. */
+  /** An item as the import leaves it. */
   const imported = () =>
     prisma.opportunity.create({
       data: {

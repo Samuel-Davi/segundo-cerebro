@@ -37,6 +37,8 @@ process.env.TELEGRAM_USER_EMAIL = '';
 process.env.TELEGRAM_WEBHOOK_SECRET = '';
 process.env.CRON_SECRET = '';
 process.env.APP_URL = '';
+// The import route does not exist unless a spec configures it.
+process.env.IMPORT_SECRET = '';
 // Auth: a fixed test secret. Cookies are not Secure so supertest agents replay them over http.
 process.env.JWT_SECRET = 'test-secret-test-secret-test-secret-123456';
 process.env.COOKIE_SECURE = 'false';

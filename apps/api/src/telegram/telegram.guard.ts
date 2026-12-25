@@ -1,6 +1,7 @@
 import { Inject, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 import { AppError } from '../common/app-error';
+import { bearerToken } from '../common/bearer-token';
 import { safeEqual } from '../common/safe-equal';
 import { TELEGRAM_CONFIG, type TelegramConfig } from './telegram-config';
 
@@ -44,9 +45,6 @@ export class WebhookGuard extends SecretGuard {
 @Injectable()
 export class CronGuard extends SecretGuard {
   protected override secrets(request: Request, config: TelegramConfig) {
-    return {
-      given: /^Bearer (.+)$/.exec(request.get('authorization') ?? '')?.[1],
-      expected: config.cronSecret,
-    };
+    return { given: bearerToken(request), expected: config.cronSecret };
   }
 }

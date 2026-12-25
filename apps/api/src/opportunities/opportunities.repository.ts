@@ -34,8 +34,28 @@ export class OpportunitiesRepository {
     return tx.opportunity.findFirst({ where: { id, userId } });
   }
 
+  /** Those with one of the ids, and those added by hand with one of the links, oldest first. */
+  findImportable(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    externalIds: string[],
+    urls: string[],
+  ) {
+    return tx.opportunity.findMany({
+      where: {
+        userId,
+        OR: [{ externalId: { in: externalIds } }, { externalId: null, url: { in: urls } }],
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   create(tx: Prisma.TransactionClient, data: Prisma.OpportunityUncheckedCreateInput) {
     return tx.opportunity.create({ data });
+  }
+
+  createMany(tx: Prisma.TransactionClient, data: Prisma.OpportunityCreateManyInput[]) {
+    return tx.opportunity.createMany({ data });
   }
 
   update(
