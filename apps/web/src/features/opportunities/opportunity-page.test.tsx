@@ -119,6 +119,7 @@ beforeEach(() => {
     }),
     http.delete(`${API}/opportunities/:id`, ({ params }) => {
       deletes.push(String(params.id));
+      if (!list.some((o) => o.id === params.id)) return missing();
       list = list.filter((o) => o.id !== params.id);
       return new HttpResponse(null, { status: 204 });
     }),
@@ -719,6 +720,23 @@ describe('deleting', () => {
     server.events.removeAllListeners();
   });
 
+  it('deletes once, however many times it is pressed until the page leaves', async () => {
+    await show(applied);
+    await userEvent.click(button('Apagar'));
+    const dialog = within(await screen.findByRole('dialog'));
+    const press = () => fireEvent.click(dialog.getByRole('button', { name: 'Apagar' }));
+    press();
+    press();
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/vagas'));
+    // The list is on its way, and the page is still there.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    press();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(deletes).toEqual([applied.id]);
+    expect(router.replace).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Item não encontrado.')).not.toBeInTheDocument();
+  });
+
   it('stays, and says why, when it fails', async () => {
     await show(applied);
     server.use(
@@ -733,5 +751,9 @@ describe('deleting', () => {
     expect(router.replace).not.toHaveBeenCalled();
     await dialogGone();
     expect(button('Apagar')).toHaveFocus();
+    // And it can be tried again.
+    await userEvent.click(button('Apagar'));
+    const again = within(await screen.findByRole('dialog'));
+    expect(again.getByRole('button', { name: 'Apagar' })).toBeEnabled();
   });
 });

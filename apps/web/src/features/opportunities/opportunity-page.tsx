@@ -74,6 +74,8 @@ function OpportunityBody({ opportunity }: { opportunity: Opportunity }) {
   const timeZone = useAttentionZone();
   const now = useNow(timeZone);
   const [saving, setSaving] = useState(false);
+  /** Stays on after it works: this page is still here while the list is on its way. */
+  const [deleting, setDeleting] = useState(false);
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
   const closeSheet = () => setSheet(null);
   const formOpen = useAppSelector(selectPanel) !== null;
@@ -115,11 +117,13 @@ function OpportunityBody({ opportunity }: { opportunity: Opportunity }) {
     closeSheet();
   };
   const confirmDelete = async () => {
+    setDeleting(true);
     try {
       await remove.mutateAsync(id);
       router.replace('/vagas');
     } catch (error) {
       toast.error(errorMessage(error, 'Não foi possível apagar.'));
+      setDeleting(false);
       closeSheet();
     }
   };
@@ -303,7 +307,7 @@ function OpportunityBody({ opportunity }: { opportunity: Opportunity }) {
         title={`Apagar ${organization}?`}
         description="Não dá para desfazer."
         confirmLabel="Apagar"
-        loading={remove.isPending}
+        loading={deleting}
         onConfirm={() => void confirmDelete()}
         onCancel={closeSheet}
       />
@@ -355,7 +359,8 @@ function Details({ opportunity, stageMenu }: { opportunity: Opportunity; stageMe
   return (
     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-body">
       <dt className="self-center text-label-secondary">Etapa</dt>
-      <dd className="flex min-h-11 items-center gap-3">
+      {/* The menu hangs to the left of its button: this width keeps it on the screen. */}
+      <dd className="flex min-h-11 max-w-60 items-center justify-between gap-2">
         {opportunityStageLabel(kind, stage)}
         {stageMenu}
       </dd>
