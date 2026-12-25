@@ -15,6 +15,9 @@ export const LEARNING_FORM_PANEL = 'learning-form';
 /** The project form's panel: `id` set means editing that project. */
 export const PROJECT_FORM_PANEL = 'project-form';
 
+/** The form of a job or public exam. */
+export const OPPORTUNITY_FORM_PANEL = 'opportunity-form';
+
 /** The garden form's panel: `id` set means editing that reference. */
 export const REFERENCE_FORM_PANEL = 'reference-form';
 

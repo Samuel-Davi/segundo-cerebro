@@ -1,6 +1,8 @@
 import type {
   LinkStatus,
   OpportunityGroup,
+  OpportunityKind,
+  OpportunityStage,
   ProjectStage,
   ReferenceKind,
   SourceKind,
@@ -43,6 +45,21 @@ export const OPPORTUNITY_GROUP_LABEL: Record<OpportunityGroup, string> = {
   WAITING: 'Aguardando',
   CLOSED: 'Encerradas',
 };
+
+export const OPPORTUNITY_KIND_LABEL: Record<OpportunityKind, string> = {
+  JOB: 'Vaga',
+  EXAM: 'Concurso',
+};
+
+const OPPORTUNITY_STAGE_LABEL: Record<OpportunityStage, string> = {
+  TO_DECIDE: 'Para decidir',
+  APPLIED: 'Aplicada',
+  INTERVIEW: 'Entrevista',
+  OFFER: 'Proposta',
+};
+
+export const opportunityStageLabel = (kind: OpportunityKind, stage: OpportunityStage): string =>
+  kind === 'EXAM' && stage === 'APPLIED' ? 'Inscrito' : OPPORTUNITY_STAGE_LABEL[stage];
 
 export const THEME_COLOR_LABEL: Record<ThemeColor, string> = {
   indigo: 'Índigo',
