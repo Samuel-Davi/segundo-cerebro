@@ -6,6 +6,8 @@ export * from './schemas/theme';
 export * from './schemas/learning';
 export * from './schemas/project';
 export * from './schemas/reference';
+export * from './schemas/opportunity';
 export * from './week';
 export * from './attention';
+export * from './opportunities';
 export * from './schemas/portfolio';

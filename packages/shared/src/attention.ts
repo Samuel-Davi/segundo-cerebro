@@ -13,12 +13,13 @@ export interface Attention {
 
 const DUE_SOON_DAYS = 7;
 /** Stale means more than this many days without progress or a push. */
-const STALE_DAYS = 10;
+export const STALE_DAYS = 10;
 
 type AttentionInput = Pick<Project, 'stage' | 'dueOn' | 'important' | 'progressAt' | 'pushedAt'>;
 
 /** Days from one `YYYY-MM-DD` date to another. */
-const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+export const daysBetween = (from: string, to: string) =>
+  (Date.parse(to) - Date.parse(from)) / 86_400_000;
 
 /** Why an active project deserves attention now: the first reason that applies. */
 export function projectAttention(project: AttentionInput, timeZone: string, now: Date): Attention {
