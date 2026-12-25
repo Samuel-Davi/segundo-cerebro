@@ -1,6 +1,6 @@
 # Segundo Cérebro: fase 6, vagas e concursos
 
-Data: 2026-12-25. Situação: aguardando a aprovação do Samuel.
+Data: 2026-12-25. Situação: aprovada pelo Samuel em 2026-12-25.
 
 ## Intenção
 
