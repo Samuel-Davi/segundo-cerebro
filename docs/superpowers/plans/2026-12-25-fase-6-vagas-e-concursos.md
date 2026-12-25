@@ -64,6 +64,8 @@ export type Opportunity; // id, kind, organization, title, url, place, source, s
 export const createOpportunitySchema, updateOpportunitySchema; // CreateOpportunityInput, UpdateOpportunityInput
 
 export type OpportunityGroup = 'OFFER' | 'SOON' | 'SILENT' | 'TO_DECIDE' | 'WAITING' | 'CLOSED';
+/** "Não respondeu", "Recusada"...: o app e o bot usam o mesmo nome. */
+export const OPPORTUNITY_OUTCOME_TEXT: Record<OpportunityOutcome, string>;
 export function silentDays(o: Opportunity, today: string): number | null;
 export function opportunityGroup(o: Opportunity, timeZone: string, now: Date): OpportunityGroup;
 /** Na ordem da tela, sem grupos vazios, cada um já ordenado. */
@@ -82,7 +84,7 @@ export function belongsInSummary(item: OpportunityAttention): boolean;
   `place` (120), `source` (60), `notes` (1000), `closesOn`, `eventOn`, `eventTime` (`HH:MM`, só com `eventOn`), `stage`
   (`TO_DECIDE`, o padrão, ou `APPLIED`) e `appliedOn` opcionais.
 - `updateOpportunitySchema`: os mesmos campos, menos `kind`, opcionais e com `null` para limpar os que não são obrigatórios;
-  `stage` com qualquer etapa; `outcome` (nulo reabre) e `replied: true`. Ao menos um campo.
+  `appliedOn` não aceita `null`; `stage` com qualquer etapa; `outcome` (nulo reabre) e `replied: true`. Ao menos um campo.
 - `outcomesFor`: em `TO_DECIDE`, só `NOT_INTERESTED`. Depois, vaga: `NO_REPLY`, `REJECTED`, `ACCEPTED`, `WITHDRAWN`; concurso:
   `PASSED`, `FAILED`, `WITHDRAWN`.
 - A data do evento só conta para vaga em `INTERVIEW` e concurso em `APPLIED`.
@@ -139,10 +141,10 @@ export function belongsInSummary(item: OpportunityAttention): boolean;
 **Regras do service, sempre dentro de `lockUser` e com o estado final validado:**
 - Sair de `TO_DECIDE` sem `appliedOn` grava hoje. Voltar para `TO_DECIDE` limpa `appliedOn` e `repliedOn`.
 - Ir para `INTERVIEW` ou `OFFER`, ou `replied: true`, grava `repliedOn` hoje.
-- `outcome` grava `closedOn` hoje; `outcome: null` limpa os dois e mantém a etapa. Limpar `eventOn` limpa `eventTime`.
+- `outcome` grava `closedOn` hoje; `outcome: null` limpa os dois e mantém a etapa. Sem `eventOn` no estado final, `eventTime` fica nulo.
 - `edited` vira verdadeiro quando muda de valor `organization`, `title`, `url`, `place`, `source`, `closesOn` ou, em concurso,
   `eventOn`.
-- Etapa que não vale para o tipo: 400 `INVALID_STAGE`. Resultado que não vale: 400 `INVALID_OUTCOME`.
+- Etapa que não vale para o tipo, ou `replied` em `TO_DECIDE`: 400 `INVALID_STAGE`. Resultado que não vale: 400 `INVALID_OUTCOME`.
 - Apagar item com `externalId`: 409 `IMPORTED_OPPORTUNITY`, "O que veio da busca não se apaga. Encerre."
 - `closeSilent` só fecha (como `NO_REPLY`) o que ainda está sem resposta há mais de 10 dias; `reopenSilent` só reabre o que está
   com `NO_REPLY`. Fora disso, `changed: false`.
@@ -181,7 +183,8 @@ export function belongsInSummary(item: OpportunityAttention): boolean;
 - `ReplySheet`: "O que veio?" com Entrevista (data e hora opcionais), Proposta, Recusada e Outra resposta. Envia
   `{ stage: 'INTERVIEW', eventOn, eventTime }`, `{ stage: 'OFFER' }`, `{ replied: true, outcome: 'REJECTED' }` ou
   `{ replied: true }`.
-- O filtro usa `SegmentedControl` e só aparece quando há os dois tipos. Vazio: "Nenhuma vaga ainda", com o botão Adicionar.
+- O filtro usa `SegmentedControl` e só aparece quando há os dois tipos. Vazio: "Nenhuma vaga ainda". Os
+  botões Adicionar, no topo e no vazio, chegam na tarefa 4, com o formulário.
 - O toque duplo é barrado como em `UnclassifiedRow` (`event.detail < 2` e `aria-disabled` enquanto salva).
 
 - [ ] **Step 1: testes que falham:** menu (seis no lateral, cinco na barra, Ajustes no topo); cada grupo com seu texto e seus
@@ -205,7 +208,8 @@ export function belongsInSummary(item: OpportunityAttention): boolean;
 - Formulário: Tipo (só ao criar), Empresa ou Órgão, Cargo, Link, Local, Origem, "Já me candidatei" com a data (só ao criar), fim
   da inscrição, data da prova (concurso) ou da entrevista (vaga em Entrevista) com hora, e Anotações. Em edição, também a data
   da candidatura, quando houver. Envia só o que mudou.
-- Página: o texto da situação, link que abre em outra aba, nota, "Por que a busca indicou", datas, anotações; a etapa, que pode
+- Lista: botão "Adicionar" no topo e no estado vazio.
+- Página: em Para decidir, inclusive o que passou do prazo, "Me candidatei" (ou "Me inscrevi") e "Não me interessa"; o texto da situação, link que abre em outra aba, nota, "Por que a busca indicou", datas, anotações; a etapa, que pode
   ser trocada entre as do tipo; "Respondeu" quando couber; "Encerrar", que pergunta o resultado entre os de `outcomesFor`; e
   "Reabrir" quando encerrada. "Apagar" só com `imported: false`, com confirmação.
 
@@ -270,6 +274,7 @@ Entrevista amanhã, 14:00"; até 3 linhas e "E mais 2 no app."; botões "Encerra
 
 **Decisões:**
 - `IMPORT_SECRET` e `TELEGRAM_USER_EMAIL` ligam a rota; falta de uma: 404. Segredo ausente ou errado: 401, antes de ler o corpo.
+  Conta inexistente: erro 500 com o motivo no log, sem o e-mail.
 - Corpo: `{ items: unknown[] }`, de 1 a 100, senão 400. Cada item é validado sozinho. `externalId` tem até 300 caracteres. Texto
   longo é cortado por caractere (`Array.from`) no limite do campo. `eventOn` em vaga é ignorado.
 - `externalId` repetido no envio: vale o último, e as duas posições respondem o mesmo resultado.
