@@ -1,5 +1,6 @@
 import type {
   LinkStatus,
+  OpportunityGroup,
   ProjectStage,
   ReferenceKind,
   SourceKind,
@@ -32,6 +33,15 @@ export const PROJECT_STAGE_LABEL: Record<ProjectStage, string> = {
   ACTIVE: 'Ativo',
   PAUSED: 'Pausado',
   DONE: 'Concluído',
+};
+
+export const OPPORTUNITY_GROUP_LABEL: Record<OpportunityGroup, string> = {
+  OFFER: 'Proposta',
+  SOON: 'Próximos 7 dias',
+  SILENT: 'Sem resposta',
+  TO_DECIDE: 'Para decidir',
+  WAITING: 'Aguardando',
+  CLOSED: 'Encerradas',
 };
 
 export const THEME_COLOR_LABEL: Record<ThemeColor, string> = {

@@ -37,4 +37,9 @@ export const queryKeys = {
     portfolio: ['projects', 'portfolio'] as const,
     detail: (id: string) => ['projects', 'detail', id] as const,
   },
+  opportunities: {
+    all: ['opportunities'] as const,
+    list: ['opportunities', 'list'] as const,
+    detail: (id: string) => ['opportunities', 'detail', id] as const,
+  },
 };

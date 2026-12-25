@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { UserMenu } from '@/features/auth/user-menu';
-import { SidebarLinks, TabBarLinks } from './nav-links';
+import { SettingsLink, SidebarLinks, TabBarLinks } from './nav-links';
 import { ThemeCycleButton, ThemeSwitch } from './theme-switch';
 
 /**
@@ -36,6 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex h-(--nav-height) items-center gap-2 px-4">
           <Wordmark />
           <div className="ml-auto flex items-center gap-1">
+            <SettingsLink />
             <ThemeCycleButton />
             <UserMenu compact />
           </div>
@@ -64,7 +65,7 @@ function Wordmark() {
   return (
     <Link
       href="/"
-      className="flex h-11 items-center gap-2.5 font-serif text-headline font-semibold"
+      className="flex h-11 min-w-11 items-center gap-2.5 font-serif text-headline font-semibold"
     >
       <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none">
         <rect width="26" height="26" rx="5" fill="var(--stamp)" />
@@ -73,7 +74,8 @@ function Wordmark() {
         <circle cx="18" cy="11" r="2.6" fill="var(--stamp-ink-on)" />
         <circle cx="12" cy="19" r="2.6" fill="var(--stamp-ink-on)" />
       </svg>
-      Segundo Cérebro
+      {/* The narrowest phones have no room for the name beside the three buttons. */}
+      <span className="max-[22rem]:sr-only">Segundo Cérebro</span>
     </Link>
   );
 }

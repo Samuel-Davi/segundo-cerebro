@@ -1,4 +1,4 @@
-import type { Project } from '@segundo-cerebro/shared';
+import type { Opportunity, Project } from '@segundo-cerebro/shared';
 
 let counter = 0;
 /** Deterministic, valid UUIDs for fixtures. */
@@ -25,5 +25,30 @@ export const projectFixture = (overrides: Partial<Project> = {}): Project => ({
   nextStep: null,
   openSteps: 0,
   doneSteps: 0,
+  ...overrides,
+});
+
+/** An invented job, applied to and still within the time to wait for a reply. */
+export const opportunityFixture = (overrides: Partial<Opportunity> = {}): Opportunity => ({
+  id: uuid(80),
+  kind: 'JOB',
+  organization: 'Empresa A',
+  title: 'Estágio full stack',
+  url: null,
+  place: null,
+  source: null,
+  score: null,
+  summary: null,
+  notes: null,
+  stage: 'APPLIED',
+  outcome: null,
+  closedOn: null,
+  closesOn: null,
+  appliedOn: '2026-12-06',
+  repliedOn: null,
+  eventOn: null,
+  eventTime: null,
+  imported: false,
+  createdAt: '2026-12-05T12:00:00.000Z',
   ...overrides,
 });

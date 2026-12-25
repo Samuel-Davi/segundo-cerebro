@@ -5,14 +5,25 @@ import { usePathname } from 'next/navigation';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 
-// Destinations are named for what they contain, not generic umbrellas.
-export const DESTINATIONS: readonly { href: string; label: string; icon: IconName }[] = [
+interface Destination {
+  href: string;
+  label: string;
+  icon: IconName;
+}
+
+const SETTINGS: Destination = { href: '/ajustes', label: 'Ajustes', icon: 'settings' };
+
+// Destinations are named for what they contain, not generic umbrellas. On phones these are the
+// tabs, and Ajustes is in the top bar: a sixth tab would not fit.
+const TABS: readonly Destination[] = [
   { href: '/aprendizados', label: 'Aprendizados', icon: 'book' },
   { href: '/projetos', label: 'Projetos', icon: 'folder' },
+  { href: '/vagas', label: 'Vagas', icon: 'clipboard' },
   { href: '/jardim', label: 'Jardim', icon: 'sprout' },
   { href: '/portfolio', label: 'Portfólio', icon: 'briefcase' },
-  { href: '/ajustes', label: 'Ajustes', icon: 'settings' },
 ];
+
+const DESTINATIONS: readonly Destination[] = [...TABS, SETTINGS];
 
 const isCurrent = (pathname: string, href: string) => pathname.startsWith(href);
 
@@ -51,7 +62,7 @@ export function TabBarLinks() {
   const pathname = usePathname();
   return (
     <ul className="mx-auto flex h-(--tabbar-height) max-w-lg items-stretch justify-around px-1">
-      {DESTINATIONS.map(({ href, label, icon }) => {
+      {TABS.map(({ href, label, icon }) => {
         const current = isCurrent(pathname, href);
         return (
           <li key={href} className="flex-1">
@@ -70,5 +81,24 @@ export function TabBarLinks() {
         );
       })}
     </ul>
+  );
+}
+
+/** Ajustes as an icon, for the phone top bar. */
+export function SettingsLink() {
+  const current = isCurrent(usePathname(), SETTINGS.href);
+  return (
+    <Link
+      href={SETTINGS.href}
+      aria-label={SETTINGS.label}
+      title={SETTINGS.label}
+      aria-current={current ? 'page' : undefined}
+      className={cn(
+        'pressable flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-fill hover:text-label',
+        current ? 'bg-fill-strong text-label' : 'text-label-secondary',
+      )}
+    >
+      <Icon name={SETTINGS.icon} size={20} />
+    </Link>
   );
 }
