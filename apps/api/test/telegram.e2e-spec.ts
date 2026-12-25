@@ -1,5 +1,5 @@
 import { Logger, type INestApplication } from '@nestjs/common';
-import type { Project, ProjectDetail } from '@segundo-cerebro/shared';
+import type { Opportunity, Project, ProjectDetail } from '@segundo-cerebro/shared';
 import { randomUUID } from 'node:crypto';
 import { Clock } from '../src/common/clock';
 import type { PrismaService } from '../src/prisma/prisma.service';
@@ -299,6 +299,103 @@ describe('POST /telegram/webhook (e2e)', () => {
         expect(await press(data)).toBe(GONE);
       }
       expect(await stored()).toEqual(before);
+    });
+  });
+
+  describe('jobs and exams', () => {
+    const CHANGED = 'Essa vaga já mudou. Veja no app.';
+    const MISSING = 'Essa vaga não existe mais.';
+
+    /** Applied 18 days before the clock's today, so without reply. */
+    async function createSilent(agent = owner, organization = 'Empresa A') {
+      const created = await agent
+        .post('/opportunities')
+        .send({
+          kind: 'JOB',
+          organization,
+          title: 'Estágio full stack',
+          stage: 'APPLIED',
+          appliedOn: '2026-12-06',
+        })
+        .expect(201);
+      return (created.body as Opportunity).id;
+    }
+    const row = (id: string) => prisma.opportunity.findUniqueOrThrow({ where: { id } });
+
+    it('/hoje lists them, with the projects first', async () => {
+      const id = await createSilent();
+      const block =
+        '1 candidatura pede atenção:\n\n1. Empresa A, Estágio full stack · Sem resposta há 18 dias';
+      const buttons = [
+        { text: 'Encerrar: Empresa A', data: `encerrar:${id}` },
+        { text: 'Abrir vagas', url: 'https://app.example.com/vagas' },
+      ];
+      expect(await reply(textUpdate('/hoje'))).toEqual({ text: block, buttons });
+
+      await createProject('Horta', [], { important: true });
+      expect(await reply(textUpdate('/hoje'))).toEqual({
+        text: `1 projeto pede atenção:\n\n1. Horta · Importante\n   Sem próximo passo\n\n${block}`,
+        buttons: [{ text: 'Abrir projetos', url: 'https://app.example.com/projetos' }, ...buttons],
+      });
+    });
+
+    it('closes a silence as no reply, and undoes it', async () => {
+      const id = await createSilent();
+      const before = await row(id);
+
+      expect(await reply(buttonUpdate(`encerrar:${id}`, '91'))).toEqual({
+        text: 'Encerrada: Empresa A, Estágio full stack. Não respondeu.',
+        buttons: [{ text: 'Desfazer', data: `reabrir:${id}` }],
+      });
+      expect(telegram.answered).toEqual(['91']);
+      expect(await row(id)).toMatchObject({
+        outcome: 'NO_REPLY',
+        closedOn: new Date('2026-12-24'),
+      });
+      expect(await say('/hoje')).toBe('Nada pede atenção hoje.');
+
+      expect(await press(`encerrar:${id}`)).toBe(CHANGED);
+      expect(await reply(buttonUpdate(`reabrir:${id}`))).toEqual({
+        text: 'Reaberta: Empresa A, Estágio full stack.',
+        buttons: [],
+      });
+      expect(await row(id)).toMatchObject({
+        outcome: null,
+        closedOn: null,
+        stage: before.stage,
+        appliedOn: before.appliedOn,
+      });
+      expect(await press(`reabrir:${id}`)).toBe(CHANGED);
+    });
+
+    it.each([
+      ['a reply', { replied: true }],
+      ['another outcome', { outcome: 'REJECTED' }],
+    ])('old buttons change nothing after %s', async (_, patch) => {
+      const id = await createSilent();
+      await owner.patch(`/opportunities/${id}`).send(patch).expect(200);
+      const before = await row(id);
+      expect(await press(`encerrar:${id}`)).toBe(CHANGED);
+      expect(await press(`reabrir:${id}`)).toBe(CHANGED);
+      expect(await row(id)).toEqual(before);
+    });
+
+    it("a job that is deleted or someone else's is gone", async () => {
+      const id = await createSilent();
+      await owner.delete(`/opportunities/${id}`).expect(204);
+      const other = agentFor(app);
+      await registerAndLogin(other);
+      const theirs = await createSilent(other, 'Empresa Alheia');
+      const before = await row(theirs);
+      for (const data of [
+        `encerrar:${id}`,
+        `reabrir:${id}`,
+        `encerrar:${theirs}`,
+        'encerrar:not-an-id',
+      ]) {
+        expect(await press(data)).toBe(MISSING);
+      }
+      expect(await row(theirs)).toEqual(before);
     });
   });
 

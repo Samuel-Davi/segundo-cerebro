@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { idSchema } from '@segundo-cerebro/shared';
 import { Clock } from '../common/clock';
+import { OpportunitiesService } from '../opportunities/opportunities.service';
 import { ProjectsService } from '../projects/projects.service';
 import { StepsService } from '../projects/steps.service';
 import { UsersRepository } from '../users/users.repository';
@@ -8,17 +9,21 @@ import {
   ALREADY_DONE,
   ALREADY_OPEN,
   ambiguousNameMessage,
+  dayMessage,
   findByName,
   HELP,
   NAME_NOT_FOUND,
   nextStepsMessage,
   NOTHING_TODAY,
+  OPPORTUNITY_CHANGED,
+  OPPORTUNITY_GONE,
   pickDoneMessage,
   projectMessage,
+  reopenedMessage,
+  silentClosedMessage,
   STEP_GONE,
   stepDoneMessage,
   stepUndoneMessage,
-  todayMessage,
   TRY_AGAIN,
 } from './messages';
 import { TelegramClient, type BotMessage } from './telegram-client';
@@ -35,6 +40,7 @@ export class BotService {
     private readonly users: UsersRepository,
     private readonly projects: ProjectsService,
     private readonly steps: StepsService,
+    private readonly opportunities: OpportunitiesService,
     private readonly clock: Clock,
   ) {}
 
@@ -80,7 +86,9 @@ export class BotService {
     const projects = await this.projects.list(userId);
     const when = { timeZone, now: this.clock.now() };
     if (name === 'hoje') {
-      return todayMessage(projects, { ...when, appUrl: this.config?.appUrl }) ?? NOTHING_TODAY;
+      const opportunities = await this.opportunities.list(userId);
+      const options = { ...when, appUrl: this.config?.appUrl };
+      return dayMessage(projects, opportunities, options) ?? NOTHING_TODAY;
     }
     if (name === 'feito') return pickDoneMessage(projects, when);
     if (!argument) return nextStepsMessage(projects, when);
@@ -96,7 +104,8 @@ export class BotService {
    * what is already as asked is found out before writing.
    */
   private async press(data: string): Promise<BotMessage> {
-    const [, action, id] = /^(feito|desfazer):(.+)$/.exec(data) ?? [];
+    const [, action, id] = /^(feito|desfazer|encerrar|reabrir):(.+)$/.exec(data) ?? [];
+    if (action === 'encerrar' || action === 'reabrir') return this.pressOpportunity(action, id);
     const stepId = idSchema.safeParse(id).data;
     if (!action || !stepId) return STEP_GONE;
     const { id: userId } = await this.owner();
@@ -109,6 +118,20 @@ export class BotService {
     return done
       ? stepDoneMessage({ id: stepId, text: step.text }, project.nextStep)
       : stepUndoneMessage(step.text);
+  }
+
+  /** The service changes only what is still as the button found it. */
+  private async pressOpportunity(action: 'encerrar' | 'reabrir', id?: string): Promise<BotMessage> {
+    const opportunityId = idSchema.safeParse(id).data;
+    if (!opportunityId) return OPPORTUNITY_GONE;
+    const { id: userId } = await this.owner();
+    const close = action === 'encerrar';
+    const { changed, opportunity } = close
+      ? await this.opportunities.closeSilent(userId, opportunityId)
+      : await this.opportunities.reopenSilent(userId, opportunityId);
+    if (!opportunity) return OPPORTUNITY_GONE;
+    if (!changed) return OPPORTUNITY_CHANGED;
+    return close ? silentClosedMessage(opportunity) : reopenedMessage(opportunity);
   }
 
   private logFailure(what: string, error: unknown): void {

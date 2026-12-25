@@ -1,7 +1,12 @@
 import {
   attentionText,
+  belongsInSummary,
+  OPPORTUNITY_OUTCOME_TEXT,
+  opportunitiesAttention,
+  opportunityText,
   projectAttention,
   sortByAttention,
+  type Opportunity,
   type Project,
   type ProjectDetail,
 } from '@segundo-cerebro/shared';
@@ -19,6 +24,7 @@ const TODAY_PROJECTS = 3;
 const LISTED_PROJECTS = 10;
 const PROJECT_STEPS = 3;
 const UNREAD_NAMES = 5;
+const TODAY_OPPORTUNITIES = 3;
 const BUTTON_LABEL = 64;
 
 const textOnly = (text: string): BotMessage => ({ text, buttons: [] });
@@ -51,15 +57,10 @@ const activeByUrgency = (projects: Project[], { timeZone, now }: When) =>
     now,
   );
 
-/** Null when nothing needs attention. */
-export function todayMessage(
+/** The projects' part of the day, or null when none needs attention. */
+function projectsBlock(
   projects: Project[],
-  {
-    appUrl,
-    greeting = false,
-    unread = [],
-    ...when
-  }: When & { appUrl?: string; greeting?: boolean; unread?: string[] },
+  { appUrl, unread = [], ...when }: When & { appUrl?: string; unread?: string[] },
 ): BotMessage | null {
   const urgent = activeByUrgency(projects, when).flatMap((project) => {
     const reason = attentionText(projectAttention(project, when.timeZone, when.now));
@@ -76,7 +77,7 @@ export function todayMessage(
   const failed = nameList(unread, UNREAD_NAMES);
   return {
     text: [
-      `${greeting ? 'Bom dia! ' : ''}${count} atenção:`,
+      `${count} atenção:`,
       numbered(items),
       ...moreInApp(urgent.length - shown.length),
       ...(failed ? [`Não consegui ler o GitHub de: ${failed}.`] : []),
@@ -87,6 +88,56 @@ export function todayMessage(
       ),
       ...(appUrl ? [{ text: 'Abrir projetos', url: `${appUrl}/projetos` }] : []),
     ],
+  };
+}
+
+/** The same for jobs and exams. The summary does not repeat a silence every day. */
+function opportunitiesBlock(
+  opportunities: Opportunity[],
+  { appUrl, summary, timeZone, now }: When & { appUrl?: string; summary: boolean },
+): BotMessage | null {
+  const all = opportunitiesAttention(opportunities, timeZone, now);
+  const urgent = summary ? all.filter(belongsInSummary) : all;
+  if (urgent.length === 0) return null;
+
+  const shown = urgent.slice(0, TODAY_OPPORTUNITIES);
+  const count = urgent.length === 1 ? '1 candidatura pede' : `${urgent.length} candidaturas pedem`;
+  const items = shown.map(({ opportunity }) => {
+    const { organization, title } = opportunity;
+    return `${organization}, ${title} · ${opportunityText(opportunity, timeZone, now)}`;
+  });
+  return {
+    text: [`${count} atenção:`, numbered(items), ...moreInApp(urgent.length - shown.length)].join(
+      '\n\n',
+    ),
+    buttons: [
+      ...shown.flatMap(({ reason, opportunity: { id, organization } }) =>
+        reason === 'SILENT'
+          ? [{ text: buttonLabel(`Encerrar: ${organization}`), data: `encerrar:${id}` }]
+          : [],
+      ),
+      ...(appUrl ? [{ text: 'Abrir vagas', url: `${appUrl}/vagas` }] : []),
+    ],
+  };
+}
+
+/** What `/hoje` and, with `greeting`, the morning summary say. Null when nothing needs attention. */
+export function dayMessage(
+  projects: Project[],
+  opportunities: Opportunity[],
+  {
+    greeting = false,
+    ...options
+  }: When & { appUrl?: string; greeting?: boolean; unread?: string[] },
+): BotMessage | null {
+  const blocks = [
+    projectsBlock(projects, options),
+    opportunitiesBlock(opportunities, { ...options, summary: greeting }),
+  ].filter((block) => block !== null);
+  if (blocks.length === 0) return null;
+  return {
+    text: `${greeting ? 'Bom dia! ' : ''}${blocks.map(({ text }) => text).join('\n\n')}`,
+    buttons: blocks.flatMap(({ buttons }) => buttons),
   };
 }
 
@@ -134,6 +185,15 @@ export const stepDoneMessage = (step: Step, next: Step | null): BotMessage => ({
   buttons: [{ text: 'Desfazer', data: `desfazer:${step.id}` }],
 });
 export const stepUndoneMessage = (text: string) => textOnly(`Desfeito: ${text}.`);
+
+type Named = Pick<Opportunity, 'id' | 'organization' | 'title'>;
+
+export const silentClosedMessage = ({ id, organization, title }: Named): BotMessage => ({
+  text: `Encerrada: ${organization}, ${title}. ${OPPORTUNITY_OUTCOME_TEXT.NO_REPLY}.`,
+  buttons: [{ text: 'Desfazer', data: `reabrir:${id}` }],
+});
+export const reopenedMessage = ({ organization, title }: Named) =>
+  textOnly(`Reaberta: ${organization}, ${title}.`);
 export const ambiguousNameMessage = (projects: Project[]) => {
   const names = projects.map(({ name }) => name);
   return textOnly(`Achei mais de um: ${nameList(names, LISTED_PROJECTS)}. Escreva mais do nome.`);
@@ -144,6 +204,8 @@ export const NAME_NOT_FOUND = textOnly('Não achei um projeto ativo ou pausado c
 export const ALREADY_DONE = textOnly('Esse passo já estava feito.');
 export const ALREADY_OPEN = textOnly('Esse passo já está na lista.');
 export const STEP_GONE = textOnly('Esse passo não existe mais.');
+export const OPPORTUNITY_CHANGED = textOnly('Essa vaga já mudou. Veja no app.');
+export const OPPORTUNITY_GONE = textOnly('Essa vaga não existe mais.');
 export const TRY_AGAIN = textOnly('Não consegui agora. Tente de novo.');
 export const HELP = textOnly(
   [

@@ -1,12 +1,14 @@
-import type { Project, ProjectDetail } from '@segundo-cerebro/shared';
+import type { Opportunity, Project, ProjectDetail } from '@segundo-cerebro/shared';
 import {
   ambiguousNameMessage,
+  dayMessage,
   findByName,
   nextStepsMessage,
   pickDoneMessage,
   projectMessage,
+  reopenedMessage,
+  silentClosedMessage,
   stepDoneMessage,
-  todayMessage,
 } from './messages';
 
 const at = { timeZone: 'America/Manaus', now: new Date('2026-12-24T15:00:00Z') };
@@ -56,9 +58,9 @@ const padaria = project('Site da padaria', 'testar o formulário no celular', {
 });
 const calmo = project('Blog', 'escrever');
 
-describe('todayMessage', () => {
+describe('dayMessage, projects only', () => {
   it('lists what needs attention, most urgent first, with its buttons', () => {
-    expect(todayMessage([treinos, calmo, receitas, padaria], { ...at, appUrl })).toEqual({
+    expect(dayMessage([treinos, calmo, receitas, padaria], [], { ...at, appUrl })).toEqual({
       text: `3 projetos pedem atenção:
 
 1. Site da padaria · Vence em 2 dias
@@ -76,7 +78,7 @@ describe('todayMessage', () => {
   });
 
   it('greets, and speaks of a single project in the singular', () => {
-    const message = todayMessage([receitas], { ...at, greeting: true });
+    const message = dayMessage([receitas], [], { ...at, greeting: true });
     expect(message?.text).toMatch(/^Bom dia! 1 projeto pede atenção:\n\n1\. App de receitas/);
     expect(message?.buttons).toEqual([
       { text: 'Feito: App de receitas', data: 'feito:step-App de receitas' },
@@ -84,7 +86,7 @@ describe('todayMessage', () => {
   });
 
   it('shows three and counts the rest', () => {
-    const message = todayMessage(many(5, { important: true }), at);
+    const message = dayMessage(many(5, { important: true }), [], at);
     expect(message?.text).toMatch(/^5 projetos pedem atenção:/);
     expect(message?.text).toMatch(
       /3\. P3 · Importante\n {3}Próximo: passo 3\n\nE mais 2 no app\.$/,
@@ -94,7 +96,7 @@ describe('todayMessage', () => {
   });
 
   it('ends with the projects GitHub did not answer for', () => {
-    const unread = (names: string[]) => todayMessage([receitas], { ...at, unread: names })?.text;
+    const unread = (names: string[]) => dayMessage([receitas], [], { ...at, unread: names })?.text;
     expect(unread(['App de treinos'])).toMatch(
       /\n\nNão consegui ler o GitHub de: App de treinos\.$/,
     );
@@ -107,7 +109,134 @@ describe('todayMessage', () => {
 
   it('is nothing at all without a reason, even when GitHub failed', () => {
     const paused = project('Parado', 'x', { stage: 'PAUSED', important: true });
-    expect(todayMessage([calmo, paused], { ...at, appUrl, unread: ['Blog'] })).toBeNull();
+    expect(dayMessage([calmo, paused], [], { ...at, appUrl, unread: ['Blog'] })).toBeNull();
+  });
+});
+
+/** An open job applied to on `appliedOn`; today is 2026-12-24. */
+function job(organization: string, rest: Partial<Opportunity> = {}): Opportunity {
+  return {
+    id: `job-${organization}`,
+    kind: 'JOB',
+    organization,
+    title: 'Dev júnior',
+    url: null,
+    place: null,
+    source: null,
+    score: null,
+    summary: null,
+    notes: null,
+    stage: 'APPLIED',
+    outcome: null,
+    closedOn: null,
+    closesOn: null,
+    appliedOn: '2026-12-20',
+    repliedOn: null,
+    eventOn: null,
+    eventTime: null,
+    imported: false,
+    createdAt: at.now.toISOString(),
+    ...rest,
+  };
+}
+const interview = job('Empresa C', {
+  stage: 'INTERVIEW',
+  eventOn: '2026-12-25',
+  eventTime: '14:00',
+});
+/** 18 days without reply: a day on which the summary repeats it. */
+const silent = job('Empresa A', { title: 'Estágio full stack', appliedOn: '2026-12-06' });
+/** 12 days without reply: between two repetitions of the summary. */
+const quiet = job('Empresa B', { appliedOn: '2026-12-12' });
+const open = { text: 'Abrir vagas', url: 'https://app.example.com/vagas' };
+const close = ({ id, organization }: Opportunity) => ({
+  text: `Encerrar: ${organization}`,
+  data: `encerrar:${id}`,
+});
+
+describe('dayMessage, opportunities', () => {
+  it('lists what needs attention, with a button for each silence', () => {
+    expect(dayMessage([calmo], [silent, job('Empresa D'), interview], { ...at, appUrl })).toEqual({
+      text: `2 candidaturas pedem atenção:
+
+1. Empresa C, Dev júnior · Entrevista amanhã, 14:00
+2. Empresa A, Estágio full stack · Sem resposta há 18 dias`,
+      buttons: [close(silent), open],
+    });
+  });
+
+  it('greets, in the singular, and has no link without an address', () => {
+    expect(dayMessage([], [interview], { ...at, greeting: true })).toEqual({
+      text: 'Bom dia! 1 candidatura pede atenção:\n\n1. Empresa C, Dev júnior · Entrevista amanhã, 14:00',
+      buttons: [],
+    });
+  });
+
+  it('comes after the projects, and greets only once', () => {
+    const message = dayMessage([receitas], [silent], { ...at, appUrl, greeting: true });
+    expect(message).toEqual({
+      text: `Bom dia! 1 projeto pede atenção:
+
+1. App de receitas · Importante
+   Próximo: revisar a busca
+
+1 candidatura pede atenção:
+
+1. Empresa A, Estágio full stack · Sem resposta há 18 dias`,
+      buttons: [
+        { text: 'Feito: App de receitas', data: 'feito:step-App de receitas' },
+        { text: 'Abrir projetos', url: 'https://app.example.com/projetos' },
+        close(silent),
+        open,
+      ],
+    });
+  });
+
+  it('shows three, counts the rest and offers to close only what it shows', () => {
+    const list = [1, 2, 3, 4, 5].map((i) => job(`Empresa ${i}`, { appliedOn: `2026-12-0${i}` }));
+    const message = dayMessage([], list, at);
+    expect(message?.text).toMatch(/^5 candidaturas pedem atenção:/);
+    expect(message?.text).toMatch(/3\. Empresa 3, .+\n\nE mais 2 no app\.$/);
+    expect(message?.text).not.toContain('Empresa 4');
+    expect(message?.buttons).toEqual(list.slice(0, 3).map(close));
+  });
+
+  it('leaves a silence between repetitions out of the summary only', () => {
+    expect(dayMessage([], [quiet], at)?.text).toContain('Sem resposta há 12 dias');
+    expect(dayMessage([], [quiet], { ...at, greeting: true })).toBeNull();
+
+    const list = [quiet, silent, interview];
+    expect(dayMessage([], list, at)?.text).toMatch(/^3 candidaturas/);
+    const summary = dayMessage([], list, { ...at, greeting: true });
+    expect(summary?.text).toMatch(/^Bom dia! 2 candidaturas/);
+    expect(summary?.text).not.toContain('Empresa B');
+    expect(summary?.text).not.toContain('E mais');
+  });
+
+  it('says how a silence was closed and that it was reopened', () => {
+    expect(silentClosedMessage(silent)).toEqual({
+      text: 'Encerrada: Empresa A, Estágio full stack. Não respondeu.',
+      buttons: [{ text: 'Desfazer', data: 'reabrir:job-Empresa A' }],
+    });
+    expect(reopenedMessage(silent)).toEqual({
+      text: 'Reaberta: Empresa A, Estágio full stack.',
+      buttons: [],
+    });
+  });
+
+  it('fits in 4096 characters and 64 per button with names at their longest', () => {
+    const step = 's'.repeat(200);
+    const projects = Array.from({ length: 200 }, (_, i) =>
+      project(String(i).padEnd(60, 'n'), step, { important: true }),
+    );
+    const list = Array.from({ length: 200 }, (_, i) =>
+      job(String(i).padEnd(120, 'o'), { title: 't'.repeat(200), appliedOn: '2026-12-06' }),
+    );
+    const unread = projects.map(({ name }) => name);
+    const message = dayMessage(projects, list, { ...at, appUrl, greeting: true, unread })!;
+    expect(message.text.length).toBeLessThanOrEqual(4096);
+    for (const { text } of message.buttons) expect(text.length).toBeLessThanOrEqual(64);
+    expect(silentClosedMessage(list[0]!).text.length).toBeLessThanOrEqual(4096);
   });
 });
 
@@ -209,7 +338,7 @@ describe('every message', () => {
   it('keeps names and steps as they were written', () => {
     const odd = project('<b>Horta</b> _x_', 'usar *y* & [z](w)', { important: true });
     const texts = [
-      todayMessage([odd], at)?.text,
+      dayMessage([odd], [], at)?.text,
       nextStepsMessage([odd], at).text,
       pickDoneMessage([odd], at).buttons[0]?.text,
       projectMessage(detail(odd, ['usar *y* & [z](w)']), at).text,
@@ -231,7 +360,7 @@ describe('every message', () => {
     const name = 'n'.repeat(60);
     const step = 's'.repeat(200);
     const long = project(name, step, { important: true });
-    const today = todayMessage([long], at);
+    const today = dayMessage([long], [], at);
     const pick = pickDoneMessage([long], at);
     for (const { text } of [...today!.buttons, ...pick.buttons]) {
       expect(text).toHaveLength(64);
@@ -247,7 +376,7 @@ describe('every message', () => {
     );
     const names = longest.map(({ name }) => name);
     const texts = [
-      todayMessage(longest, { ...at, appUrl, greeting: true, unread: names })?.text,
+      dayMessage(longest, [], { ...at, appUrl, greeting: true, unread: names })?.text,
       nextStepsMessage(longest, at).text,
       projectMessage(detail(longest[0]!, Array(100).fill(step)), at).text,
       pickDoneMessage(longest, at).text,

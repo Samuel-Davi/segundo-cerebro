@@ -1,6 +1,7 @@
 import { Logger, Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../config/config.module';
 import { GithubModule } from '../github/github.module';
+import { OpportunitiesModule } from '../opportunities/opportunities.module';
 import { ProjectsModule } from '../projects/projects.module';
 import { BotService } from './bot.service';
 import { DailyService } from './daily.service';
@@ -9,7 +10,7 @@ import { TELEGRAM_CONFIG, telegramConfig, type TelegramConfig } from './telegram
 import { TelegramController } from './telegram.controller';
 
 @Module({
-  imports: [GithubModule, ProjectsModule],
+  imports: [GithubModule, OpportunitiesModule, ProjectsModule],
   controllers: [TelegramController],
   providers: [
     {

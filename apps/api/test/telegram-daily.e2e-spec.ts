@@ -164,6 +164,35 @@ describe('GET /telegram/daily (e2e)', () => {
     expect(telegram.sent).toHaveLength(2);
   });
 
+  const createJob = (appliedOn: string) =>
+    owner
+      .post('/opportunities')
+      .send({
+        kind: 'JOB',
+        organization: 'Empresa A',
+        title: 'Estágio full stack',
+        stage: 'APPLIED',
+        appliedOn,
+      })
+      .expect(201);
+
+  it('sends for jobs alone', async () => {
+    await createJob('2026-12-13'); // 11 days without reply
+
+    expect(await run()).toEqual({ sent: true });
+
+    expect(telegram.sent[0]!.text).toBe(
+      'Bom dia! 1 candidatura pede atenção:\n\n1. Empresa A, Estágio full stack · Sem resposta há 11 dias',
+    );
+  });
+
+  it('sends nothing on a day with only a silence between repetitions', async () => {
+    await createJob('2026-12-12'); // 12 days without reply
+
+    expect(await run()).toEqual({ sent: false });
+    expect(telegram.sent).toEqual([]);
+  });
+
   it("counts days in the person's timezone", async () => {
     await createProject('Horta');
     // 23:30 on the 23rd in Manaus, then 07:00 on the 24th.
